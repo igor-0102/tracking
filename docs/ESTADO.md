@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **2.7.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 55/55 en verde.
+Versión actual: **2.8.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 62/62 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -24,6 +24,8 @@ Versión actual: **2.7.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
 - 2.6.0 (en `main`) Primera entrega de Codex revisada e integrada con correcciones (PR #1): celebración al acercarte al objetivo, comida trampa, 7 platos preparados, guía de ejercicios con silueta, exportar pesos a Excel. Detalle en `docs/TAREAS.md`.
 
 - 2.7.0 (en `main`) De la segunda entrega de Codex (`handoff/mejoras-opiniones`) solo se publicó lo que estaba bien: 32 platos preparados, 307 alimentos y guía propia de 92 ejercicios. El resto (con dos fallos críticos) volvió a Codex como tareas C4–C10.
+
+- 2.8.0 (en `main`) Pestaña Entreno → «Último entreno» (C4 de Codex, PR #4 → PR #5): resumen, comparación con la sesión anterior y análisis por ejercicio. Primera entrega con el sistema de Pull Requests.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

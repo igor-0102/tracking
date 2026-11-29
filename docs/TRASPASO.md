@@ -82,9 +82,12 @@ Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → P
 - Codex usa la misma cuenta de GitHub: la protección de `main` no pide aprobación de otra persona, solo PR y
   Comprobaciones en verde.
 
-## 7. Última situación (2026-11-28)
-- `main` en **v2.7.0**: de la entrega `handoff/mejoras-opiniones` solo se publicaron C1 (32 platos), C2 (307 alimentos)
-  y C3 (guía de 92 ejercicios).
-- Pendiente de Codex: **C4–C10** (ver `docs/TAREAS.md`), con dos errores críticos que corregir (C4 y C5).
+## 7. Última situación (2026-11-29)
+- `main` en **v2.8.0** y **protegido** (regla «Proteger main»: solo por PR con la comprobación «Tests, normas y prueba
+  de la app» en verde). Las PR #2 (sistema de PR), #3 y #5 (C4 de Codex) ya están integradas.
+- Pendiente de Codex, por orden: **C9, C11, C12, C13** (pedidas por el usuario el 2026-11-29), luego C5, C14, C6, C7,
+  C8, C4b, C3b y C10 (ver `docs/TAREAS.md`).
+- Para mandarle a Codex la siguiente tarea, el mensaje es: leer `AGENTS.md` y `CLAUDE.md`, hacer solo la tarea indicada
+  de `docs/TAREAS.md`, rama `handoff/<tarea>` y PR hacia `main`.
 - Pendiente de Claude: fotos de progreso + calendario (nativo), deuda técnica. Pendiente del usuario: decidir lo de
   Strava y probar en el móvil lo marcado con `[?]`.
