@@ -14,7 +14,7 @@
     const topSet = data.recentTopSet ? fmtSet(data.recentTopSet) : 'Sin series con carga';
     const best = data.personalBest1RM;
     const trend = data.estimated1RMDeltaKg == null ? 'Registra otra sesión para comparar tu progreso.'
-      : `1RM estimado frente a la sesión anterior: ${data.estimated1RMDeltaKg >= 0 ? '+' : ''}${fmtN(data.estimated1RMDeltaKg)} kg.`;
+      : `1RM estimado frente a la sesión anterior: ${data.estimated1RMDeltaKg >= 0 ? '+' : ''}${fmtN(Math.round(data.estimated1RMDeltaKg * 10) / 10)} kg.`;
     card.innerHTML = `<div class="card-head"><h3>Análisis del ejercicio</h3><span class="sub">${data.sessionCount} ${data.sessionCount === 1 ? 'sesión' : 'sesiones'}</span></div>
       <div class="stats stats-2">
         <div class="stat"><div class="label" data-info-term="pr">Récord estimado (1RM)</div><div class="val" data-metric="best"></div><small class="sub" data-metric="best-date"></small></div>
@@ -23,7 +23,7 @@
         <div class="stat"><div class="label" data-info-term="oneRm">Mejor serie reciente</div><div class="val" data-metric="top-set"></div></div>
       </div><p class="fine" data-metric="trend"></p>`;
     card.querySelector('[data-metric="best"]').textContent = best
-      ? `${fmtN(best.kg)} kg` : '—';
+      ? `${fmtN(Math.round(best.kg * 10) / 10)} kg` : '—';
     card.querySelector('[data-metric="best-date"]').textContent = best?.workout ? `Mejor marca: ${fmtWDate(best.workout.start)}` : '';
     card.querySelector('[data-metric="max-weight"]').textContent = `${fmtN(data.maxWeightKg)} kg`;
     card.querySelector('[data-metric="volume"]').textContent = `${fmtN(data.recentVolumeKg)} kg`;
