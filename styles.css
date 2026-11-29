@@ -804,3 +804,18 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .info-text b { color: var(--fg); }
 
 .exercise-guide .view-note { display: block; text-align: center; margin-top: 2px; }
+.dashboard-empty { padding: 20px 16px; text-align: center; }
+.dashboard-empty h2 { margin: 2px 0 8px; font-size: 19px; }
+.dashboard-latest { min-width: 0; padding: 14px; }
+.dashboard-latest h2 { margin: 3px 0; overflow-wrap: anywhere; font-size: 18px; }
+.dashboard-latest .card-head { align-items: center; min-width: 0; }
+.dashboard-latest .card-head > div { min-width: 0; overflow-wrap: anywhere; }
+.dashboard-latest .stats { margin-top: 12px; }
+.dashboard-latest .summary-comparison { margin-top: 12px; overflow-wrap: anywhere; }
+.dashboard-exercise { width: 100%; min-width: 0; text-align: left; }
+.dashboard-exercise .hist-date { min-width: 0; overflow-wrap: anywhere; }
+.exercise-analysis { min-width: 0; padding: 14px; }
+.exercise-analysis h3 { margin: 0; font-size: 16px; }
+.exercise-analysis .stats { margin: 8px 0; }
+.exercise-analysis .stat { min-width: 0; }
+.exercise-analysis .val { overflow-wrap: anywhere; font-size: 17px; }
