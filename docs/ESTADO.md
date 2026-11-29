@@ -29,7 +29,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
 ## Decisiones
 - Claude dirige el proyecto; Codex hace tareas asignadas y entrega con una Pull Request (ver `AGENTS.md`). Nada de Codex entra sin revisión.
-- Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido.
+- Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
