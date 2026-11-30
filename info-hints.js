@@ -31,14 +31,15 @@
   }
 
   function decorateElement(el) {
-    if (el.closest(SKIP) || el.querySelector('.info-hint')) return;
+    if (el.closest(SKIP) || el.querySelector('.info-hint') || el.textContent.includes('·')) return;
     const screen = el.closest('.page, .sheet, .tab') || document.body;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.parentElement.closest(SKIP)) continue;
       const found = firstMatch(node.nodeValue, screen);
       if (!found) continue;
-      const end = found.match.index + found.match[0].length;
+      let end = found.match.index + found.match[0].length;
+      if (node.nodeValue[end] === ')') end += 1;
       const rest = node.splitText(end);
       rest.before(hintButton(found.rule.id, found.rule.hint));
       return;

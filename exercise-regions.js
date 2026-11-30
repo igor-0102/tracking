@@ -10,6 +10,11 @@
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const RULES = [
     [/curl.*(femoral|pierna)|flexion.*pierna/, ['isquios']],
+    [/lumbar|hiperextension|buenos dias|superman/, ['lumbares']],
+    [/encogimiento|shrug|remo al menton|face pull|paseo del granjero/, ['trapecio']],
+    [/pullover/, ['dorsales']],
+    [/prensa|zancada|subida al cajon|hack|bulgara|step ?up/, ['cuadriceps', 'gluteos']],
+    [/elevacion frontal|press arnold|pajaro|deltoide/, ['deltoides']],
     [/sentadilla/, ['cuadriceps', 'gluteos']],
     [/elevacion lateral|press.*hombros|press militar/, ['deltoides']],
     [/extension de pierna|extension de cuadriceps/, ['cuadriceps']],

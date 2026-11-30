@@ -320,7 +320,7 @@ function renderWk() {
     </div>
     <div class="page-body">
       ${d.exercises.map(exCardHTML).join('')}
-      ${!d.exercises.length ? '<p class="fine center" style="margin:30px 0 10px">Añade tu primer ejercicio.</p>' : ''}
+      ${!d.exercises.length ? '<p class="fine center" style="margin:30px 0 10px">Toca «＋ Añadir ejercicio» para empezar.</p>' : ''}
       <button class="btn btn-secondary btn-block" data-act="add-ex">＋ Añadir ejercicio</button>
       ${isActive ? '<button class="btn btn-danger-ghost btn-block" data-act="wk-discard">Descartar entreno</button>' : ''}
       <div style="height:120px"></div>
@@ -599,11 +599,11 @@ function renderRoutines() {
   const box = $('#gym-rutinas');
   const last = G.workouts[0];
   let html = `<div class="gym-actions">
-    <button class="btn btn-primary btn-block" data-g="empty">Empezar entreno vacío</button>
+    <button class="btn btn-primary btn-block" data-g="empty">Entrenar sin rutina</button>
     ${last ? `<button class="btn btn-ghost btn-block" data-g="repeat"><span>Repetir último: <b>${esc(last.title)}</b> · ${fmtWDate(last.start)}</span></button>` : ''}
   </div>
   <div class="card-head" style="margin-top:20px"><h2>Mis rutinas</h2><button class="link" data-g="new">＋ Nueva</button></div>`;
-  if (!G.routines.length) html += `<div class="card empty-card"><p>Aún no tienes rutinas.</p><button class="btn btn-secondary btn-block" data-g="new">Crear rutina</button><button class="btn btn-ghost btn-block" data-action="import-file">Importar CSV de Hevy</button></div>`;
+  if (!G.routines.length) html += `<div class="card empty-card"><p>Aún no tienes rutinas. Una rutina guarda tus ejercicios y series para repetirlos con un toque.</p><button class="btn btn-secondary btn-block" data-g="new">Crear rutina</button><button class="btn btn-ghost btn-block" data-action="import-file">Importar CSV de Hevy</button></div>`;
   html += G.routines.map(r => {
     const sets = r.exercises.reduce((a, e) => a + e.sets.length, 0);
     const lastR = G.workouts.find(w => w.routineId === r.id);
@@ -611,7 +611,7 @@ function renderRoutines() {
       <div class="routine-head"><div><h3>${esc(r.name)}</h3><small class="sub">${r.exercises.length} ejercicios · ${sets} series${lastR ? ` · último ${fmtD(F.dayMon, localISO(lastR.start))}` : ''}</small></div>
       <button class="icon-btn icon-btn-sm" data-g="rmenu">${dotsIcon}</button></div>
       <p class="routine-ex">${r.exercises.map(e => esc(exName(e.exId))).join(' · ')}</p>
-      <button class="btn btn-secondary btn-block" data-g="start">Empezar</button>
+      <button class="btn btn-secondary btn-block btn-small" data-g="start">Empezar</button>
     </div>`;
   }).join('');
   box.innerHTML = html;
@@ -662,9 +662,9 @@ function editRoutine(r) {
         ${data.exercises.map((e, i) => `<div class="card r-ex" data-i="${i}">
           <div class="ex-head"><b>${esc(exName(e.exId))}</b>
             <span class="r-tools">
-              <button class="icon-btn icon-btn-sm" data-r="up" ${i ? '' : 'disabled'}>↑</button>
-              <button class="icon-btn icon-btn-sm" data-r="down" ${i < data.exercises.length - 1 ? '' : 'disabled'}>↓</button>
-              <button class="icon-btn icon-btn-sm danger" data-r="del">✕</button>
+              <button class="icon-btn icon-btn-sm" data-r="up" aria-label="Subir ejercicio" ${i ? '' : 'disabled'}>↑</button>
+              <button class="icon-btn icon-btn-sm" data-r="down" aria-label="Bajar ejercicio" ${i < data.exercises.length - 1 ? '' : 'disabled'}>↓</button>
+              <button class="icon-btn icon-btn-sm danger" data-r="del" aria-label="Quitar ejercicio">✕</button>
             </span></div>
           <div class="r-row"><span>Series</span><span class="stepper"><button data-r="minus">−</button><b>${e.sets.length}</b><button data-r="plus">＋</button></span></div>
           <div class="r-row"><span>Descanso</span><button class="pill-btn" data-r="rest">${fmtRest(e.rest ?? (exById.get(e.exId) || {}).rest ?? S.rest)}</button></div>

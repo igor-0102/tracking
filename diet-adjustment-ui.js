@@ -21,7 +21,7 @@
   }
 
   function updatePreview(label, input) {
-    const preview = label.querySelector('[data-adjustment-preview]');
+    const preview = root.querySelector('[data-adjustment-preview]');
     if (preview) preview.textContent = adjustmentText(input);
   }
 
@@ -64,12 +64,12 @@
       switcher.innerHTML = '<button type="button" data-adjust-mode="pct">Porcentaje</button><button type="button" data-adjust-mode="kcal">kcal al día</button>';
       label.before(switcher);
     }
-    let preview = label.querySelector('[data-adjustment-preview]');
+    let preview = root.querySelector('[data-adjustment-preview]');
     if (!preview) {
       preview = document.createElement('small');
       preview.className = 'fine adjustment-preview';
       preview.dataset.adjustmentPreview = 'true';
-      label.append(preview);
+      label.after(preview);
     }
     applyMode(label, input, switcher);
   }
