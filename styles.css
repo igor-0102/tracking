@@ -547,6 +547,8 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .rest-progress { height: 4px; background: var(--surface-2); }
 .rest-progress div { height: 100%; background: var(--accent); transition: width .25s linear; }
 .rest-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.rest-controls { display: flex; gap: 8px; padding: 0 10px 10px; }
+.rest-controls .rest-btn { flex: 1; min-width: 0; }
 .rest-time { flex: 1; text-align: center; display: flex; flex-direction: column; }
 .rest-time small { font-size: 12px; color: var(--muted); font-weight: 700; }
 .rest-time b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
