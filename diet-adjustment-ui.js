@@ -117,6 +117,12 @@
     else await saveProfile();
   }, true);
 
-  window.DietAdjustmentUI = Object.freeze({ render, adjustmentText });
+  const observer = new MutationObserver(() => {
+    observer.disconnect();
+    render();
+    observer.observe(root, { childList: true, subtree: true });
+  });
   render();
+  observer.observe(root, { childList: true, subtree: true });
+  window.DietAdjustmentUI = Object.freeze({ render, adjustmentText });
 })();
