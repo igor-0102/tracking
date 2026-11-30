@@ -4,10 +4,9 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
-/** Widget de la pantalla de inicio: último peso, media de 7 días y botón «+ Peso». */
+/** Widget de la pantalla de inicio: un botón «＋ Añadir peso» que abre la app en la ventana de añadir peso. */
 public class WeightWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -15,11 +14,7 @@ public class WeightWidget extends AppWidgetProvider {
     }
 
     static RemoteViews views(Context c) {
-        SharedPreferences p = c.getSharedPreferences(TrackingNativePlugin.PREFS, Context.MODE_PRIVATE);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_weight);
-        v.setTextViewText(R.id.w_kg, p.getString("w_kg", "—"));
-        v.setTextViewText(R.id.w_sub, p.getString("w_sub", "Abre Tracking para empezar"));
-        v.setOnClickPendingIntent(R.id.w_root, TrackingNativePlugin.openApp(c, null, 20));
         v.setOnClickPendingIntent(R.id.w_add, TrackingNativePlugin.openApp(c, "add-weight", 21));
         return v;
     }
