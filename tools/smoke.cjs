@@ -88,6 +88,34 @@ async function workoutFlow(page) {
   await checkWidth(page, 'entreno en curso');
 }
 
+async function routinePageFlow(page) {
+  await page.click('[data-tab="entreno"]');
+  await page.click('#gym-seg [data-view="rutinas"]', { timeout: 5000 });
+  await page.click('.routine h3 >> nth=0', { timeout: 5000 });
+  await page.waitForTimeout(500);
+  const sets = await page.locator('.page.open .det-set').count();
+  if (!(await page.locator('.page.open [data-rp="start"]').count())) fail('rutina: al tocarla no se abre su página');
+  else ok(`rutina: página abierta con ${sets} series de la última vez`);
+  await checkWidth(page, 'página de una rutina');
+  await page.click('.page.open [data-rp="back"]', { timeout: 5000 });
+  await page.waitForTimeout(400);
+}
+
+async function exercisePickerFlow(page) {
+  await page.click('[data-tab="entreno"]');
+  await page.click('#gym-seg [data-view="ejercicios"]', { timeout: 5000 });
+  await page.click('[data-newex]', { timeout: 5000 });
+  await page.fill('#pk-q', 'triceps');
+  await page.waitForTimeout(300);
+  const rows = await page.locator('#pk-list .pick-item').count();
+  if (rows < 2) fail(`buscador de ejercicios: «triceps» solo da ${rows} resultados`);
+  else ok(`buscador de ejercicios: «triceps» da ${rows} resultados`);
+  await checkWidth(page, 'buscador de ejercicios');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => typeof closeSheet === 'function' && closeSheet());
+  await page.waitForTimeout(400);
+}
+
 async function step(page, name, fn) {
   try { await fn(); }
   catch (e) { fail(`${name}: ${String(e.message || e).split('\n')[0]}`); }
@@ -111,6 +139,8 @@ async function run() {
     ok('la app abre y responde');
     await step(page, 'importar Hevy', () => importHevy(page, csvPath));
     await step(page, 'pestañas', () => visitTabs(page));
+    await step(page, 'página de rutina', () => routinePageFlow(page));
+    await step(page, 'buscador de ejercicios', () => exercisePickerFlow(page));
     await step(page, 'entreno', () => workoutFlow(page));
   } catch (e) {
     fail(e.message);

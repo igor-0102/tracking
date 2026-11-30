@@ -121,12 +121,10 @@
   <!-- ENTRENO -->
   <section class="tab" id="tab-entreno" data-title="Entreno" hidden>
     <div class="seg seg-block" id="gym-seg">
-      <button data-view="resumen">Último entreno</button>
       <button data-view="rutinas">Rutinas</button>
       <button data-view="historial">Historial</button>
       <button data-view="ejercicios">Ejercicios</button>
     </div>
-    <div class="view" id="gym-resumen" hidden aria-live="polite"></div>
     <div class="view" id="gym-rutinas"></div>
     <div class="view" id="gym-historial" hidden></div>
     <div class="view" id="gym-ejercicios" hidden>
@@ -188,7 +186,7 @@
     <div class="card list-card">
       <p class="fine" id="last-backup"></p>
       <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
-      <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Hoja de datos con gráfico de líneas</small></button>
+      <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
       <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json), pesos (.txt) o CSV de Hevy</small></button>
       <button class="row-btn" data-action="copy"><span>Copiar pesos</span><small>Al portapapeles, en texto</small></button>
       <button class="row-btn" data-action="import-text"><span>Importar pesos pegando texto</span><small>Una línea por registro: 21-02-2026 88,8</small></button>
@@ -331,9 +329,14 @@
 <script src="gym.js"></script>
 <script src="gym-dashboard-analysis.js"></script>
 <script src="gym-summary-comparison.js"></script>
-<script src="gym-training-dashboard.js"></script>
+<script src="body-map.js"></script>
 <script src="exercise-guide.js"></script>
+<script src="exercise-catalog.js"></script>
+<script src="exercise-picker-search.js"></script>
 <script src="gym-plus.js"></script>
+<script src="routine-history.js"></script>
+<script src="gym-routine-page.js"></script>
+<script src="gym-exercise-picker.js"></script>
 <script src="foods.js"></script>
 <script src="prepared-foods.js"></script>
 <script src="diet.js"></script>

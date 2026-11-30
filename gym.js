@@ -172,44 +172,8 @@ function actionSheet(title, items) {
   });
 }
 
-function pickExercises({ multi = true, title = 'Añadir ejercicios' } = {}) {
-  return new Promise(res => {
-    const sel = [];
-    let result = null;
-    const usage = id => (exHist.get(id) || []).length;
-    genSheet.innerHTML = `<div class="grabber"></div><h2>${title}</h2>
-      <div class="search"><input type="search" id="pk-q" placeholder="Buscar o crear ejercicio" autocomplete="off"></div>
-      <div class="pick-list" id="pk-list"></div>
-      <button class="btn btn-primary btn-block" id="pk-ok" ${multi ? '' : 'hidden'} disabled>Añadir</button>`;
-    const list = $('#pk-list', genSheet), q = $('#pk-q', genSheet), okB = $('#pk-ok', genSheet);
-    const draw = () => {
-      const t = norm(q.value);
-      const items = G.exercises.filter(e => !t || norm(e.name).includes(t))
-        .sort((a, b) => usage(b.id) - usage(a.id) || a.name.localeCompare(b.name));
-      let html = '';
-      if (t && !G.exercises.some(e => norm(e.name) === t)) html += `<button class="pick-item create" data-new="1">＋ Crear «${esc(q.value.trim())}»</button>`;
-      html += items.map(e => `<button class="pick-item${sel.includes(e.id) ? ' on' : ''}" data-id="${e.id}"><span>${esc(e.name)}<small>${e.muscle || ''}${usage(e.id) ? ` · ${usage(e.id)} veces` : ''}</small></span><i>${checkIcon}</i></button>`).join('');
-      if (!items.length && !t) html = '<p class="fine center">Escribe el nombre para crear tu primer ejercicio.</p>';
-      list.innerHTML = html;
-      okB.disabled = !sel.length;
-      okB.textContent = sel.length ? `Añadir (${sel.length})` : 'Añadir';
-    };
-    q.addEventListener('input', draw);
-    list.onclick = e => {
-      const b = e.target.closest('.pick-item');
-      if (!b) return;
-      let id = b.dataset.id;
-      if (b.dataset.new) { id = findOrCreateExercise(q.value).id; q.value = ''; }
-      if (!multi) { result = [id]; closeSheet(); return; }
-      const i = sel.indexOf(id);
-      i >= 0 ? sel.splice(i, 1) : sel.push(id);
-      draw();
-    };
-    okB.onclick = () => { result = sel.slice(); closeSheet(); };
-    draw();
-    openSheet(genSheet, () => res(result));
-  });
-}
+// Buscador de ejercicios (tus ejercicios + catálogo): gym-exercise-picker.js
+function pickExercises(opts) { return window.GymExercisePicker.pickExercises(opts); }
 
 async function pickRest(current) {
   const v = await actionSheet('Descanso', REST_OPTIONS.map(s => ({ label: fmtRest(s), value: s, on: s === current })));
@@ -625,7 +589,7 @@ function gymRenderAll() {
   renderInicio();
   renderGymSettings();
   renderActiveBar();
-  showGymView(S.gymView || 'rutinas', false); window.GymTrainingDashboard?.afterGymRender();
+  showGymView(['historial', 'ejercicios'].includes(S.gymView) ? S.gymView : 'rutinas', false);
 }
 function showGymView(v, save = true) {
   S.gymView = v;
