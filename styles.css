@@ -110,6 +110,7 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .btn-ghost { background: var(--surface-2); color: var(--fg); }
 .btn-danger-ghost { background: transparent; color: var(--bad); }
 .btn-block { display: flex; width: 100%; }
+.gym-share-button { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .btn-big { min-height: 58px; font-size: 18px; }
 .btn-small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
 .btn-icon svg { width: 20px; height: 20px; }
