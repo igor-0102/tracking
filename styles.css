@@ -536,6 +536,13 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .pick-item i svg { width: 18px; height: 18px; }
 .pick-item.on i { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .pick-item.create { color: var(--accent); font-weight: 800; }
+.pick-muscle-filters { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; padding-bottom: 4px; }
+.pick-muscle-filters button { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 700; }
+.pick-muscle-filters button.on { background: var(--accent); color: var(--accent-fg); }
+.pick-row { display: flex; align-items: stretch; gap: 6px; }
+.pick-row .pick-item { flex: 1; min-width: 0; }
+.pick-favorite { flex: none; width: 46px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: 22px; }
+.pick-favorite.on { color: var(--goal); }
 .btn:disabled { opacity: .45; }
 .plates-out { margin-top: 16px; }
 .plates { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 10px 0; min-height: 70px; }
@@ -711,6 +718,7 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .exercise-guide h3 { margin: 3px 0 6px; font-size: 16px; }
 .exercise-guide p { margin: 0 0 7px; font-size: 14px; line-height: 1.45; }
 .exercise-guide small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.exercise-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .muscle-views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
 .muscle-views figure { margin: 0; min-width: 0; }
 /* Mapa del cuerpo (body-map.js): estilo atlas, gris claro con contorno oscuro; principal rojo, secundario naranja. */

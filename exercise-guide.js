@@ -76,7 +76,7 @@
   };
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const findGuide = name => guides.find(([pattern]) => pattern.test(normalize(name))) || null;
-  function guideHTML(ex) {
+  function guideHTML(ex, editable = false) {
     const guide = findGuide(ex.name);
     const custom = ex.guide || {};
     const muscle = custom.primary ? (ex.muscle || guide?.[1] || 'Otro') : (guide ? guide[1] : (ex.muscle || 'Otro'));
@@ -89,7 +89,8 @@
       .filter((x, i, values) => x && x !== muscle && values.indexOf(x) === i);
     const extraMuscles = secondary.length ? `<p class="sub">También trabaja: ${secondary.map(escape).join(', ')}</p>` : '';
     const ownNotes = custom.notes ? `<p class="fine">${escape(custom.notes)}</p>` : '';
-    return `<section class="card exercise-guide" data-guide-card="${escape(ex.id || '')}"><div>${body(muscle, secondary)}</div><div><div class="label">${escape(muscle)}</div><h3>Cómo hacerlo</h3>${customSteps || instruction}${extraMuscles}${ownNotes}<small>Dibujo orientativo de los músculos que trabajan.</small></div></section>`;
+    const actions = editable && ex.id ? `<div class="exercise-guide-actions"><button class="btn btn-ghost btn-small" data-guide-edit data-guide-id="${escape(ex.id)}">Editar mi guía</button><button class="btn btn-ghost btn-small${ex.fav ? ' on' : ''}" data-ex-favorite data-guide-id="${escape(ex.id)}" aria-pressed="${!!ex.fav}">${ex.fav ? '★ Favorito' : '☆ Favorito'}</button></div>` : '';
+    return `<section class="card exercise-guide" data-guide-card="${escape(ex.id || '')}"><div>${body(muscle, secondary)}</div><div><div class="label">${escape(muscle)}</div><h3>Cómo hacerlo</h3>${customSteps || instruction}${extraMuscles}${ownNotes}<small>Dibujo orientativo de los músculos que trabajan.</small>${actions}</div></section>`;
   }
   window.exerciseGuideHTML = guideHTML;
   window.GymExerciseGuide = Object.freeze({ find: name => { const row = findGuide(name); return row && { muscle: row[1], setup: row[2], move: row[3], error: row[4], secondary: row[5] }; }, count: guides.length });

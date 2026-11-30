@@ -19,6 +19,8 @@ const ASSETS = [
   './exercise-guide.js',
   './exercise-catalog.js',
   './exercise-picker-search.js',
+  './exercise-picker-filters.js',
+  './gym-exercise-enhancements.js',
   './gym-exercise-picker.js',
   './gymcalc.js',
   './gym-plus.js',
