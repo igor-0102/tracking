@@ -12,10 +12,18 @@ function guideWindow() {
   vm.runInNewContext(source, { window });
   return window;
 }
-function render(exercise) {
+function render(exercise, editable = false) {
   const window = guideWindow();
-  return window.exerciseGuideHTML(exercise);
+  return window.exerciseGuideHTML(exercise, editable);
 }
+
+test('la guía propia ofrece editar y favorito, la ficha temporal del catálogo no', () => {
+  const exercise = { id: 'owned-1', name: 'Press banca', muscle: 'Pecho', fav: true, catalogId: 'catalog-1' };
+  const own = render(exercise, true);
+  assert.match(own, /data-guide-edit[^>]*>Editar mi guía/);
+  assert.match(own, /data-ex-favorite[^>]*aria-pressed="true">★ Favorito/);
+  assert.doesNotMatch(render(exercise), /data-guide-edit|data-ex-favorite/);
+});
 
 test('la guía resalta el grupo de un ejercicio conocido', () => {
   const html = render({ name: 'Press banca', muscle: 'Pecho' });

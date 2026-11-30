@@ -20,6 +20,8 @@ const ASSETS = [
   './exercise-catalog.js',
   './exercise-regions.js',
   './exercise-picker-search.js',
+  './exercise-picker-filters.js',
+  './gym-exercise-enhancements.js',
   './gym-exercise-picker.js',
   './gym-muscle-search.js',
   './gymcalc.js',
