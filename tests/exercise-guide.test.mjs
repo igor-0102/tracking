@@ -12,10 +12,18 @@ function guideWindow() {
   vm.runInNewContext(source, { window });
   return window;
 }
-function render(exercise) {
+function render(exercise, editable = false) {
   const window = guideWindow();
-  return window.exerciseGuideHTML(exercise);
+  return window.exerciseGuideHTML(exercise, editable);
 }
+
+test('la guía propia ofrece editar y favorito, la ficha temporal del catálogo no', () => {
+  const exercise = { id: 'owned-1', name: 'Press banca', muscle: 'Pecho', fav: true, catalogId: 'catalog-1' };
+  const own = render(exercise, true);
+  assert.match(own, /data-guide-edit[^>]*>Editar mi guía/);
+  assert.match(own, /data-ex-favorite[^>]*aria-pressed="true">★ Favorito/);
+  assert.doesNotMatch(render(exercise), /data-guide-edit|data-ex-favorite/);
+});
 
 test('la guía resalta el grupo de un ejercicio conocido', () => {
   const html = render({ name: 'Press banca', muscle: 'Pecho' });
@@ -51,6 +59,38 @@ test('el catálogo local da instrucciones específicas y grupos secundarios para
   for (const name of ['Remo sentado con cable', 'Jalón al pecho', 'Sentadilla', 'Peso muerto rumano', 'Curl femoral', 'Extensión de pierna', 'Aducción de cadera', 'Elevaciones laterales', 'Press de hombros', 'Tríceps en polea']) {
     const guide = window.GymExerciseGuide.find(name);
     assert.ok(guide && guide.setup && guide.move && guide.error, `falta explicación propia: ${name}`);
+  }
+});
+
+test('los nombres reales del historial tienen una guía propia completa', () => {
+  const window = guideWindow();
+  const exercises = [
+    ['Aducción de Caderas', 'Piernas', 'soportes al interior de las rodillas'],
+    ['Aperturas en máquina', 'Pecho', 'ligera flexión de codos'],
+    ['Curl de bíceps inclinado con mancuerna', 'Bíceps', 'banco inclinado'],
+    ['Curl de pierna sentado', 'Piernas', 'Alinea la rodilla con el eje'],
+    ['Curl martillo con mancuerna', 'Bíceps', 'palmas enfrentadas'],
+    ['Elevación Lateral', 'Hombros', 'mancuernas a los lados'],
+    ['Extensión de pierna', 'Piernas', 'Ajusta el eje de la máquina'],
+    ['Extensión de tríceps en cable', 'Tríceps', 'polea alta'],
+    ['Jalón al pecho en cable', 'Espalda', 'Sujeta la barra algo más abierta'],
+    ['Peso muerto con barra', 'Piernas', 'pies bajo la barra'],
+    ['Preacher curl con barra', 'Bíceps', 'Apoya los brazos en el banco'],
+    ['Press de banca con barra', 'Pecho', 'Apoya pies, espalda y glúteos'],
+    ['Press de banca inclinado con mancuerna', 'Pecho', 'inclinación moderada'],
+    ['Press de hombros con mancuerna', 'Hombros', 'altura de los hombros'],
+    ['Press de pecho en máquina', 'Pecho', 'Ajusta el asiento'],
+    ['Remo inclinado con barra', 'Espalda', 'Inclina la cadera'],
+    ['Remo sentado con cable', 'Espalda', 'Siéntate estable'],
+    ['Sentadilla con barra', 'Piernas', 'Apoya todo el pie'],
+    ['Tríceps en polea', 'Tríceps', 'Fija los codos junto al cuerpo'],
+  ];
+  for (const [name, muscle, specificSetup] of exercises) {
+    const guide = window.GymExerciseGuide.find(name);
+    assert.ok(guide, `falta guía propia: ${name}`);
+    assert.equal(guide.muscle, muscle, `grupo incorrecto: ${name}`);
+    assert.ok(guide.setup && guide.move && guide.error, `guía incompleta: ${name}`);
+    assert.ok(guide.setup.includes(specificSetup), `guía demasiado genérica: ${name}`);
   }
 });
 

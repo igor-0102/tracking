@@ -82,15 +82,9 @@ Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → P
 - Codex usa la misma cuenta de GitHub: la protección de `main` no pide aprobación de otra persona, solo PR y
   Comprobaciones en verde.
 
-## 7. Última situación (2026-11-30)
-- `main` en **v2.9.0** y **protegido** (regla «Proteger main»: solo por PR con la comprobación «Tests, normas y prueba
-  de la app» en verde). v2.9.0: C9 de Codex corregido (buscador de ejercicios), Excel de pesos rehecho, widget solo
-  «＋ Añadir peso», página de rutina (sustituye a «Último entreno»; C11 lo hizo Claude) y muñeco nuevo (`body-map.js`).
-- Las ramas `handoff/c4-exportar-peso-excel`, `c5-ayuda-ajuste-get`, `c6-guion-tutorial` y `c7-recomendaciones-claude`
-  (2026-11-27, formato antiguo) están superadas: no se revisan.
-- Pendiente de Codex, por orden: **C15** (pestaña «Buscar ejercicio» por músculo), C9b, C12, C13, luego C5, C14, C6,
-  C7, C8, C4b, C3b y C10 (ver `docs/TAREAS.md`).
-- Para mandarle a Codex la siguiente tarea, el mensaje es: leer `AGENTS.md` y `CLAUDE.md`, hacer solo la tarea indicada
-  de `docs/TAREAS.md`, rama `handoff/<tarea>` y PR hacia `main`.
-- Pendiente de Claude: fotos de progreso + calendario (nativo), deuda técnica. Pendiente del usuario: decidir lo de
-  Strava y probar en el móvil lo marcado con `[?]`.
+## 7. Última situación (2026-11-30, noche)
+- `main` en **v3.0.0**: integradas las 12 entregas de Codex (PR #8–#19) con correcciones, lo útil de C10 hecho por Claude
+  e interfaz más limpia. Detalle en `docs/TAREAS.md` → «Hecho en v3.0.0» y «Entregas de Codex».
+- No quedan tareas de Codex activas: C10d/e/f y el resto de la propuesta C14 esperan decisión del usuario.
+- Pendiente de Claude: fotos de progreso + calendario (nativo), deuda técnica. Pendiente del usuario: probar v3.0.0 en
+  el móvil, decidir lo de Strava y lo marcado con `[?]`.

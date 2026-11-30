@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **2.9.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 76/76 en verde.
+Versión actual: **3.0.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 110/110 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -31,6 +31,14 @@ Versión actual: **2.9.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
   rehecho (fechas reales, media de 7 días, cambio y gráfico de dos líneas). Widget: solo un botón «＋ Añadir peso» (APK nuevo).
   Entreno: fuera la pestaña «Último entreno»; al tocar una rutina se abre su página con la última vez que la hiciste.
   Muñeco de músculos nuevo estilo atlas (`body-map.js`, rojo = principal, naranja = secundario, zonas tocables).
+
+- 3.0.0 Integradas todas las entregas pendientes de Codex (PR #8–#19), revisadas y corregidas por Claude:
+  buscar ejercicios por músculo (C15), filtros y favoritos al añadir (C9b), Ajustes en bloques desplegables (C12),
+  ayudas «i» (C13, rehechas: solo en títulos y etiquetas, una vez por pantalla), ajuste de dieta en % o kcal (C5),
+  unidades kg/lb y km/mi + series de cardio (C6), pausar y reiniciar el descanso (C7), copia con el entreno en curso
+  (C8), análisis del ejercicio desde cualquier acceso (C4b), guías de ejercicios reales (C3b), compartir resumen (C10a).
+  Claude: buscador en el Historial, «Ver más sesiones» en cada ejercicio y exportar entrenos a CSV (lo útil de C10);
+  interfaz más limpia (Inicio, Ajustes, barra de descanso, rutinas) y textos de la propuesta C14.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

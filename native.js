@@ -32,8 +32,10 @@ const setValues = s => ({ kg: s.kg ?? (s.ph ? s.ph.kg : null), reps: s.reps ?? (
 function workoutPayload() {
   const a = G.active, t = workoutTarget();
   const all = a.exercises.flatMap(e => e.sets), done = all.filter(s => s.done).length;
-  const resting = a.restEnd > Date.now();
-  const sub = `${a.title || 'Entreno'} · ${done}/${all.length} series${resting ? ' · descanso' : ''}`;
+  const resting = a.restPaused || a.restEnd > Date.now() || a.restStart > 0;
+  const pausedTime = (a.restStopwatch ?? (S.restMode === 'stopwatch')) ? a.restElapsed || 0 : a.restRemaining || 0;
+  const restText = a.restPaused ? ` · descanso pausado (${fmtClock(pausedTime)})` : resting ? ' · descanso' : '';
+  const sub = `${a.title || 'Entreno'} · ${done}/${all.length} series${restText}`;
   if (!t) return { title: '¡Todas las series hechas!', text: 'Abre Tracking para terminar el entreno.', sub, startMs: a.start, restEndMs: 0, restStartMs: 0, canCheck: false };
   const v = setValues(t.ex.sets[t.si]);
   const prev = (prevSetsFor(t.ex.exId, a.id) || [])[t.si];
@@ -43,7 +45,7 @@ function workoutPayload() {
   return {
     title: `${exName(t.ex.exId)} · ${t.ex.sets[t.si].type === 'warmup' ? 'Calentamiento' : `Serie ${setLabel(t.ex, t.si)} de ${t.ex.sets.length}`}`,
     text: parts.join(' · '), sub,
-    startMs: a.start, restEndMs: resting ? a.restEnd : 0, restStartMs: a.restStart || 0,
+    startMs: a.start, restEndMs: !a.restPaused && a.restEnd > Date.now() ? a.restEnd : 0, restStartMs: !a.restPaused ? a.restStart || 0 : 0,
     canCheck: v.kg != null || v.reps != null,
   };
 }

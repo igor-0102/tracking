@@ -231,7 +231,7 @@ function renderDietTab() {
       </div>
     </div>`;
   } else {
-    html += `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes">Completar perfil</button></div>`;
+    html += `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes:profile">Completar perfil</button></div>`;
   }
 
   if (!d) {
@@ -567,7 +567,7 @@ function editOption(d, meal, opt) {
             <small class="sub ing-mac">${macroLine(Nutri.itemMacros(it))}</small>
           </div>
         </div>`).join('')}
-        ${!opt.items.length ? '<p class="fine center" style="margin:26px 0 8px">Añade los ingredientes de esta opción.</p>' : ''}
+        ${!opt.items.length ? '<p class="fine center" style="margin:26px 0 8px">Añade alimentos o un plato preparado para calcular sus calorías y nutrientes.</p>' : ''}
         <button class="btn btn-primary btn-block" data-o="add">＋ Añadir ingrediente</button>
         <button class="btn btn-secondary btn-block" data-o="prepared">Añadir plato preparado</button>
         ${Dt.templates.length ? '<button class="btn btn-ghost btn-block" data-o="tpl">Añadir desde plantilla</button>' : ''}

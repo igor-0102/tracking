@@ -5,18 +5,21 @@
 (() => {
   const catalog = window.ExerciseCatalog;
   const search = window.ExercisePickerSearch;
+  const enhancements = window.GymExerciseEnhancements;
   const usage = id => (exHist.get(id) || []).length;
 
   function rowHTML(row, selected) {
     const info = [row.muscle, row.equipment, row.times ? `${row.times} ${row.times === 1 ? 'vez' : 'veces'}` : ''].filter(Boolean).join(' · ');
-    return `<button class="pick-item${selected ? ' on' : ''}" data-pick-id="${esc(row.key)}" aria-pressed="${selected}">
-      <span>${esc(row.name)}<small>${esc(info)}</small></span><i>${checkIcon}</i></button>`;
+    const favorite = row.exercise ? enhancements.favoriteButton(row.exercise) : '';
+    return `<div class="pick-row"><button class="pick-item${selected ? ' on' : ''}" data-pick-id="${esc(row.key)}" aria-pressed="${selected}">
+      <span>${esc(row.name)}<small>${esc(info)}</small></span><i>${checkIcon}</i></button>${favorite}</div>`;
   }
 
-  function listHTML(text, selected) {
-    const { personalRows, catalogRows } = search.searchExercises(text, catalog.exercises, G.exercises, usage);
+  function listHTML(text, selected, muscle) {
+    const result = search.searchExercises(text, catalog.exercises, G.exercises, usage);
     const key = search.nameKey(text);
-    const exact = [...personalRows, ...catalogRows].some(row => search.nameKey(row.name) === key);
+    const exact = [...result.personalRows, ...result.catalogRows].some(row => search.nameKey(row.name) === key);
+    const { personalRows, catalogRows } = enhancements.filterResults(result.personalRows, result.catalogRows, muscle);
     let html = text && !exact ? `<button class="pick-item create" data-pick-create="1">＋ Crear «${esc(text)}»</button>` : '';
     if (personalRows.length) html += `<div class="pick-title">Tus ejercicios</div>${personalRows.map(row => rowHTML(row, selected.includes(row.key))).join('')}`;
     if (catalogRows.length) html += `<div class="pick-title">Más ejercicios</div>${catalogRows.map(row => rowHTML(row, selected.includes(row.key))).join('')}`;
@@ -50,18 +53,21 @@
   function pickerSheet(title) {
     genSheet.innerHTML = `<div class="grabber"></div><h2>${esc(title)}</h2>
       <div class="search"><input type="search" id="pk-q" placeholder="Busca: press, espalda, mancuernas…" autocomplete="off"></div>
+      <div id="pk-muscles"></div>
       <div class="pick-list" id="pk-list"></div><button class="btn btn-primary btn-block" id="pk-ok" disabled>Añadir</button>`;
-    return { list: $('#pk-list', genSheet), query: $('#pk-q', genSheet), okButton: $('#pk-ok', genSheet) };
+    return { list: $('#pk-list', genSheet), query: $('#pk-q', genSheet), muscles: $('#pk-muscles', genSheet), okButton: $('#pk-ok', genSheet) };
   }
 
   function pickExercises({ multi = true, title = 'Añadir ejercicios' } = {}) {
     return new Promise(resolve => {
       const selected = [];
       let result = null;
-      const { list, query, okButton } = pickerSheet(title);
+      let muscle = '';
+      const { list, query, muscles, okButton } = pickerSheet(title);
       okButton.hidden = !multi;
       const draw = () => {
-        list.innerHTML = listHTML(query.value.trim(), selected);
+        muscles.innerHTML = enhancements.muscleFilters(catalog.exercises, G.exercises, muscle);
+        list.innerHTML = listHTML(query.value.trim(), selected, muscle);
         okButton.disabled = !selected.length;
         okButton.textContent = selected.length ? `Añadir (${selected.length})` : 'Añadir';
       };
@@ -70,7 +76,20 @@
         catch (error) { result = null; toast(error.message || 'No se pudo guardar el ejercicio'); }
       };
       query.addEventListener('input', draw);
+      muscles.addEventListener('click', event => {
+        const button = event.target.closest('[data-filter-muscle]');
+        if (!button) return;
+        muscle = button.dataset.filterMuscle;
+        draw();
+      });
       list.addEventListener('click', async event => {
+        const favorite = event.target.closest('[data-fav-id]');
+        if (favorite) {
+          event.stopPropagation();
+          try { await enhancements.toggleFavorite(favorite.dataset.favId); draw(); }
+          catch (_) { toast('No se pudo guardar el favorito'); }
+          return;
+        }
         const button = event.target.closest('[data-pick-id], [data-pick-create]');
         if (!button) return;
         const key = button.dataset.pickCreate ? `custom:${query.value.trim()}` : button.dataset.pickId;

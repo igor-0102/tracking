@@ -65,7 +65,7 @@ async function visitTabs(page) {
     await page.waitForTimeout(300);
     await checkWidth(page, `pestaña ${tab}`);
   }
-  await page.evaluate(() => document.querySelectorAll('#view-ajustes details, details.settings-group').forEach(d => { d.open = true; }));
+  await page.evaluate(() => document.querySelectorAll('#tab-ajustes details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(300);
   await checkWidth(page, 'Ajustes con todo desplegado');
 }
@@ -73,6 +73,12 @@ async function visitTabs(page) {
 async function workoutFlow(page) {
   await page.click('[data-tab="entreno"]');
   await page.click('#gym-seg [data-view="historial"]', { timeout: 5000 });
+  await page.fill('#hist-search', 'sin resultados xyz');
+  await page.waitForTimeout(300);
+  if (!(await page.locator('#gym-hist-list [data-wid]:visible').count())) ok('historial: el buscador filtra los entrenos');
+  else fail('historial: el buscador no filtra');
+  await page.fill('#hist-search', '');
+  await page.waitForTimeout(300);
   await page.click('.wk-item >> nth=0', { timeout: 5000 });
   await page.waitForTimeout(500);
   await checkWidth(page, 'detalle de un entreno');
@@ -116,6 +122,27 @@ async function exercisePickerFlow(page) {
   await page.waitForTimeout(400);
 }
 
+async function duplicateIds(page) {
+  const dups = await page.evaluate(() => {
+    const seen = new Map();
+    document.querySelectorAll('[id]').forEach(el => seen.set(el.id, (seen.get(el.id) || 0) + 1));
+    return [...seen].filter(([, n]) => n > 1).map(([id]) => id);
+  });
+  if (dups.length) fail(`identificadores repetidos en la página: ${dups.join(', ')}`);
+  else ok('sin identificadores repetidos');
+}
+
+async function muscleSearchFlow(page) {
+  await page.click('[data-tab="entreno"]');
+  await page.click('#gym-seg [data-view="buscar"]', { timeout: 5000 });
+  await page.locator('#gym-buscar [data-region]:visible').first().click({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  const rows = await page.locator('#muscle-search-results .muscle-exercise-row').count();
+  if (rows < 2) fail(`buscar por músculo: al tocar una zona solo salen ${rows} ejercicios`);
+  else ok(`buscar por músculo: al tocar una zona salen ${rows} ejercicios`);
+  await checkWidth(page, 'buscar por músculo');
+}
+
 async function step(page, name, fn) {
   try { await fn(); }
   catch (e) { fail(`${name}: ${String(e.message || e).split('\n')[0]}`); }
@@ -137,10 +164,12 @@ async function run() {
     await page.waitForTimeout(1000);
     if (!(await alive(page))) throw new Error('la app se cuelga al abrirla');
     ok('la app abre y responde');
+    await step(page, 'identificadores', () => duplicateIds(page));
     await step(page, 'importar Hevy', () => importHevy(page, csvPath));
     await step(page, 'pestañas', () => visitTabs(page));
     await step(page, 'página de rutina', () => routinePageFlow(page));
     await step(page, 'buscador de ejercicios', () => exercisePickerFlow(page));
+    await step(page, 'buscar por músculo', () => muscleSearchFlow(page));
     await step(page, 'entreno', () => workoutFlow(page));
   } catch (e) {
     fail(e.message);

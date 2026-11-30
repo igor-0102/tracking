@@ -13,18 +13,20 @@
     if (!data.sessionCount) return null;
     const best = data.personalBest1RM;
     const trend = data.estimated1RMDeltaKg == null ? 'Registra otra sesión para comparar tu progreso.'
-      : `1RM estimado frente a la sesión anterior: ${data.estimated1RMDeltaKg >= 0 ? '+' : ''}${fmtN(round1(data.estimated1RMDeltaKg))} kg.`;
+      : `1RM estimado frente a la sesión anterior: ${data.estimated1RMDeltaKg >= 0 ? '+' : '−'}${GymUnits.formatWeight(Math.abs(round1(data.estimated1RMDeltaKg)))} ${GymUnits.unitFor('weight')}.`;
     const card = document.createElement('section');
     card.className = 'card exercise-analysis';
     card.innerHTML = `<div class="card-head"><h3>Análisis del ejercicio</h3><span class="sub">${data.sessionCount} ${data.sessionCount === 1 ? 'sesión' : 'sesiones'}</span></div>
       <div class="stats stats-2">
-        <div class="stat"><div class="label">Récord estimado (1RM)</div><div class="val">${best ? `${fmtN(round1(best.kg))} kg` : '—'}</div><small class="sub">${best?.workout ? `Mejor marca: ${esc(fmtWDate(best.workout.start))}` : ''}</small></div>
-        <div class="stat"><div class="label">Peso máximo</div><div class="val">${fmtN(data.maxWeightKg)} kg</div></div>
-        <div class="stat"><div class="label">Volumen de la última sesión</div><div class="val">${fmtN(data.recentVolumeKg)} kg</div><small class="sub">${data.recentSetCount} series de trabajo</small></div>
+        <div class="stat"><div class="label">Récord estimado (1RM)</div><div class="val">${best ? `${GymUnits.formatWeight(round1(best.kg))} ${GymUnits.unitFor('weight')}` : '—'}</div><small class="sub">${best?.workout ? `Mejor marca: ${esc(fmtWDate(best.workout.start))}` : ''}</small></div>
+        <div class="stat"><div class="label">Peso máximo</div><div class="val">${GymUnits.formatWeight(data.maxWeightKg)} ${GymUnits.unitFor('weight')}</div></div>
+        <div class="stat"><div class="label">Volumen de la última sesión</div><div class="val">${GymUnits.formatWeight(data.recentVolumeKg)} ${GymUnits.unitFor('weight')}</div><small class="sub">${data.recentSetCount} series de trabajo</small></div>
         <div class="stat"><div class="label">Mejor serie reciente</div><div class="val">${esc(data.recentTopSet ? fmtSet(data.recentTopSet) : 'Sin series con carga')}</div></div>
       </div><p class="fine">${esc(trend)}</p>`;
     return card;
   }
+
+  function exerciseAnalysisHTML(id) { return exerciseAnalysisCard(id)?.outerHTML || ''; }
 
   function lastTimeCard(last) {
     if (!last) return '<div class="card dashboard-empty"><h2>Aún no has hecho esta rutina</h2><p class="sub">Cuando la termines, aquí verás qué hiciste la última vez para intentar superarlo.</p></div>';
@@ -34,7 +36,7 @@
         <button class="btn btn-small btn-ghost" data-rp="session">Ver sesión</button></div>
       <div class="stats stats-2">
         <div class="stat"><div class="label">Duración</div><div class="val">${esc(fmtDur(data.durationMs))}</div></div>
-        <div class="stat"><div class="label">Volumen</div><div class="val">${esc(fmtInt(data.volumeKg))} kg</div></div>
+        <div class="stat"><div class="label">Volumen</div><div class="val">${esc(GymUnits.formatWeight(data.volumeKg))} ${GymUnits.unitFor('weight')}</div></div>
         <div class="stat"><div class="label">Series de trabajo</div><div class="val">${data.setCount}</div></div>
         <div class="stat"><div class="label">Récords</div><div class="val">${data.recordCount ? `🏆 ${data.recordCount}` : '—'}</div></div>
       </div></div>`;
@@ -62,10 +64,6 @@
 
   function openExerciseWithAnalysis(id) {
     openExercise(id);
-    const body = [...document.querySelectorAll('body > .page')].at(-1)?.querySelector('.page-body');
-    const anchor = body?.querySelector('.stats') || body?.querySelector('.exercise-guide');
-    const card = exerciseAnalysisCard(id);
-    if (anchor && card) anchor.before(card);
   }
 
   function openRoutinePage(routine) {
@@ -94,5 +92,5 @@
     if (routine) openRoutinePage(routine);
   });
 
-  window.GymRoutinePage = Object.freeze({ openRoutinePage, exerciseAnalysisCard });
+  window.GymRoutinePage = Object.freeze({ openRoutinePage, exerciseAnalysisCard, exerciseAnalysisHTML });
 })();
