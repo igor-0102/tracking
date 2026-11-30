@@ -594,7 +594,7 @@ function gymRenderAll() {
 function showGymView(v, save = true) {
   S.gymView = v;
   $$('#gym-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['rutinas', 'historial', 'ejercicios'].forEach(k => { $('#gym-' + k).hidden = k !== v; });
+  ['rutinas', 'historial', 'ejercicios', 'buscar'].forEach(k => { $('#gym-' + k).hidden = k !== v; });
   if (save) saveSettings();
 }
 $$('#gym-seg button').forEach(b => b.addEventListener('click', () => showGymView(b.dataset.view)));

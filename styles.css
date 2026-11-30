@@ -537,6 +537,23 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .pick-item.on i { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .pick-item.create { color: var(--accent); font-weight: 800; }
 .btn:disabled { opacity: .45; }
+.muscle-map-pair { display: grid; justify-items: center; }
+.muscle-map-pane { display: none; width: 100%; max-width: 260px; }
+.muscle-map-pane.active { display: block; }
+.muscle-map-pane .body-map { display: block; width: min(100%, 210px); height: auto; margin: 0 auto; }
+.muscle-map-pane .body-map.tappable [role="button"] { cursor: pointer; }
+.muscle-map-pane .body-map [role="button"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.muscle-selected { min-height: 20px; margin: 4px 0 14px; }
+.muscle-exercise-row { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+.muscle-exercise-row:last-child { border-bottom: 0; }
+.muscle-exercise-row b { font-size: 15px; }
+.muscle-exercise-row small { color: var(--muted); font-size: 13px; }
+@media (min-width: 760px) {
+  .muscle-side-seg { display: none; }
+  .muscle-map-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .muscle-map-pane, .muscle-map-pane.active { display: block; }
+  .muscle-map-pane .body-map { width: min(100%, 180px); }
+}
 .plates-out { margin-top: 16px; }
 .plates { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 10px 0; min-height: 70px; }
 .plate { display: grid; place-items: center; min-width: 40px; border-radius: 8px; font-weight: 800; font-size: 14px; color: #fff; padding: 0 6px; }

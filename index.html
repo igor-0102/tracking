@@ -124,12 +124,16 @@
       <button data-view="rutinas">Rutinas</button>
       <button data-view="historial">Historial</button>
       <button data-view="ejercicios">Ejercicios</button>
+      <button data-view="buscar">Buscar</button>
     </div>
     <div class="view" id="gym-rutinas"></div>
     <div class="view" id="gym-historial" hidden></div>
     <div class="view" id="gym-ejercicios" hidden>
       <div class="search"><input id="ex-search" type="search" placeholder="Buscar ejercicio" autocomplete="off"></div>
       <div id="ex-list"></div>
+    </div>
+    <div class="view" id="gym-buscar" hidden>
+      <div id="gym-muscle-search"></div>
     </div>
   </section>
 
@@ -332,11 +336,13 @@
 <script src="body-map.js"></script>
 <script src="exercise-guide.js"></script>
 <script src="exercise-catalog.js"></script>
+<script src="exercise-regions.js"></script>
 <script src="exercise-picker-search.js"></script>
 <script src="gym-plus.js"></script>
 <script src="routine-history.js"></script>
 <script src="gym-routine-page.js"></script>
 <script src="gym-exercise-picker.js"></script>
+<script src="gym-muscle-search.js"></script>
 <script src="foods.js"></script>
 <script src="prepared-foods.js"></script>
 <script src="diet.js"></script>
