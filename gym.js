@@ -502,7 +502,7 @@ async function showSummary(w, prs, restByEx) {
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
         <div class="card stat"><div class="label">Volumen</div><div class="val">${fmtInt(wVolume(w))}</div><div class="sub">kg</div></div>
         <div class="card stat"><div class="label">Series</div><div class="val">${wSetCount(w)}</div></div>
-      </div>
+      </div>${window.GymPortability?.buttonHTML(w.id) || ''}
       ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}
       <h3 class="section-title">Ejercicios</h3>
       <div class="card list-wrap">${w.exercises.map(e => `<div class="pr-row"><span>${esc(exName(e.exId))}<small>${workSets(e.sets).length} series · mejor ${esc(fmtSet(bestSet(e.sets)))}</small></span></div>`).join('')}</div>
@@ -818,7 +818,7 @@ function renderDetail(id) {
         ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
         ${e.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span>${s.type !== 'warmup' && s.kg && s.reps ? `<small class="sub">1RM ≈ ${fmtN(Math.round(e1rm(s.kg, s.reps)))}</small>` : '<small></small>'}</div>`).join('')}
       </div>`).join('')}
-      <button class="btn btn-secondary btn-block" data-d="repeat">Repetir este entreno</button>
+      ${window.GymPortability?.buttonHTML(w.id) || ''}<button class="btn btn-secondary btn-block" data-d="repeat">Repetir este entreno</button>
       <button class="btn btn-danger-ghost btn-block" data-d="del">Borrar entreno</button>
       <div style="height:40px"></div>
     </div>`;
