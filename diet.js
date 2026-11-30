@@ -231,7 +231,7 @@ function renderDietTab() {
       </div>
     </div>`;
   } else {
-    html += `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes">Completar perfil</button></div>`;
+    html += `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes:profile">Completar perfil</button></div>`;
   }
 
   if (!d) {

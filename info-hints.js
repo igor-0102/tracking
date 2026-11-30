@@ -1,79 +1,98 @@
+/* Botón «i» junto a los términos técnicos: solo en títulos y etiquetas, una vez por pantalla.
+   Los textos están en info-hints-data.js. La explicación sale en una burbuja flotante que se cierra tocando fuera. */
+'use strict';
+
 (() => {
   const data = window.INFO_HINTS_DATA;
   if (!data || !document.body) return;
+  const SCOPE = '.label, .section-title, .field > span:first-child, summary > span, .pf-result .label, .stat .label, [data-hint-scope]';
+  const SKIP = 'button, a, input, textarea, select, .info-hint, .rest-bar, .pick-list, [data-clock]';
+  const isAcronym = label => label === label.toUpperCase();
+  const RULES = Object.entries(data).map(([id, hint]) => ({
+    id, hint, re: new RegExp(`(?<![\\p{L}\\d])(?:${hint.pattern})(?![\\p{L}\\d])`, isAcronym(hint.label) ? 'u' : 'iu'),
+  }));
+  let bubble = null;
 
-  function matchTerms(text) {
-    return Object.entries(data).map(([id, hint]) => ({ id, hint, match: new RegExp(hint.pattern, 'i').exec(text) }))
-      .filter(item => item.match).sort((a, b) => b.match.index - a.match.index);
-  }
-
-  function addButton(fragment, id, hint, term) {
-    const wrap = document.createElement('span');
-    wrap.className = 'info-hint';
-    wrap.append(document.createTextNode(term));
+  function hintButton(id, hint) {
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'info-hint-button'; button.textContent = 'i';
-    button.setAttribute('aria-label', `Información sobre ${hint.label}`);
+    button.type = 'button'; button.className = 'info-hint'; button.textContent = 'i';
+    button.dataset.hint = id;
+    button.setAttribute('aria-label', `Qué es: ${hint.label}`);
     button.setAttribute('aria-expanded', 'false');
-    const tip = document.createElement('span');
-    tip.className = 'info-hint-tip'; tip.id = `info-hint-${id}-${Math.random().toString(36).slice(2, 8)}`;
-    tip.setAttribute('role', 'tooltip'); tip.textContent = hint.text; tip.hidden = true;
-    button.setAttribute('aria-controls', tip.id);
-    wrap.append(button, tip); fragment.append(wrap);
+    return button;
   }
 
-  function decorateTextNode(node) {
-    const matches = matchTerms(node.nodeValue);
-    if (!matches.length) return false;
-    const fragment = document.createDocumentFragment();
-    let cursor = 0;
-    for (const item of matches) {
-      const { index } = item.match;
-      if (index < cursor) continue;
-      fragment.append(document.createTextNode(node.nodeValue.slice(cursor, index)));
-      addButton(fragment, item.id, item.hint, item.match[0]);
-      cursor = index + item.match[0].length;
+  function firstMatch(text, screen) {
+    for (const rule of RULES) {
+      const match = rule.re.exec(text);
+      if (match && !screen.querySelector(`.info-hint[data-hint="${rule.id}"]`)) return { rule, match };
     }
-    fragment.append(document.createTextNode(node.nodeValue.slice(cursor)));
-    node.parentNode.replaceChild(fragment, node);
-    return true;
+    return null;
   }
 
-  function decorate(root = document.body) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: node => node.parentElement?.closest('button,a,input,textarea,script,style,.info-hint')
-        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(decorateTextNode);
+  function decorateElement(el) {
+    if (el.closest(SKIP) || el.querySelector('.info-hint')) return;
+    const screen = el.closest('.page, .sheet, .tab') || document.body;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement.closest(SKIP)) continue;
+      const found = firstMatch(node.nodeValue, screen);
+      if (!found) continue;
+      const end = found.match.index + found.match[0].length;
+      const rest = node.splitText(end);
+      rest.before(hintButton(found.rule.id, found.rule.hint));
+      return;
+    }
   }
 
-  function closeHints(except) {
-    document.querySelectorAll('.info-hint.is-open').forEach(wrap => {
-      if (wrap === except) return;
-      wrap.classList.remove('is-open');
-      wrap.querySelector('.info-hint-button').setAttribute('aria-expanded', 'false');
-      wrap.querySelector('.info-hint-tip').hidden = true;
-    });
+  function decorate() { document.querySelectorAll(SCOPE).forEach(decorateElement); }
+
+  function closeBubble() {
+    if (!bubble) return;
+    bubble.owner.setAttribute('aria-expanded', 'false');
+    bubble.remove(); bubble = null;
+  }
+
+  function openBubble(button) {
+    closeBubble();
+    const hint = data[button.dataset.hint];
+    bubble = document.createElement('div');
+    bubble.className = 'info-bubble'; bubble.setAttribute('role', 'tooltip');
+    bubble.innerHTML = '<b></b><p></p>';
+    bubble.querySelector('b').textContent = hint.label.charAt(0).toUpperCase() + hint.label.slice(1);
+    bubble.querySelector('p').textContent = hint.text;
+    bubble.owner = button;
+    document.body.append(bubble);
+    const r = button.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
+    const left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+    const below = r.bottom + 8 + h < window.innerHeight;
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${below ? r.bottom + 8 : Math.max(12, r.top - h - 8)}px`;
+    button.setAttribute('aria-expanded', 'true');
   }
 
   document.addEventListener('click', event => {
-    const button = event.target.closest('.info-hint-button');
-    if (!button) { closeHints(); return; }
-    const wrap = button.closest('.info-hint');
-    const tip = wrap.querySelector('.info-hint-tip');
-    const open = tip.hidden;
-    closeHints(wrap);
-    tip.hidden = !open; wrap.classList.toggle('is-open', open);
-    button.setAttribute('aria-expanded', String(open));
-  });
+    const button = event.target.closest('.info-hint');
+    if (!button) { closeBubble(); return; }
+    event.preventDefault(); event.stopPropagation();
+    if (bubble && bubble.owner === button) closeBubble(); else openBubble(button);
+  }, true);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeBubble(); });
+  window.addEventListener('scroll', closeBubble, true);
 
-  const observer = new MutationObserver(() => {
-    observer.disconnect();
-    decorate();
-    observer.observe(document.body, { childList: true, subtree: true });
+  let queued = false;
+  const relevant = records => records.some(r => !(r.target.closest && r.target.closest('.rest-bar, [data-clock], .info-bubble')));
+  const observer = new MutationObserver(records => {
+    if (queued || !relevant(records)) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      observer.disconnect();
+      decorate();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
   });
   decorate();
   observer.observe(document.body, { childList: true, subtree: true });
+  window.InfoHints = Object.freeze({ decorate, close: closeBubble });
 })();

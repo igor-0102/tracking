@@ -730,7 +730,7 @@ function renderGymHistory() {
   const metric = S.gymStat || 'count';
   const val = x => (metric === 'count' ? x.n : metric === 'vol' ? x.vol : x.dur);
   const max = Math.max(1, ...weeks.map(val));
-  const fmtV = v => (metric === 'count' ? String(v) : metric === 'vol' ? `${GymUnits.formatWeight(v)} ${GymUnits.unitFor('weight')}` : (v >= 60 ? `${Math.floor(v / 60)}h${pad2(Math.round(v % 60))}` : `${Math.round(v)}m`));
+  const fmtV = v => (metric === 'count' ? String(v) : metric === 'vol' ? GymUnits.compactWeight(v) : (v >= 60 ? `${Math.floor(v / 60)}h${pad2(Math.round(v % 60))}` : `${Math.round(v)}m`));
   const thisW = weeks[weeks.length - 1];
   let html = `<div class="card">
     <div class="card-head"><h2>Últimas 12 semanas</h2></div>

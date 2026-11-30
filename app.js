@@ -811,7 +811,7 @@ function renderHome() {
       </div>
       <div class="hero-side">
         <div><span class="label">Media 7 días</span><b>${fmt1(lastT)} kg</b></div>
-        <div><span class="label">IMC</span>${b ? `<b>${fmt1(b.v)}</b><span class="sub">${b.cat}</span>` : `<button class="link" style="padding:0" data-goto="ajustes">Añadir estatura</button>`}</div>
+        <div><span class="label">IMC</span>${b ? `<b>${fmt1(b.v)}</b><span class="sub">${b.cat}</span>` : `<button class="link" style="padding:0" data-goto="ajustes:profile">Añadir estatura</button>`}</div>
       </div>
     </div>
     <div class="stats">
@@ -866,7 +866,7 @@ function renderHome() {
       ${typeof dietTheoryLine === 'function' ? dietTheoryLine(lastT, g) : ''}
     </div>`;
   } else {
-    html += `<div class="goal-box"><button class="link" style="padding:0" data-goto="ajustes">Define un peso objetivo</button><div class="sub">y te digo cuándo lo alcanzarías.</div></div>`;
+    html += `<div class="goal-box"><button class="link" style="padding:0" data-goto="ajustes:weight">Define un peso objetivo</button><div class="sub">y te digo cuándo lo alcanzarías.</div></div>`;
   }
   html += '</div>';
   $('#pace').innerHTML = html;
@@ -1390,7 +1390,7 @@ document.addEventListener('click', e => {
     return;
   }
   const g = e.target.closest('[data-goto]');
-  if (g) showTab(g.dataset.goto);
+  if (g) { const [tab, block] = g.dataset.goto.split(':'); if (!block || !window.openSettingsBlock?.(block)) showTab(tab); }
 });
 
 $('#backup-now').addEventListener('click', exportFile);

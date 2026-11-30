@@ -36,7 +36,7 @@
   }
 
   function rowHTML(row) {
-    const own = row.exercise ? `<small>Lo has hecho ${row.times} ${row.times === 1 ? 'vez' : 'veces'}</small>` : '';
+    const own = row.exercise ? `<small>${row.times ? `Lo has hecho ${row.times} ${row.times === 1 ? 'vez' : 'veces'}` : 'En tus ejercicios'}</small>` : '';
     const attrs = row.exercise ? `data-own-id="${esc(row.exercise.id)}"` : `data-catalog-id="${esc(row.item.id)}"`;
     return `<button class="muscle-exercise-row" ${attrs}><b>${esc(row.name)}</b><small>Material: ${esc(row.equipment || 'No indicado')}</small>${own}</button>`;
   }

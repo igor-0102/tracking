@@ -63,7 +63,7 @@
     active.restRemaining = 0;
     active.restElapsed = 0;
     active.restPaused = false;
-    active.restStopwatch = false;
+    delete active.restStopwatch;
     return active;
   }
 

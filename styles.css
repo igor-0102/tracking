@@ -264,20 +264,21 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .row-btn.danger span { color: var(--bad); }
 
 /* ----- Ayudas breves en términos técnicos ----- */
-.info-hint { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; }
-.info-hint-button {
-  display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
-  border: 1px solid var(--muted); border-radius: 50%; background: transparent; color: var(--muted);
-  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer;
+.info-hint {
+  display: inline-grid; place-items: center; width: 17px; height: 17px; margin: 0 0 0 5px; padding: 0;
+  border: 1.5px solid currentColor; border-radius: 50%; background: transparent; color: var(--muted); opacity: .75;
+  font: italic 700 11px/1 Georgia, 'Times New Roman', serif; vertical-align: 1px; cursor: pointer; text-transform: none; letter-spacing: 0;
 }
-.info-hint-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.info-hint-tip {
-  position: absolute; z-index: 40; left: 50%; top: calc(100% + 7px); transform: translateX(-50%);
-  width: min(260px, calc(100vw - 40px)); padding: 10px 12px; border: 1px solid var(--line);
-  border-radius: 12px; background: var(--surface-2); color: var(--fg); box-shadow: 0 8px 24px #0004;
-  font-size: 13px; font-weight: 500; line-height: 1.4; white-space: normal;
+.info-hint[aria-expanded="true"] { color: var(--accent); opacity: 1; }
+.info-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.info-bubble {
+  position: fixed; z-index: 200; width: min(280px, calc(100vw - 24px)); padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); color: var(--fg);
+  box-shadow: 0 12px 32px #0006; font-size: 14px; line-height: 1.45; animation: fade-in .15s ease;
 }
-.info-hint-tip[hidden] { display: none; }
+.info-bubble b { display: block; margin-bottom: 4px; font-size: 14px; }
+.info-bubble p { margin: 0; color: var(--muted); }
+@keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* ----- Botón flotante y barra inferior ----- */
 .fab {
