@@ -37,6 +37,8 @@ const ASSETS = [
   './foods-db.js',
   './foods-usda.js',
   './diet.js',
+  './diet-adjustment.js',
+  './diet-adjustment-ui.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

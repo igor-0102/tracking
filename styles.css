@@ -578,6 +578,9 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .pick-row .pick-item { flex: 1; min-width: 0; }
 .pick-favorite { flex: none; width: 46px; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: 22px; }
 .pick-favorite.on { color: var(--goal); }
+.adjustment-mode { margin: 8px 0 12px; }
+.adjustment-mode button:disabled { opacity: .45; }
+.adjustment-preview { display: block; margin-top: 6px; line-height: 1.35; }
 .btn:disabled { opacity: .45; }
 .muscle-map-pair { display: grid; justify-items: center; }
 .muscle-map-pane { display: none; width: 100%; max-width: 260px; }
