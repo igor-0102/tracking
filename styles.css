@@ -223,6 +223,25 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .chev { color: var(--muted); width: 16px; height: 16px; }
 
 /* ----- Ajustes ----- */
+.settings-groups { display: grid; gap: 10px; }
+.settings-block { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.settings-block > summary {
+  display: flex; flex-direction: column; gap: 3px; position: relative; cursor: pointer;
+  min-height: 62px; justify-content: center; padding: 10px 46px 10px 16px; list-style: none;
+}
+.settings-block > summary::-webkit-details-marker { display: none; }
+.settings-block > summary::after {
+  content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg); transition: transform .18s ease;
+}
+.settings-block[open] > summary { border-bottom: 1px solid var(--line); }
+.settings-block[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
+.settings-block > summary span { font-weight: 750; }
+.settings-block > summary small { color: var(--muted); font-size: 13px; }
+.settings-content { margin: 10px; }
+.settings-content.card { margin: 10px; }
+.settings-content > .fine.center { margin: 8px 0; }
 .form-card { padding: 4px 16px; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
 .field:last-child { border-bottom: 0; }
