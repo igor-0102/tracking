@@ -862,7 +862,7 @@ function openExercise(id) {
         <button class="icon-btn" data-x="menu">${dotsIcon}</button>
       </div>
       <div class="page-body">
-        ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}
+        ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}${window.GymRoutinePage?.exerciseAnalysisHTML(id) || ''}
         ${ss.length ? `
         <div class="stats stats-2">
           <div class="card stat"><div class="label">Peso máximo</div><div class="val">${GymUnits.formatWeight(b.kg)} ${GymUnits.unitFor('weight')}</div></div>
