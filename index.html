@@ -127,7 +127,10 @@
       <button data-view="buscar">Buscar</button>
     </div>
     <div class="view" id="gym-rutinas"></div>
-    <div class="view" id="gym-historial" hidden></div>
+    <div class="view" id="gym-historial" hidden>
+      <div class="search"><input id="hist-search" type="search" placeholder="Buscar entreno o ejercicio" autocomplete="off"></div>
+      <div id="gym-hist-list"></div>
+    </div>
     <div class="view" id="gym-ejercicios" hidden>
       <div class="search"><input id="ex-search" type="search" placeholder="Buscar ejercicio" autocomplete="off"></div>
       <div id="ex-list"></div>
@@ -216,6 +219,7 @@
           <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
           <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
           <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json), pesos (.txt) o CSV de Hevy</small></button>
+          <button class="row-btn" data-action="export-workouts"><span>Exportar entrenos (CSV)</span><small>Todas las series, para abrirlas en Excel o Google Sheets</small></button>
           <button class="row-btn" data-action="copy"><span>Copiar pesos</span><small>Al portapapeles, en texto</small></button>
           <button class="row-btn" data-action="import-text"><span>Importar pesos pegando texto</span><small>Una línea por registro: 21-02-2026 88,8</small></button>
           <button class="row-btn danger" data-action="wipe"><span>Borrar todos los datos</span><small>No se puede deshacer</small></button>
@@ -366,6 +370,7 @@
 <script src="gym-rest-state.js"></script>
 <script src="gym-active-backup.js"></script>
 <script src="gym-portability.js"></script>
+<script src="gym-history-search.js"></script>
 <script src="gym-dashboard-analysis.js"></script>
 <script src="gym-summary-comparison.js"></script>
 <script src="body-map.js"></script>

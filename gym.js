@@ -715,7 +715,7 @@ function weekStartMs(ms) {
   return d.getTime();
 }
 function renderGymHistory() {
-  const box = $('#gym-historial');
+  const box = $('#gym-hist-list');
   if (!G.workouts.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay entrenos. ¡Empieza el primero!</p>'; return; }
   // Últimas 12 semanas
   const nowW = weekStartMs(Date.now());
@@ -876,7 +876,7 @@ function openExercise(id) {
           <div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>
           ${e.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span><small class="sub">${s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${GymUnits.unitFor('weight')}` : ''}</small></div>`).join('')}
         </div>`).join('')}
-        ${ss.length > 40 ? `<p class="fine center">Mostrando las 40 sesiones más recientes.</p>` : ''}
+        ${ss.length > 40 ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="40">Ver más sesiones (${ss.length - 40})</button>` : ''}
         ` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
         <div style="height:40px"></div>
       </div>`;

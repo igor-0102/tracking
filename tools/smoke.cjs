@@ -73,6 +73,12 @@ async function visitTabs(page) {
 async function workoutFlow(page) {
   await page.click('[data-tab="entreno"]');
   await page.click('#gym-seg [data-view="historial"]', { timeout: 5000 });
+  await page.fill('#hist-search', 'sin resultados xyz');
+  await page.waitForTimeout(300);
+  if (!(await page.locator('#gym-hist-list [data-wid]:visible').count())) ok('historial: el buscador filtra los entrenos');
+  else fail('historial: el buscador no filtra');
+  await page.fill('#hist-search', '');
+  await page.waitForTimeout(300);
   await page.click('.wk-item >> nth=0', { timeout: 5000 });
   await page.waitForTimeout(500);
   await checkWidth(page, 'detalle de un entreno');

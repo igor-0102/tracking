@@ -40,91 +40,28 @@ abre una rutina y el buscador de ejercicios). Los tests no bastan: prueba la pan
 - Antes de crear algo, mira si ya existe: `GymExercisePicker` (buscador), `ExerciseCatalog` (catálogo),
   `ExercisePickerSearch` (búsqueda sin tildes), `GymRoutinePage`, `RoutineHistory`, `GymExerciseGuide`.
 
-### Pedidas por el usuario (2026-11-30)
-- [ ] **C15 · Entreno → «Buscar ejercicio» por músculo (tipo atlas).** Nueva vista en la barra de Entreno: botón
-  «Buscar» después de «Ejercicios». Arriba, el muñeco de `body-map.js` en grande con `tappable: true` y un selector
-  «Frente / Espalda» (clases `seg`); en pantallas anchas, las dos vistas a la vez. Al tocar una zona se pone roja
-  (`primary`) y debajo aparece «Ejercicios para <zona>» con todos los que la trabajan: primero los que la trabajan como
-  músculo principal y luego «También la trabajan» (secundario). Tocar otra vez la misma zona la desmarca; se pueden
-  marcar varias (muestra los que trabajan cualquiera de ellas). Encima de la lista, un buscador de texto que filtra
-  también (reutiliza `ExercisePickerSearch`). Cada fila: nombre, material, y «Lo has hecho N veces» si es tuyo.
-  Al tocar uno: si es tuyo, `openExercise(id)`; si es del catálogo, una hoja (`openSheet`) con la guía
-  (`exerciseGuideHTML`) y el botón «Añadir a mis ejercicios» (usa `GymExercisePicker.storeSelection`).
-  - Lógica pura nueva en `exercise-regions.js` (patrón de `nutri.js`) con tests: zonas de cada ejercicio del catálogo
-    (principales y secundarias, de `BodyMap.REGIONS`) a partir del nombre (p. ej. «curl femoral» → isquios; «sentadilla»
-    → cuádriceps + glúteos; «elevación lateral» → hombros) y, si no hay patrón, de su grupo con `BodyMap.regionsFor`.
-    Test obligatorio: **todos** los ejercicios de `exercise-catalog.js` tienen al menos una zona principal y todas las
-    zonas tienen al menos 2 ejercicios. Para los ejercicios propios del usuario: su grupo muscular (`regionsFor`).
-  - Interfaz en `gym-muscle-search.js`. `gym.js` no puede crecer: para la vista nueva cambia **solo** la lista de vistas
-    de `showGymView` y la de `gymRenderAll` (mismas líneas). Registra los archivos en `index.html`, `sw.js` y
-    `tools/build-www.mjs`. No toques `tools/smoke.cjs`: Claude añadirá la vista nueva a la prueba de humo.
-  - Debe caber en 412 px, funcionar sin conexión y con teclado (las zonas ya tienen `tabindex` y `aria-label`).
-- [ ] **C9b · Filtros por músculo y favoritos en el buscador al añadir ejercicios.** En `gym-exercise-picker.js`: fila
-  de botones por grupo (Pecho, Espalda, Hombros…, «Todos») encima de la lista y una estrella para marcar favoritos (se
-  guardan en el ejercicio, campo `fav: true`, sin migración: si no existe es `false`); los favoritos salen primero.
-  «Editar mi guía» vuelve a `exercise-guide.js` con su código. Base: `gym-exercise-enhancements.js` de
-  `handoff/mejoras-opiniones`, **sin** reemplazar `pickExercises`.
-- [ ] **C12 · Ajustes en bloques desplegables.** La pestaña Ajustes se organiza en bloques que se abren y cierran
-  (`<details>`): Perfil · Objetivo de la dieta · Peso · Entrenamiento · Apariencia · Copias de seguridad · Acerca de.
-  Cada bloque con título y una línea que diga qué hay dentro. Todos cerrados al entrar salvo que el usuario abra uno; si
-  se abre uno desde otra pantalla (p. ej. «Configurar recordatorio»), ese bloque se abre solo. Base: el `index.html` y CSS
-  de `handoff/mejoras-opiniones`, **sin** traer nada de otras tareas. Comprobar que todo lo que había en Ajustes sigue
-  funcionando (perfil, objetivo, recordatorio, tema, exportar/importar, Excel) y que `tools/smoke.cjs` sigue en verde.
-- [ ] **C13 · Botón «i» con información en todo lo técnico.** Un único componente reutilizable (por ejemplo
-  `info-hints.js`): un botón «i» pequeño junto a un término que, al tocarlo, abre una explicación corta (2–4 frases, qué
-  es y para qué te sirve) y se cierra tocando fuera. Accesible (`aria-label`, `aria-expanded`). Textos en un solo sitio
-  (archivo de datos) con tests de que cada término usado tiene texto. Ponerlo al menos en: 1RM, volumen, series de trabajo,
-  serie de calentamiento, superserie, récord personal, descanso, TMB, GET, déficit / superávit, macros (proteína,
-  carbohidratos, grasa), g/kg, media de 7 días, proyección del objetivo, dieta cumplida, comida trampa. Incluye la página
-  de una rutina (`gym-routine-page.js`) y el análisis del ejercicio. Sustituye a los «i» que ya existen solo si los mejora
-  (no duplicar). Base posible: `ui-info-hints.js` de `handoff/mejoras-opiniones` (cuidado: usa un `MutationObserver`).
-- [ ] **C14 · Propuesta: app más intuitiva (sin código).** Recorre todas las pantallas (Inicio, Peso, Entreno, Dieta,
-  Ajustes, entreno en curso, página de rutina, editor de rutinas, editor de dieta) y escribe en
-  `propuestas/app-mas-intuitiva.md` una lista de mejoras concretas: qué confunde, dónde, y qué cambiarías (texto exacto
-  del botón, orden, mensaje vacío…), ordenadas de más a menos útil y con esfuerzo estimado (pequeño/medio/grande).
-  Entrega como PR con solo ese archivo: Claude y el usuario elegirán cuáles se hacen (esa PR no se integra).
-
-### Arrastradas de `handoff/mejoras-opiniones` y de revisiones anteriores
-- [ ] **C5 · Ajuste de dieta en % o en kcal + ayuda del GET.** Archivos: `diet-adjustment.js`, `diet-adjustment-ui.js`,
-  `diet-get-info.js` (+ tests). 🔴 Corregir: el `MutationObserver` de `diet-adjustment-ui.js` modifica lo que vigila →
-  **la app se cuelga al abrirla**. Revisar igual `diet-get-info.js`. Si C13 ya está, usar su componente «i».
-- [ ] **C6 · Unidades kg/lb y km/mi + series de cardio (distancia y minutos).** Archivos: `gym-units.js` y los cambios
-  de `gym.js` / `gym-plus.js`. Funciona, pero corregir: `gym.js` creció 8 líneas (no puede crecer); en libras las
-  sugerencias salen sin redondear («77,16 lb»: redondear a 0,5 lb o a la carga más cercana); un peso con 3 decimales se
-  borra sin avisar; el «1RM» del detalle sale sin unidad y sin convertir; el campo de repeticiones admite decimales que
-  luego descarta; quitar el `? x : x` repetido en `exCardHTML`. Incluir los kg de la página de una rutina
-  (`gym-routine-page.js`); el Excel de pesos sigue en kg.
-- [ ] **C7 · Pausar y reiniciar el descanso.** Archivos: `gym-rest-state.js`, cambios del descanso en `gym-plus.js`,
-  botones en `index.html`. Funciona; corregir que la notificación del móvil no muestra el descanso en pausa
-  (`native.js` mira solo `restEnd`).
-- [ ] **C8 · Copia de seguridad con el entreno en curso.** Archivo: `gym-active-backup.js` y el cambio de `app.js`.
-  Probado y funciona; entregarlo solo, sobre `main`.
-- [ ] **C4b · Análisis del ejercicio también desde Ejercicios.** Hoy la tarjeta «Análisis del ejercicio»
-  (`GymRoutinePage.exerciseAnalysisCard`) solo aparece si abres el ejercicio desde la página de una rutina; debe salir
-  igual al abrirlo desde Entreno → Ejercicios, desde el detalle de un entreno y desde «Buscar» (C15).
-- [ ] **C3b · Guía específica para los ejercicios reales del usuario.** Algunos nombres de su historial caen en el texto
-  genérico (p. ej. «Extensión de tríceps en cable»). Ampliar los patrones de `exercise-guide.js` y añadir un test con esta
-  lista de nombres que deben tener guía propia: Aducción de Caderas, Aperturas en máquina, Curl de bíceps inclinado con
-  mancuerna, Curl de pierna sentado, Curl martillo con mancuerna, Elevación Lateral, Extensión de pierna, Extensión de
-  tríceps en cable, Jalón al pecho en cable, Peso muerto con barra, Preacher curl con barra, Press de banca con barra,
-  Press de banca inclinado con mancuerna, Press de hombros con mancuerna, Press de pecho en máquina, Remo inclinado con
-  barra, Remo sentado con cable, Sentadilla con barra, Tríceps en polea.
-- [ ] **C10 · Extras del entreno.** Compartir resumen (`gym-portability.js`), historial por tandas
-  (`gym-exercise-history.js`), filtros del historial (`gym-history-tools.js`), motivación (`gym-motivation.js`), notas
-  visibles (`gym-note-visibility.js`) y pantalla del entreno personalizable (`gym-workout-layout.js`). Corregir: el botón
-  «Compartir resumen» mide 423 px y hace que el detalle del entreno se salga de la pantalla. Una entrega por cada módulo
-  si es mucho (C10a, C10b…).
+Todas las tareas C3b–C15 están hechas (ver «Hecho en v3.0.0»). Pendientes de Codex, a la espera de que el usuario decida:
+- [ ] **C10d · Avisos de motivación desactivables** (`gym-motivation.js` de `handoff/mejoras-opiniones`). Sin hacer:
+  sustituía funciones globales (`weightSavedToast`, `livePR`) y añadía otra opción a Ajustes. Solo si el usuario la pide.
+- [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
+  Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
+- [ ] Propuesta C14 (PR #13, no se integra): hechos los puntos 1, 2, 4, 6, 9 y 10; quedan 3, 5, 7, 8, 11 y 12 por decidir.
 
 ## Tareas para Claude
 - [ ] Fotos de progreso con carpeta elegida por el usuario + calendario de fotos (nativo, APK nuevo).
-- [ ] Revisar e integrar las entregas de Codex (C15, C9b, C12–C14, C3b–C10).
-- [ ] Al integrar C15: añadir a `tools/smoke.cjs` la vista «Buscar» (tocar una zona y comprobar que salen ejercicios).
 - [ ] Deuda técnica: reducir `app.js` (≈1550 líneas) y `diet.js` (≈890) por debajo de 800, moviendo partes a archivos nuevos.
 - [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
 - [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
 
 ## Esperando decisión del usuario
 - [ ] Strava y mapa de carreras: necesita un servidor pequeño para la clave secreta de Strava. Decidir dónde alojarlo.
+
+## Hecho en v3.0.0
+- [?] Probar en el móvil: Buscar por músculo, favoritos, Ajustes plegables, «i», ajuste en kcal, kg/lb, pausar descanso,
+  compartir resumen, buscador del Historial y exportar entrenos (CSV).
+- [x] C15, C9b, C12, C13, C5, C6, C7, C8, C4b, C3b, C10a de Codex (PR #8–#19) integradas con correcciones.
+- [x] C10b/c (Claude): buscador del Historial, «Ver más sesiones» y exportar entrenos a CSV en Copias de seguridad.
+- [x] Interfaz más limpia y prueba de humo ampliada (Buscar, Historial, identificadores repetidos).
 
 ## Hecho en v2.9.0
 - [x] C9 · Buscador de ejercicios al añadir (PR #6 de Codex, corregido por Claude).
@@ -148,7 +85,20 @@ abre una rutina y el buscador de ejercicios). Los tests no bastan: prueba la pan
 - [x] Exportar los pesos a Excel con gráfico.
 
 ## Entregas de Codex
-Última entrega revisada: **2026-11-30** · PR #6 · rama `handoff/c9-buscador-ejercicios` (commit `54e60d0`).
+Última entrega revisada: **2026-11-30** · PR #8–#19 (C15, C9b, C12, C13, C5, C14, C6, C7, C8, C4b, C3b, C10a).
+
+### 2026-11-30 · PR #8–#19 · doce entregas de una vez
+- Bien: una tarea por rama, todas desde el `main` actual, Comprobaciones en verde, lógica pura con tests (+34),
+  `gym.js` sin crecer, `esc()` en lo que pinta. C7 corrigió la notificación en pausa; C10a el botón ancho.
+- Corregido por Claude al juntarlas (en la PR de v3.0.0):
+  🔴 C6 + C12: Ajustes salía **duplicado** (Entrenamiento, Apariencia y Copias dos veces, con identificadores repetidos);
+  🟠 C13 ponía una «i» en **cada** texto que contenía «descanso», «grasa», «proteína»… (pantallas llenas de «i», también en
+  la barra de descanso) y la explicación se cortaba dentro de las tarjetas: rehecho (solo títulos y etiquetas, una vez por
+  pantalla, burbuja flotante, sin repasar toda la página cada segundo); 🟠 C12: «Completar perfil» o «Define un peso objetivo»
+  llevaban a Ajustes con todo cerrado (ahora abren su bloque); 🟡 C5: la explicación en kcal apretaba el campo en tres
+  columnas; 🟡 C6: el gráfico semanal perdió el formato corto («12,3k»); 🟡 C7: al parar el descanso se fijaba el modo
+  temporizador; 🟡 C15: «Lo has hecho 0 veces» y zonas raras (lumbares en trapecio, prensa en gemelos).
+- Lista de archivos de `tools/build-www.mjs` y tests con `tests/*.test.mjs` para que las PR no choquen entre sí.
 
 ### 2026-11-30 · PR #6 · C9 «Buscador de ejercicios»
 - Bien: una sola tarea, desde el `main` actual, lógica pura con tests, archivos registrados, Comprobaciones en verde,
