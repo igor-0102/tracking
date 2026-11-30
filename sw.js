@@ -11,6 +11,7 @@ const ASSETS = [
   './ranges.js',
   './chart-ranges.js',
   './gym.js',
+  './gym-rest-state.js',
   './gym-dashboard-analysis.js',
   './gym-summary-comparison.js',
   './routine-history.js',

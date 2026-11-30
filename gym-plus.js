@@ -12,13 +12,13 @@ function startRest(sec) {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.resume) audioCtx.resume();
   } catch (e) { console.warn('Sin audio para el aviso de descanso:', e); }
-  if (isStopwatch()) { G.active.restStart = Date.now(); G.active.restEnd = 0; }
-  else { G.active.restEnd = Date.now() + sec * 1000; G.active.restTotal = sec; G.active.restStart = 0; }
+  window.GymRest.start(G.active, sec, Date.now(), isStopwatch());
   saveActive();
   tick();
+  if (typeof nativeWorkoutSync === 'function') nativeWorkoutSync();
 }
 function stopRest() {
-  if (G.active) { G.active.restEnd = 0; G.active.restStart = 0; saveActive(); }
+  if (G.active) { window.GymRest.stop(G.active); saveActive(); }
   $('#rest-bar').hidden = true;
   document.body.classList.remove('resting');
   if (typeof nativeWorkoutSync === 'function') nativeWorkoutSync();
@@ -27,22 +27,28 @@ $('#rest-bar').addEventListener('click', e => {
   const b = e.target.closest('[data-rest]');
   if (!b || !G.active) return;
   if (b.dataset.rest === 'skip') { stopRest(); return; }
-  if (!G.active.restEnd) return;
-  const d = +b.dataset.rest * 1000;
-  G.active.restEnd = Math.max(Date.now() + 1000, G.active.restEnd + d);
-  G.active.restTotal = Math.max(G.active.restTotal + d / 1000, 1);
+  const now = Date.now();
+  const stopwatch = window.GymRest.isStopwatch(G.active, isStopwatch());
+  if (b.dataset.rest === 'toggle') window.GymRest.toggle(G.active, now, stopwatch);
+  else if (b.dataset.rest === 'reset') window.GymRest.reset(G.active, now, stopwatch);
+  else if (!stopwatch && (G.active.restEnd || G.active.restPaused)) window.GymRest.adjust(G.active, +b.dataset.rest, now);
+  else return;
   saveActive();
   tick();
   if (typeof nativeWorkoutSync === 'function') nativeWorkoutSync();
 });
-function showRestBar(text, frac, stopwatch) {
+function showRestBar(text, frac, stopwatch, paused = false) {
   const bar = $('#rest-bar');
   bar.hidden = false;
   bar.classList.toggle('sw', stopwatch);
+  bar.classList.toggle('paused', paused);
   document.body.classList.add('resting');
   $('#rest-time').textContent = text;
-  $('#rest-label').textContent = stopwatch ? 'Descansando' : 'Descanso';
+  $('#rest-label').textContent = paused ? 'Pausado' : stopwatch ? 'Descansando' : 'Descanso';
   $('#rest-bar [data-rest="skip"]').textContent = stopwatch ? 'Parar' : 'Saltar';
+  const toggle = $('#rest-bar [data-rest="toggle"]');
+  toggle.textContent = paused ? 'Reanudar' : 'Pausar';
+  toggle.setAttribute('aria-label', paused ? 'Reanudar descanso' : 'Pausar descanso');
   $('#rest-fill').style.width = `${frac * 100}%`;
 }
 function restEnded(late) {
@@ -55,12 +61,17 @@ function restEnded(late) {
 function tick() {
   const now = Date.now(), a = G.active;
   $$('[data-clock]').forEach(el => { if (a) el.textContent = fmtClock((now - a.start) / 1000); });
-  if (a && a.restEnd) {
+  const stopwatch = a ? window.GymRest.isStopwatch(a, isStopwatch()) : isStopwatch();
+  if (a && a.restPaused) {
+    const state = window.GymRest.read(a, now, stopwatch);
+    showRestBar(fmtClock(state.seconds), state.fraction, stopwatch, true);
+  } else if (a && a.restEnd) {
     const left = (a.restEnd - now) / 1000;
     if (left <= 0) restEnded(left < -5);
     else showRestBar(fmtClock(Math.ceil(left)), clamp(left / (a.restTotal || 1), 0, 1), false);
-  } else if (a && a.restStart) {
-    showRestBar(fmtClock((now - a.restStart) / 1000), 1, true);
+  } else if (a && (a.restStart || (stopwatch && a.restElapsed))) {
+    const state = window.GymRest.read(a, now, true);
+    showRestBar(fmtClock(state.seconds), 1, true);
   } else if (!$('#rest-bar').hidden) {
     $('#rest-bar').hidden = true;
     document.body.classList.remove('resting');
