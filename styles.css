@@ -819,3 +819,9 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .exercise-analysis .stats { margin: 8px 0; }
 .exercise-analysis .stat { min-width: 0; }
 .exercise-analysis .val { overflow-wrap: anywhere; font-size: 17px; }
+
+/* Página de una rutina (gym-routine-page.js) */
+.routine[data-rid] { cursor: pointer; }
+.routine-start { flex: none; padding: 10px 16px calc(10px + var(--safe-b)); background: var(--bg); border-top: 1px solid var(--line); }
+.routine-start .btn { max-width: 648px; margin: 0 auto; }
+.ex-detail .ex-name small { display: block; font-size: 13px; font-weight: 600; }

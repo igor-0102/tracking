@@ -589,7 +589,7 @@ function gymRenderAll() {
   renderInicio();
   renderGymSettings();
   renderActiveBar();
-  showGymView(S.gymView || 'rutinas', false); window.GymTrainingDashboard?.afterGymRender();
+  showGymView(['historial', 'ejercicios'].includes(S.gymView) ? S.gymView : 'rutinas', false);
 }
 function showGymView(v, save = true) {
   S.gymView = v;
