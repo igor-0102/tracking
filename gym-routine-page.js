@@ -26,6 +26,8 @@
     return card;
   }
 
+  function exerciseAnalysisHTML(id) { return exerciseAnalysisCard(id)?.outerHTML || ''; }
+
   function lastTimeCard(last) {
     if (!last) return '<div class="card dashboard-empty"><h2>Aún no has hecho esta rutina</h2><p class="sub">Cuando la termines, aquí verás qué hiciste la última vez para intentar superarlo.</p></div>';
     const data = metrics.analyzeWorkout(last, workoutPRs(last).length);
@@ -62,10 +64,6 @@
 
   function openExerciseWithAnalysis(id) {
     openExercise(id);
-    const body = [...document.querySelectorAll('body > .page')].at(-1)?.querySelector('.page-body');
-    const anchor = body?.querySelector('.stats') || body?.querySelector('.exercise-guide');
-    const card = exerciseAnalysisCard(id);
-    if (anchor && card) anchor.before(card);
   }
 
   function openRoutinePage(routine) {
@@ -94,5 +92,5 @@
     if (routine) openRoutinePage(routine);
   });
 
-  window.GymRoutinePage = Object.freeze({ openRoutinePage, exerciseAnalysisCard });
+  window.GymRoutinePage = Object.freeze({ openRoutinePage, exerciseAnalysisCard, exerciseAnalysisHTML });
 })();
