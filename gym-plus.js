@@ -86,14 +86,22 @@ $('#set-restmode').addEventListener('click', e => {
 function checkSet(ex, ei, si, row, fromKeyboard) {
   const s = ex.sets[si];
   if (s.done) { s.done = false; s.pr = false; wkChanged(); renderWk(); return; }
+  const cardio = GymUnits.isDistanceExercise(ex.exId);
+  if (cardio) {
+    if (s.km == null && s.ph?.km != null) s.km = s.ph.km;
+    if (s.sec == null && s.ph?.sec != null) s.sec = s.ph.sec;
+    if (s.km == null && s.sec == null) { toast('Escribe una distancia o una duración'); row?.querySelector('[data-f="distance"]').focus(); return; }
+    s.kg = 0; s.reps = 0;
+  }
   if (s.kg == null && s.ph && s.ph.kg != null) s.kg = s.ph.kg;
   if (s.reps == null && s.ph && s.ph.reps != null) s.reps = s.ph.reps;
-  if (s.reps == null && s.kg == null) {
+  if (!cardio && s.reps == null && s.kg == null) {
     toast('Escribe los kg y las repeticiones');
     if (row) row.querySelector('.set-in').focus();
     return;
   }
-  if (s.reps == null) s.reps = 0;
+  if (cardio) s.reps = 0;
+  else if (s.reps == null) s.reps = 0;
   s.done = true;
   if (navigator.vibrate) navigator.vibrate(12);
   const next = GymCalc.nextSet(wkData.exercises, ei, si);
@@ -117,14 +125,14 @@ function livePR(ex, si, s) {
     if (k !== si && o.done && o.type !== 'warmup') { cur.kg = Math.max(cur.kg, o.kg || 0); cur.e1 = Math.max(cur.e1, e1rm(o.kg, o.reps)); }
   });
   const e1 = e1rm(s.kg, s.reps);
-  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) { s.pr = true; toast(`🏆 ¡Récord! Peso máximo en ${exName(ex.exId)}: ${fmtN(s.kg)} kg`, { ms: 3500 }); }
-  else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) { s.pr = true; toast(`🏆 ¡Récord! 1RM estimado: ${fmtN(Math.round(e1 * 10) / 10)} kg`, { ms: 3500 }); }
+  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) { s.pr = true; toast(`🏆 ¡Récord! Peso máximo en ${exName(ex.exId)}: ${GymUnits.formatWeight(s.kg)} ${GymUnits.unitFor('weight')}`, { ms: 3500 }); }
+  else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) { s.pr = true; toast(`🏆 ¡Récord! 1RM estimado: ${GymUnits.formatWeight(Math.round(e1 * 10) / 10)} ${GymUnits.unitFor('weight')}`, { ms: 3500 }); }
 }
 function focusSet([ei, si], withKeyboard) {
   const row = wkPage && wkPage.el.querySelector(`.set-row[data-ex="${ei}"][data-set="${si}"]`);
   if (!row) return;
   row.classList.add('next');
-  if (withKeyboard) row.querySelector('[data-f="kg"]').focus({ preventScroll: true });
+  if (withKeyboard) row.querySelector('[data-f="kg"], [data-f="distance"]').focus({ preventScroll: true });
   row.scrollIntoView({ block: 'center', behavior: withKeyboard ? 'auto' : 'smooth' });
 }
 // Intro / ✓ del teclado: de kg pasa a reps; en reps marca la serie.
@@ -132,10 +140,11 @@ function wkKey(e) {
   if (e.key !== 'Enter' || !e.target.matches('.set-in')) return;
   e.preventDefault();
   const row = e.target.closest('.set-row');
-  if (e.target.dataset.f === 'kg') { row.querySelector('[data-f="reps"]').focus(); return; }
+  if (e.target.dataset.f === 'kg' || e.target.dataset.f === 'distance') { row.querySelector(`[data-f="${e.target.dataset.f === 'distance' ? 'duration' : 'reps'}"]`).focus(); return; }
   const ei = +row.dataset.ex, si = +row.dataset.set;
   const ex = wkData.exercises[ei];
   if (ex.sets[si].done) { const n = GymCalc.nextSet(wkData.exercises, ei, si); if (n) focusSet(n, true); return; }
+  if (!GymUnits.validateRow(row)) return;
   checkSet(ex, ei, si, row, true);
 }
 
@@ -167,7 +176,7 @@ function exExtrasHTML(ex) {
   const rest = isStopwatch() ? '<span class="ex-rest">⏱ Descanso: cronómetro</span>'
     : `<button class="ex-rest" data-act="ex-rest">⏱ Descanso: ${fmtRest(ex.rest ?? S.rest)}</button>`;
   const sug = GymCalc.suggestProgression(prevSetsFor(ex.exId, wkData.id));
-  const chips = sug.map(s => `<button class="chip chip-s" data-act="sug" data-kg="${s.kg}" data-reps="${s.reps}">${s.kg ? `${fmtN(s.kg)} × ${s.reps}` : `${s.reps} reps`}</button>`);
+  const chips = sug.map(s => `<button class="chip chip-s" data-act="sug" data-kg="${GymUnits.suggestionKg(s.kg)}" data-reps="${s.reps}">${s.kg ? `${GymUnits.formatSuggestion(s.kg)} ${GymUnits.unitFor('weight')} × ${s.reps}` : `${s.reps} reps`}</button>`);
   return badge + rest + (chips.length ? `<div class="sug"><span>💡 Hoy prueba</span>${chips.join('<em>o</em>')}</div>` : '');
 }
 function applySug(ex, b) {
@@ -207,7 +216,7 @@ function exPoints(sessions, metric) {
 }
 function exChartOpts(metric) {
   const f = v => (metric === 'vol' ? fmtInt(v) : fmtN(Math.round(v * 10) / 10));
-  return { trend: true, minMarker: false, fmtY: v => `${f(v)} kg`, fmtTag: f, tip3: p => `Mejor serie: ${fmtSet(p.best)} · media ${f(p.t)}` };
+  return { trend: true, minMarker: false, fmtY: v => `${GymUnits.formatWeight(v)} ${GymUnits.unitFor('weight')}`, fmtTag: f, tip3: p => `Mejor serie: ${fmtSet(p.best)} · media ${GymUnits.formatWeight(p.t)} ${GymUnits.unitFor('weight')}` };
 }
 function exChartMount(el, sessions, metric, range, title) {
   const cv = el.querySelector('.ex-chart canvas');
@@ -296,6 +305,6 @@ $('#gym-historial').addEventListener('click', async e => {
   if (!day) return;
   const ws = workoutsByDay().get(day.dataset.cal) || [];
   if (ws.length === 1) return openWorkoutDetail(ws[0].id);
-  const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${fmtInt(wVolume(w))} kg`, value: w.id })));
+  const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}`, value: w.id })));
   if (id) openWorkoutDetail(id);
 });

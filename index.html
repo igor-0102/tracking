@@ -221,6 +221,59 @@
         </div>
       </details>
     </div>
+    <div id="reminder-settings" style="margin-top:10px"></div>
+
+    <h3 class="section-title">Entrenamiento</h3>
+    <div class="card form-card">
+      <div class="field">
+        <span>Descanso</span>
+        <div class="seg seg-small" id="set-restmode"><button data-rm="timer">Temporizador</button><button data-rm="stopwatch">Cronómetro</button></div>
+      </div>
+      <div class="field">
+        <span>Descanso por defecto</span>
+        <button class="pill-btn" id="set-rest"></button>
+      </div>
+      <label class="field">
+        <span>Sonido al terminar el descanso</span>
+        <input type="checkbox" class="switch" id="set-sound">
+      </label>
+      <div class="field">
+        <span>Barra (calculadora de discos)</span>
+        <button class="pill-btn" id="set-bar"></button>
+      </div>
+      <div class="field">
+        <span>Unidades de peso</span>
+        <div class="seg seg-small" id="set-weight-unit"><button data-unit="kg">kg</button><button data-unit="lb">lb</button></div>
+      </div>
+      <div class="field">
+        <span>Unidades de distancia</span>
+        <div class="seg seg-small" id="set-distance-unit"><button data-unit="km">km</button><button data-unit="mi">mi</button></div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Apariencia</h3>
+    <div class="seg seg-block" id="theme-seg">
+      <button data-theme-opt="dark">Oscuro</button>
+      <button data-theme-opt="light">Claro</button>
+      <button data-theme-opt="auto">Automático</button>
+    </div>
+
+    <h3 class="section-title">Copias de seguridad</h3>
+    <div class="card list-card">
+      <p class="fine" id="last-backup"></p>
+      <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
+      <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
+      <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json), pesos (.txt) o CSV de Hevy</small></button>
+      <button class="row-btn" data-action="copy"><span>Copiar pesos</span><small>Al portapapeles, en texto</small></button>
+      <button class="row-btn" data-action="import-text"><span>Importar pesos pegando texto</span><small>Una línea por registro: 21-02-2026 88,8</small></button>
+    </div>
+
+    <h3 class="section-title">Datos</h3>
+    <div class="card list-card">
+      <button class="row-btn danger" data-action="wipe"><span>Borrar todos los datos</span><small>No se puede deshacer</small></button>
+    </div>
+
+    <p class="fine center" id="version"></p>
   </section>
 </main>
 
@@ -361,6 +414,7 @@
 <script src="exercise-picker-filters.js"></script>
 <script src="gym-exercise-enhancements.js"></script>
 <script src="gym-plus.js"></script>
+<script src="gym-units.js"></script>
 <script src="routine-history.js"></script>
 <script src="gym-routine-page.js"></script>
 <script src="gym-exercise-picker.js"></script>

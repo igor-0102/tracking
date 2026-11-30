@@ -29,6 +29,7 @@ const ASSETS = [
   './gym-muscle-search.js',
   './gymcalc.js',
   './gym-plus.js',
+  './gym-units.js',
   './body.js',
   './native.js',
   './nutri.js',
