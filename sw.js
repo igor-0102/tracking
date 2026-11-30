@@ -7,6 +7,8 @@ const ASSETS = [
   './styles.css',
   './app.js',
   './settings-blocks.js',
+  './info-hints-data.js',
+  './info-hints.js',
   './weight-xlsx.js',
   './weight-extras.js',
   './ranges.js',
