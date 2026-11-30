@@ -127,6 +127,7 @@ function renderProfileSettings() {
     <div class="pf-result">${t
       ? `<div><span class="label">Objetivo · ${day === 'train' ? 'entreno' : 'descanso'}</span><b>${fK(t.kcal)} kcal</b></div><div><span class="label">Proteína · Carbohidratos · Grasa</span><b>${fK(t.p)} · ${fK(t.c)} · ${fK(t.f)} g</b></div>${t.over ? '<p class="fine bad">La proteína y la grasa ya superan las calorías del objetivo: baja los g/kg o sube el ajuste.</p>' : ''}`
       : '<p class="fine">Completa el perfil para ver tu objetivo.</p>'}</div>`;
+  window.DietAdjustmentUI?.render();
 }
 let goalEditDay = 'train';
 
