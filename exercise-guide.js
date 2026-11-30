@@ -63,46 +63,16 @@
     [/bicicleta|bici|cycling|spinning/, 'Cardio', 'Ajusta altura del sillín para que la rodilla quede ligeramente flexionada abajo.', 'Pedalea fluido y regula la resistencia de forma gradual.', 'No pedalees con el sillín demasiado bajo ni fuerces una cadencia dolorosa.', ['Piernas']],
     [/eliptica|elíptica|elliptical|remo indoor|ergometro/, 'Cardio', 'Coloca los pies en los apoyos y agarra las empuñaduras con una postura alta.', 'Mantén un ritmo continuo y acompaña el movimiento con brazos y piernas.', 'No te encorves ni aumentes la resistencia de golpe.', ['Piernas', 'Espalda']],
   ];
-  const targets = { Pecho: 'chest', Espalda: 'back', Hombros: 'shoulders', Bíceps: 'biceps', Antebrazos: 'forearms', Tríceps: 'triceps', Piernas: 'legs', Glúteos: 'glutes', Core: 'core', Cardio: 'legs', Otro: 'core' };
-  const targetOf = muscle => (Object.prototype.hasOwnProperty.call(targets, muscle) ? targets[muscle] : 'core');
   const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // Mapa vectorial propio y esquemático: divide zonas para orientar, sin reutilizar láminas de terceros.
-  const SHAPES = {
-    front: `<path class="muscle chest" d="M79 49 Q69 43 61 50 L65 62 Q72 67 79 61ZM81 49 Q91 43 99 50 L95 62 Q88 67 81 61Z"/>
-    <path class="muscle shoulders" d="M62 40 Q53 40 52 50 L60 57 68 48ZM98 40 Q107 40 108 50 L100 57 92 48Z"/>
-    <path class="muscle biceps" d="M53 53 Q48 55 45 68 L50 74 58 59ZM107 53 Q112 55 115 68 L110 74 102 59Z"/>
-    <path class="muscle forearms" d="M45 73 40 85 44 91 52 76ZM115 73 120 85 116 91 108 76Z"/>
-    <path class="muscle core" d="M76 64 84 64 87 76 81 76ZM73 78 79 78 79 88 72 88ZM81 78 88 78 88 88 81 88ZM72 90 79 90 79 100 72 100ZM81 90 88 90 88 100 81 100Z"/>
-    <path class="muscle legs" d="M65 105 Q72 103 78 106 L76 131 72 147 63 147 64 128ZM95 105 Q88 103 82 106 L84 131 88 147 97 147 96 128Z"/>
-    <path class="muscle calves" d="M64 149 73 149 72 166 65 168ZM87 149 96 149 95 168 88 166Z"/>`,
-    back: `<path class="muscle shoulders" d="M62 40 Q53 40 52 50 L60 57 68 48ZM98 40 Q107 40 108 50 L100 57 92 48Z"/>
-    <path class="muscle back" d="M68 43 Q80 39 92 43 L96 61 90 72 87 91 80 96 73 91 70 72 64 61Z"/>
-    <path class="muscle triceps" d="M53 53 Q48 55 45 68 L50 74 58 59ZM107 53 Q112 55 115 68 L110 74 102 59Z"/>
-    <path class="muscle forearms" d="M45 73 40 85 44 91 52 76ZM115 73 120 85 116 91 108 76Z"/>
-    <path class="muscle glutes" d="M65 97 Q72 91 79 98 L78 111 66 113ZM95 97 Q88 91 81 98 L82 111 94 113Z"/>
-    <path class="muscle legs" d="M65 114 77 113 76 132 72 147 63 147ZM95 114 83 113 84 132 88 147 97 147Z"/>
-    <path class="muscle calves" d="M64 149 73 149 72 166 65 168ZM87 149 96 149 95 168 88 166Z"/>`,
-  };
-  const ANATOMY_LINES = {
-    front: `<path class="anatomy-lines" d="M60 43 Q72 43 80 50 Q88 43 100 43 M80 50 V63 M66 64 Q73 68 80 66 Q87 68 94 64 M67 75 Q74 72 80 75 Q86 72 93 75 M68 88 Q74 85 80 88 Q86 85 92 88 M69 100 Q74 97 80 100 Q86 97 91 100 M62 86 Q67 90 69 98 M98 86 Q93 90 91 98 M40 88 Q43 91 47 91 M120 88 Q117 91 113 91 M64 128 Q69 132 75 130 M96 128 Q91 132 85 130 M64 148 Q69 151 73 149 M96 148 Q91 151 87 149"/>`,
-    back: `<path class="anatomy-lines" d="M59 44 Q67 43 73 47 L80 55 87 47 Q93 43 101 44 M80 48 V96 M67 55 Q72 53 78 60 L75 72 Q69 71 64 63 M93 55 Q88 53 82 60 L85 72 Q91 71 96 63 M69 72 Q73 78 76 89 M91 72 Q87 78 84 89 M65 96 Q72 93 79 99 M95 96 Q88 93 81 99 M66 112 Q72 115 78 112 M94 112 Q88 115 82 112 M64 131 Q70 135 76 132 M96 131 Q90 135 84 132 M64 147 Q68 150 73 149 M96 147 Q92 150 87 149 M40 88 Q43 91 47 91 M120 88 Q117 91 113 91"/>`,
-  };
-  function mapView(view, muscle, secondary) {
-    const primary = targetOf(muscle);
-    const other = new Set(secondary.map(targetOf).filter(target => target !== primary));
-    const shapes = SHAPES[view].replace(/class="muscle ([a-z]+)"/g, (match, part) =>
-      part === primary ? `class="muscle active ${part}"` : other.has(part) ? `class="muscle active-secondary ${part}"` : match);
-    const side = view === 'back' ? 'espaldas' : 'frontal';
-    return `<svg class="muscle-map" viewBox="0 0 160 180" role="img" aria-label="Mapa muscular ${side}: ${escape(muscle)}${secondary.length ? `; también ${secondary.map(escape).join(', ')}` : ''}">
-      <circle class="silhouette" cx="80" cy="19" r="11"/>
-      <path class="silhouette" d="M69 34 Q80 29 91 34 L101 43 98 71 94 99 98 145 96 169 85 169 80 121 75 169 64 169 62 145 66 99 62 71 59 43Z"/>
-      <path class="silhouette" d="M61 42 49 47 35 81 Q33 88 40 91 L45 88 56 63 66 57ZM99 42 111 47 125 81 Q127 88 120 91 L115 88 104 63 94 57Z"/>${shapes}${ANATOMY_LINES[view]}</svg>
-      <small class="view-note">${view === 'back' ? 'vista de espaldas' : 'vista frontal'}</small>`;
-  }
+  // Dibujo del cuerpo en body-map.js (frontal y de espaldas, músculo principal en rojo y secundarios en naranja).
+  const regionsOf = muscles => [...new Set(muscles.flatMap(m => window.BodyMap.regionsFor(m)))];
   const body = (muscle, secondary = []) => {
-    const views = ['front', 'back'];
-    const maps = views.map(view => mapView(view, muscle, secondary)).join('');
-    return `<div class="muscle-views multi">${maps}</div><small class="map-legend"><i class="map-key primary-key"></i> Principal <i class="map-key secondary-key"></i> Secundario</small>`;
+    const primary = regionsOf([muscle]);
+    const options = { primary, secondary: regionsOf(secondary).filter(r => !primary.includes(r)) };
+    const label = `Músculos: ${muscle}${secondary.length ? `; también ${secondary.join(', ')}` : ''}`;
+    const view = (side, text) => `<figure>${window.BodyMap.svg(side, { ...options, label: `${text}. ${label}` })}<small class="view-note">${text}</small></figure>`;
+    return `<div class="muscle-views">${view('front', 'vista frontal')}${view('back', 'vista de espaldas')}</div>`
+      + '<small class="map-legend"><i class="map-key primary-key"></i> Principal <i class="map-key secondary-key"></i> Secundario</small>';
   };
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const findGuide = name => guides.find(([pattern]) => pattern.test(normalize(name))) || null;
@@ -119,7 +89,7 @@
       .filter((x, i, values) => x && x !== muscle && values.indexOf(x) === i);
     const extraMuscles = secondary.length ? `<p class="sub">También trabaja: ${secondary.map(escape).join(', ')}</p>` : '';
     const ownNotes = custom.notes ? `<p class="fine">${escape(custom.notes)}</p>` : '';
-    return `<section class="card exercise-guide" data-guide-card="${escape(ex.id || '')}"><div>${body(muscle, secondary)}</div><div><div class="label">${escape(muscle)}</div><h3>Cómo hacerlo</h3>${customSteps || instruction}${extraMuscles}${ownNotes}<small>Mapa esquemático orientativo, no una ilustración anatómica clínica.</small></div></section>`;
+    return `<section class="card exercise-guide" data-guide-card="${escape(ex.id || '')}"><div>${body(muscle, secondary)}</div><div><div class="label">${escape(muscle)}</div><h3>Cómo hacerlo</h3>${customSteps || instruction}${extraMuscles}${ownNotes}<small>Dibujo orientativo de los músculos que trabajan.</small></div></section>`;
   }
   window.exerciseGuideHTML = guideHTML;
   window.GymExerciseGuide = Object.freeze({ find: name => { const row = findGuide(name); return row && { muscle: row[1], setup: row[2], move: row[3], error: row[4], secondary: row[5] }; }, count: guides.length });

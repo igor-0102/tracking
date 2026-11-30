@@ -15,6 +15,7 @@ const ASSETS = [
   './gym-summary-comparison.js',
   './routine-history.js',
   './gym-routine-page.js',
+  './body-map.js',
   './exercise-guide.js',
   './exercise-catalog.js',
   './exercise-picker-search.js',

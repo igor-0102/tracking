@@ -5,15 +5,21 @@ import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../exercise-guide.js', import.meta.url), 'utf8');
 const catalogSource = await readFile(new URL('../exercise-catalog.js', import.meta.url), 'utf8');
-function render(exercise) {
+const bodyMapSource = await readFile(new URL('../body-map.js', import.meta.url), 'utf8');
+function guideWindow() {
   const window = {};
+  vm.runInNewContext(bodyMapSource, { window, globalThis: window });
   vm.runInNewContext(source, { window });
+  return window;
+}
+function render(exercise) {
+  const window = guideWindow();
   return window.exerciseGuideHTML(exercise);
 }
 
 test('la guía resalta el grupo de un ejercicio conocido', () => {
   const html = render({ name: 'Press banca', muscle: 'Pecho' });
-  assert.match(html, /muscle active chest/);
+  assert.match(html, /class="mu on" d="[^"]+" data-region="pecho"/);
   assert.match(html, /Cómo hacerlo/);
   assert.match(html, /sin rebotar/);
 });
@@ -26,10 +32,10 @@ test('la guía escapa el grupo muscular importado', () => {
 
 test('espalda, tríceps y glúteos se muestran en la vista de espaldas (no se ilumina el pecho)', () => {
   const html = render({ name: 'Remo sentado con cable', muscle: 'Espalda' });
-  assert.match(html, /muscle active back/);
+  assert.match(html, /class="mu on" d="[^"]+" data-region="dorsales"/);
   assert.match(html, /vista de espaldas/);
-  assert.doesNotMatch(html, /muscle active chest/);
-  assert.match(render({ name: 'Press banca', muscle: 'Pecho' }), /muscle active chest/);
+  assert.doesNotMatch(html, /class="mu on" d="[^"]+" data-region="pecho"/);
+  assert.match(render({ name: 'Press banca', muscle: 'Pecho' }), /class="mu on" d="[^"]+" data-region="pecho"/);
 });
 
 test('un grupo muscular con un nombre raro (de una copia importada) no rompe la guía', () => {
@@ -40,8 +46,7 @@ test('un grupo muscular con un nombre raro (de una copia importada) no rompe la 
 });
 
 test('el catálogo local da instrucciones específicas y grupos secundarios para más de 35 ejercicios', () => {
-  const window = {};
-  vm.runInNewContext(source, { window });
+  const window = guideWindow();
   assert.ok(window.GymExerciseGuide.count >= 35);
   for (const name of ['Remo sentado con cable', 'Jalón al pecho', 'Sentadilla', 'Peso muerto rumano', 'Curl femoral', 'Extensión de pierna', 'Aducción de cadera', 'Elevaciones laterales', 'Press de hombros', 'Tríceps en polea']) {
     const guide = window.GymExerciseGuide.find(name);
@@ -52,8 +57,7 @@ test('el catálogo local da instrucciones específicas y grupos secundarios para
 test('cada ejercicio del catálogo local tiene instrucciones específicas completas', () => {
   const context = vm.createContext({ module: { exports: {} } });
   vm.runInContext(catalogSource, context);
-  const window = {};
-  vm.runInNewContext(source, { window });
+  const window = guideWindow();
   const missing = context.module.exports.exercises.filter(exercise => {
     const guide = window.GymExerciseGuide.find(exercise.name);
     return !guide || !guide.setup || !guide.move || !guide.error;
@@ -63,7 +67,7 @@ test('cada ejercicio del catálogo local tiene instrucciones específicas comple
 
 test('la guía distingue el músculo secundario en el mapa y escapa los campos propios', () => {
   const html = render({ id: 'mine', name: 'Press banca', muscle: 'Pecho', guide: { primary: true, setup: '<script>x</script>', secondaryMuscles: ['Tríceps'] } });
-  assert.match(html, /muscle active-secondary triceps/);
+  assert.match(html, /class="mu sec" d="[^"]+" data-region="triceps"/);
   assert.match(html, /&lt;script&gt;x&lt;\/script&gt;/);
   assert.doesNotMatch(html, /<script>/);
 });
