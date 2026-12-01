@@ -22,8 +22,8 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C16 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C21 → C22 → C23.
-Las marcadas con ⏸ esperan una decisión del usuario (ver «Esperando decisión del usuario»): no las empieces.
+C16 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C22 → C21 → C23.
+Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
 
@@ -37,8 +37,8 @@ Las marcadas con ⏸ esperan una decisión del usuario (ver «Esperando decisió
 - Antes de crear algo, mira si ya existe: `GymExercisePicker`, `ExerciseCatalog`, `ExercisePickerSearch`, `GymRoutinePage`,
   `RoutineHistory`, `GymExerciseGuide`, `GymUnits` (kg/lb y km/mi), `WeightChart` (gráficos), `openPage`, `openSheet`,
   `zipStore` de `weight-xlsx.js` (crear ZIP).
-- **Sin internet y sin dependencias nuevas**: nada de librerías de mapas, CDN ni llamadas a servidores (ni a Strava,
-  ni a Google). Los datos de ubicación y las fotos **nunca** salen del móvil.
+- **Sin internet y sin dependencias nuevas**: nada de librerías, CDN ni llamadas a servidores (ni a Strava, ni a Google).
+  Única excepción: el mapa de OpenStreetMap, solo a través de `MapView` (lo prepara Claude, ver C21). Los datos de ubicación y las fotos **nunca** salen del móvil.
 - Datos nuevos: si hace falta guardar algo nuevo, **no cambies la base `tracking` de `app.js`** (versión 4). Usa
   `S` (ajustes) para opciones pequeñas o una base IndexedDB aparte en tu propio archivo (como se indica en cada tarea).
   Lo que no esté en la copia de seguridad JSON debe decirse claramente en la pantalla.
@@ -88,8 +88,9 @@ Las marcadas con ⏸ esperan una decisión del usuario (ver «Esperando decisió
   _(Elegir la carpeta del móvil donde se guardan las fotos es parte nativa: lo hace Claude, ver «Tareas para Claude».)_
 
 ### Correr y rutas (estilo Strava, sin servidor)
-Todo lo que sigue funciona **sin internet**: los cálculos y los dibujos del recorrido se hacen en el móvil. El mapa con
-calles y la conexión directa con Strava o Google/Samsung esperan decisión (⏸).
+Decidido por el usuario (2026-12-01): mapa de **OpenStreetMap** (D1), **Health Connect** sí (D2), **sin Strava directo** (D3:
+se usa exportar/importar GPX). Los cálculos y la línea del recorrido funcionan **sin internet**; solo el fondo del mapa
+necesita conexión, y si no hay se ve la línea sola.
 - [ ] **C19a · Cálculos de recorridos (lógica pura).** Archivo `geo.js` (patrón de `nutri.js`) con tests en
   `tests/geo.test.mjs`. Un punto es `{ lat, lon, ele?, t? }` (t en ms).
   - Distancia total (fórmula de Haversine) y por tramos.
@@ -111,7 +112,8 @@ calles y la conexión directa con Strava o Google/Samsung esperan decisión (⏸
     (importar una copia sin ese apartado debe seguir funcionando).
 - [ ] **C19c · Pantalla de la actividad.** Al abrir una actividad con recorrido:
   - Resumen: distancia, tiempo en movimiento, ritmo medio, desnivel +/−, calorías, fecha y tipo.
-  - **Dibujo del recorrido** en SVG (solo la línea, sin mapa de fondo), con inicio y final marcados.
+  - **Dibujo del recorrido** en SVG (solo la línea), con inicio y final marcados. Cuando exista `MapView`, tocar el
+    dibujo abre el recorrido sobre el mapa (sin conexión se queda el SVG).
   - Gráfico de altitud y de ritmo a lo largo de la distancia (reutiliza `WeightChart` o un canvas sencillo).
   - Tabla de parciales por km y mejores marcas («🏆 Mejor 5 km» si supera a las anteriores).
   - Compartir resumen como imagen (como el resumen de entreno de C10a).
@@ -128,13 +130,21 @@ calles y la conexión directa con Strava o Google/Samsung esperan decisión (⏸
 - [ ] **C20 · Resumen de correr.** En la pestaña Entreno (o una vista «Correr»): km de la semana, del mes y del año,
   desnivel acumulado, gráfico semanal de km, mejores marcas de siempre (1 km, 5 km, 10 km, media, maratón) y objetivo
   semanal de km opcional. Lógica pura en `run-stats.js` con tests.
-- [ ] ⏸ **C21 · Crear rutas para correr** (espera la decisión del mapa). Planificador: tocar puntos sobre el mapa para
-  trazar la ruta, que calcule km y desnivel previstos (con `geo.js`), ida y vuelta, guardar rutas con nombre, exportarlas
-  a GPX y «Correr esta ruta» (C19d enseña la ruta mientras corres). Sin mapa solo sería posible importando un GPX.
-- [ ] ⏸ **C22 · Lectura de Google Health Connect / Samsung Health** (espera la decisión del usuario; la conexión nativa
-  la hace Claude). Parte de Codex, solo lógica pura en `health-import.js` con tests: convertir los datos que lleguen
-  (peso, pasos, sesiones de ejercicio con distancia y recorrido, frecuencia cardiaca, calorías) a los formatos de la app
-  y **no duplicar** lo que ya existe (mismo peso el mismo día, misma actividad a la misma hora).
+- [ ] ⏸ **C21 · Crear rutas para correr** (espera a `MapView` de Claude). Planificador sobre el mapa:
+  - Tocar el mapa para añadir puntos; deshacer el último; arrastrar un punto; cerrar en «ida y vuelta».
+  - Km y desnivel previstos (con `geo.js`; la altitud sale del GPX importado o se deja en blanco si no la hay: sin
+    llamadas a servicios de altitud) y tiempo estimado con tu ritmo medio de C20.
+  - Guardar rutas con nombre en `tracking-tracks` (C19b), lista de «Mis rutas», exportar a GPX e importar una ruta GPX.
+  - «Correr esta ruta»: C19d enseña la ruta y tu posición, y avisa si te sales.
+  - Sin conexión: se puede ver y correr una ruta guardada (la línea sin fondo), pero no crear una nueva.
+- [ ] ⏸ **C22 · Datos de Health Connect** (espera al puente nativo `HealthBridge` de Claude; Samsung Health llega a través
+  de Health Connect). Solo **lectura** de momento. Parte de Codex:
+  - Lógica pura en `health-import.js` con tests: convertir lo que devuelva `HealthBridge` (peso, pasos, sesiones de
+    ejercicio con distancia y recorrido, frecuencia cardiaca, calorías) a los formatos de la app y **no duplicar** lo que
+    ya existe (mismo peso el mismo día, misma actividad a la misma hora ±5 min, con o sin recorrido).
+  - Pantalla en Ajustes → «Health Connect»: conectar, qué datos traer (interruptores), «Traer ahora» y fecha de la última
+    vez, con un resumen de lo importado («3 pesos, 2 carreras»). Pasos del día en Inicio si están activados.
+  - En la web (sin la app Android) la sección explica que solo funciona en la app de Android.
 
 ### Interfaz
 - [ ] **C23 · Lo que quedó de la propuesta C14** (PR #13). Comprueba primero si ya está hecho en `main` y haz solo lo que falte:
@@ -150,21 +160,22 @@ calles y la conexión directa con Strava o Google/Samsung esperan decisión (⏸
 - [ ] Fotos de progreso (parte nativa): que el usuario elija una carpeta del móvil donde se guarden también las fotos
   (Android, selector de carpetas) y abrir la cámara directamente. Necesita APK nuevo. Después de C18a.
 - [ ] Correr (parte nativa): GPS con la pantalla apagada (servicio en primer plano con notificación). APK nuevo. Después de C19d.
-- [ ] Health Connect (Google, y Samsung Health a través de él): plugin nativo y permisos, si el usuario lo aprueba (D2).
-- [ ] Mapa (si el usuario lo aprueba, D1): elegir y añadir la librería y el proveedor de mapas; luego C21 para Codex.
+- [ ] **Mapa (D1, aprobado):** Leaflet copiado en el repo (sin CDN, licencia BSD) y un envoltorio `MapView` (crear mapa,
+  dibujar línea, marcadores, tocar para añadir puntos). Teselas de `tile.openstreetmap.org` con la atribución
+  «© OpenStreetMap» visible y respetando su política de uso (app identificada, sin descargas masivas); guardar en caché
+  las teselas ya vistas. Aviso en la app: el servidor de mapas ve la zona que miras, tus recorridos no salen del móvil.
+  Después: C21 para Codex.
+- [ ] **Health Connect (D2, aprobado):** plugin nativo de Capacitor, permisos de lectura (peso, pasos, ejercicio con
+  ruta, pulso, calorías), puente `HealthBridge` para la web y APK nuevo. Después: C22 para Codex. Escribir en Health
+  Connect (que tus pesos y entrenos aparezcan en Samsung Health) queda para más adelante si el usuario lo pide.
 - [ ] Deuda técnica: reducir `app.js` (≈1550 líneas) y `diet.js` (≈890) por debajo de 800, moviendo partes a archivos nuevos.
 - [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
 - [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
 
-## Esperando decisión del usuario
-- [ ] **D1 · Mapa con calles** (para ver recorridos sobre el mapa y crear rutas, C21). Opciones: mapa de OpenStreetMap
-  descargado al verlo (necesita internet en ese momento y el servidor de mapas ve la zona que miras, no tus datos);
-  mapas guardados para usar sin conexión (ocupa mucho); o seguir sin mapa (solo la línea del recorrido).
-- [ ] **D2 · Google Health Connect / Samsung Health.** Samsung Health comparte sus datos con Health Connect, así que basta
-  con conectar Health Connect (app Android nueva con permisos de salud). Decidir qué leer (peso, pasos, actividades,
-  pulso) y si la app también escribe allí sus pesos y entrenos.
-- [ ] **D3 · Strava directo** (subir y bajar actividades automáticamente): necesita un servidor pequeño para la clave
-  secreta de Strava. Sin servidor, la alternativa es exportar/importar GPX (C19b). Decidir si merece la pena.
+## Decisiones del usuario
+- **D1 · Mapa:** OpenStreetMap (2026-12-01).
+- **D2 · Health Connect:** sí; de momento solo leer datos (2026-12-01).
+- **D3 · Strava directo:** no. Se usa exportar/importar GPX (C19b) (2026-12-01).
 
 ## Hecho en v3.1.0
 - [x] C10d · Avisos de progreso y récords desactivables (Ajustes → Entrenamiento), PR #21 de Codex.
