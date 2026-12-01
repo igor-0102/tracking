@@ -136,8 +136,13 @@ function livePR(ex, si, s) {
     if (k !== si && o.done && o.type !== 'warmup') { cur.kg = Math.max(cur.kg, o.kg || 0); cur.e1 = Math.max(cur.e1, e1rm(o.kg, o.reps)); }
   });
   const e1 = e1rm(s.kg, s.reps);
-  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) { s.pr = true; toast(`🏆 ¡Récord! Peso máximo en ${exName(ex.exId)}: ${GymUnits.formatWeight(s.kg)} ${GymUnits.unitFor('weight')}`, { ms: 3500 }); }
-  else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) { s.pr = true; toast(`🏆 ¡Récord! 1RM estimado: ${GymUnits.formatWeight(Math.round(e1 * 10) / 10)} ${GymUnits.unitFor('weight')}`, { ms: 3500 }); }
+  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) {
+    s.pr = true;
+    if (window.GymMotivation?.enabled() !== false) toast(`🏆 ¡Récord! Peso máximo en ${exName(ex.exId)}: ${GymUnits.formatWeight(s.kg)} ${GymUnits.unitFor('weight')}`, { ms: 3500 });
+  } else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) {
+    s.pr = true;
+    if (window.GymMotivation?.enabled() !== false) toast(`🏆 ¡Récord! 1RM estimado: ${GymUnits.formatWeight(Math.round(e1 * 10) / 10)} ${GymUnits.unitFor('weight')}`, { ms: 3500 });
+  }
 }
 function focusSet([ei, si], withKeyboard) {
   const row = wkPage && wkPage.el.querySelector(`.set-row[data-ex="${ei}"][data-set="${si}"]`);

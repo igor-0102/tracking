@@ -172,7 +172,7 @@
       </details>
 
       <details class="settings-block" id="settings-training">
-        <summary><span>Entrenamiento</span><small>Descansos, sonido, barra y unidades</small></summary>
+        <summary><span>Entrenamiento</span><small>Descansos, sonido, barra, unidades y avisos</small></summary>
         <div class="settings-content card form-card">
           <div class="field">
             <span>Descanso</span>
@@ -198,6 +198,11 @@
             <span>Unidad de distancia</span>
             <div class="seg seg-small" id="set-distance-unit"><button data-unit="km">km</button><button data-unit="mi">mi</button></div>
           </div>
+          <label class="field">
+            <span>Avisos de progreso y récords</span>
+            <input type="checkbox" class="switch" id="set-motivation" checked disabled>
+          </label>
+          <p class="fine">Desactívalos para ocultar las celebraciones de peso y los mensajes de récord.</p>
         </div>
       </details>
 
@@ -360,6 +365,7 @@
 <script src="nutri.js"></script>
 <script src="foods-db.js"></script>
 <script src="ranges.js"></script>
+<script src="gym-motivation.js"></script>
 <script src="app.js"></script>
 <script src="settings-blocks.js"></script>
 <script src="weight-xlsx.js"></script>

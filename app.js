@@ -772,7 +772,7 @@ function renderAll() {
   renderHome();
   renderAverages();
   renderHistory();
-  renderSettings();
+  renderSettings(); window.GymMotivation?.sync();
   if (typeof gymRenderAll === 'function') gymRenderAll();
   if (typeof dietRenderAll === 'function') dietRenderAll();
   if (typeof renderMeasures === 'function') renderMeasures();
