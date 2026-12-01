@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -772,7 +772,7 @@ function renderAll() {
   renderHome();
   renderAverages();
   renderHistory();
-  renderSettings();
+  renderSettings(); window.GymMotivation?.sync();
   if (typeof gymRenderAll === 'function') gymRenderAll();
   if (typeof dietRenderAll === 'function') dietRenderAll();
   if (typeof renderMeasures === 'function') renderMeasures();

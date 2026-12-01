@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.0.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 110/110 en verde.
+Versión actual: **3.1.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 114/114 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -40,6 +40,10 @@ Versión actual: **3.0.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
   Claude: buscador en el Historial, «Ver más sesiones» en cada ejercicio y exportar entrenos a CSV (lo útil de C10);
   interfaz más limpia (Inicio, Ajustes, barra de descanso, rutinas) y textos de la propuesta C14.
 
+- 3.1.0 Avisos de progreso y récords desactivables (C10d de Codex, PR #21). Lista nueva para Codex (C16–C23): botón
+  «1S» del peso, calendario de entrenos por años, fotos de progreso, correr y rutas estilo Strava sin servidor
+  (cálculos, GPX, grabar con GPS, resumen), rutas y Health Connect en espera de decisión (D1–D3).
+
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
 ## Decisiones
@@ -50,4 +54,4 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos
-- Ninguno registrado.
+- Botón «1S» del gráfico de peso: con mucho historial enseña días del futuro en vez de los últimos 7 días (tarea C16).

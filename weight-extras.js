@@ -20,7 +20,10 @@ function celebrateGoalProgress() {
 // Aviso tras guardar un peso. before: registros que había antes de guardar.
 function weightSavedToast(kg, date, wasEdit, before) {
   const progress = !wasEdit && closerToGoal(kg, S.goal, before.filter(e => e.date !== date));
-  if (!progress) { toast(wasEdit ? 'Registro actualizado' : `Guardado: ${fmtKg(kg)} kg`); return; }
+  if (!progress || window.GymMotivation?.enabled() === false) {
+    toast(wasEdit ? 'Registro actualizado' : `Guardado: ${fmtKg(kg)} kg`);
+    return;
+  }
   celebrateGoalProgress();
   toast(`🎉 ¡Nuevo peso más cerca de tu objetivo de ${fmtKg(S.goal)} kg!`);
 }
