@@ -42,7 +42,8 @@ Versión actual: **3.1.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
 
 - 3.1.0 Avisos de progreso y récords desactivables (C10d de Codex, PR #21). Lista nueva para Codex (C16–C23): botón
   «1S» del peso, calendario de entrenos por años, fotos de progreso, correr y rutas estilo Strava sin servidor
-  (cálculos, GPX, grabar con GPS, resumen), rutas y Health Connect en espera de decisión (D1–D3).
+  (cálculos, GPX, grabar con GPS, resumen), rutas sobre mapa de OpenStreetMap (D1) y lectura de
+  Health Connect (D2); sin Strava directo (D3), se usa GPX.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -51,6 +52,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
+- Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect solo lectura; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos
