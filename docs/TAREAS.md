@@ -22,7 +22,7 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C16 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C22 → C21 → C23.
+C16 → C24 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C22 → C21 → C23.
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -152,6 +152,19 @@ necesita conexión, y si no hay se ve la línea sola.
   «＋ Añadir primer ejercicio» en el entreno vacío) y 11 («Última vez» en lugar de «Anterior» si cabe en una línea).
   El 5 y el 12 no se hacen (el 12 ya existe con el botón ⓘ).
 
+- [ ] **C24 · «Buscar actualizaciones» en Ajustes** (pedido por el usuario, 2026-12-01). Hoy la app solo busca versión
+  nueva al volver a abrirla (`reg.update()` en `setupSW`, `app.js`) y entonces enseña la barra «Actualizar».
+  - En Ajustes (bloque de «Acerca de» / datos de la app, junto a «Tracking 3.x.x») un botón «Buscar actualizaciones».
+  - Al tocarlo: «Buscando…»; llama a `reg.update()` del service worker y espera el resultado. Si hay versión nueva:
+    «Hay una versión nueva» y botón «Actualizar ahora» (el mismo mecanismo que la barra `#update-banner`, sin copiarlo:
+    saca a una función compartida lo que haga falta, en un archivo nuevo `app-update.js`, dejando en `app.js` como
+    mucho una línea). Si no: «Ya tienes la última versión (3.x.x)». Sin conexión: «Sin conexión, prueba más tarde».
+  - Mostrar la fecha y hora de la última búsqueda (en `S`).
+  - Nunca se pierden datos al actualizar: si hay un entreno en curso, avisar antes con `ask` (la copia de C8 lo guarda).
+  - Solo usa la propia web de la app (no llama a otros servidores). Avisar de APK nuevo (cuando cambie la parte
+    nativa) es parte de Claude.
+  - Lógica pura (decidir qué mensaje mostrar según el estado) con tests en `tests/app-update.test.mjs`.
+
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
@@ -168,6 +181,7 @@ necesita conexión, y si no hay se ve la línea sola.
 - [ ] **Health Connect (D2, aprobado):** plugin nativo de Capacitor, permisos de lectura (peso, pasos, ejercicio con
   ruta, pulso, calorías), puente `HealthBridge` para la web y APK nuevo. Después: C22 para Codex. Escribir en Health
   Connect (que tus pesos y entrenos aparezcan en Samsung Health) queda para más adelante si el usuario lo pide.
+- [ ] Avisar en la app Android cuando haya un APK nuevo (cuando cambie la parte nativa), junto a C24.
 - [ ] Deuda técnica: reducir `app.js` (≈1550 líneas) y `diet.js` (≈890) por debajo de 800, moviendo partes a archivos nuevos.
 - [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
 - [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
