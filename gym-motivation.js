@@ -16,7 +16,7 @@
     if (!dbReady) return;
     S.motivation = control.checked;
     await saveSettings();
-    toast(control.checked ? 'Avisos positivos activados' : 'Avisos positivos desactivados');
+    toast(control.checked ? 'Avisos de progreso activados' : 'Avisos de progreso desactivados');
   });
 
   window.GymMotivation = Object.freeze({ enabled, sync });

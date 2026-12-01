@@ -17,44 +17,158 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
-`main` más reciente y **Pull Request hacia `main`** con la plantilla rellena (ya no se usa `CODEX_HANDOFF/`).
-Antes de subir: `npm test`, `npm run check` y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde.
+`main` más reciente y **Pull Request hacia `main`** con la plantilla rellena. Antes de subir: `npm test`, `npm run check`
+y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
+sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**Orden recomendado** (lo pedido por el usuario primero): C15 → C9b → C12 → C13 → C5 → C14 → C6 → C7 → C8 → C4b → C3b → C10.
+**Orden recomendado** (lo pedido por el usuario primero):
+C16 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C21 → C22 → C23.
+Las marcadas con ⏸ esperan una decisión del usuario (ver «Esperando decisión del usuario»): no las empieces.
 
-Las tareas C5–C10 salen de la entrega `handoff/mejoras-opiniones`: el código ya existe en esa rama, pero no se pudo
-publicar por errores. Para cada una: copia de esa rama **solo** los archivos de la tarea, corrige lo indicado y entrégala
-sola. No toques `docs/`, `tools/build-foods.mjs` ni hagas crecer `gym.js`, `app.js` o `diet.js`.
-
-**Obligatorio en todas:** `npm run smoke` en verde (abre la app, importa entrenos de ejemplo, recorre las pestañas,
-abre una rutina y el buscador de ejercicios). Los tests no bastan: prueba la pantalla que cambias.
+**Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
 
 **Normas de diseño:**
 - No sustituyas funciones globales (`pickExercises = …`, `renderGymSettings = …`). Si necesitas un enganche, cambia en el
   archivo grande una línea existente o deja una única línea que llame a tu módulo (`window.X?.algo()`), sin que crezca.
 - Un `MutationObserver` no puede modificar el mismo árbol que vigila sin desconectarse antes (provoca bucle infinito).
 - Nada puede ser más ancho que la pantalla del móvil (412 px): revisa los botones `btn-block` con márgenes.
-- Textos para alguien que no sabe de gimnasio ni de nutrición: frases cortas, sin siglas sin explicar.
-- El dibujo del cuerpo es **solo** `body-map.js` (`BodyMap.svg(vista, { primary, secondary, tappable })`, zonas con
-  `data-region`, nombres en `BodyMap.REGIONS`). No dibujes otro muñeco ni copies ilustraciones de otras apps o webs.
-- Antes de crear algo, mira si ya existe: `GymExercisePicker` (buscador), `ExerciseCatalog` (catálogo),
-  `ExercisePickerSearch` (búsqueda sin tildes), `GymRoutinePage`, `RoutineHistory`, `GymExerciseGuide`.
+- Textos para alguien que no sabe de gimnasio, nutrición ni correr: frases cortas, sin siglas sin explicar.
+- El dibujo del cuerpo es **solo** `body-map.js`. No copies ilustraciones, iconos ni diseños de otras apps (tampoco de Strava).
+- Antes de crear algo, mira si ya existe: `GymExercisePicker`, `ExerciseCatalog`, `ExercisePickerSearch`, `GymRoutinePage`,
+  `RoutineHistory`, `GymExerciseGuide`, `GymUnits` (kg/lb y km/mi), `WeightChart` (gráficos), `openPage`, `openSheet`,
+  `zipStore` de `weight-xlsx.js` (crear ZIP).
+- **Sin internet y sin dependencias nuevas**: nada de librerías de mapas, CDN ni llamadas a servidores (ni a Strava,
+  ni a Google). Los datos de ubicación y las fotos **nunca** salen del móvil.
+- Datos nuevos: si hace falta guardar algo nuevo, **no cambies la base `tracking` de `app.js`** (versión 4). Usa
+  `S` (ajustes) para opciones pequeñas o una base IndexedDB aparte en tu propio archivo (como se indica en cada tarea).
+  Lo que no esté en la copia de seguridad JSON debe decirse claramente en la pantalla.
 
-Todas las tareas C3b–C15 están hechas (ver «Hecho en v3.0.0»). Pendientes de Codex, a la espera de que el usuario decida:
-- [ ] **C10d · Avisos de motivación desactivables** (`gym-motivation.js` de `handoff/mejoras-opiniones`). Sin hacer:
-  sustituía funciones globales (`weightSavedToast`, `livePR`) y añadía otra opción a Ajustes. Solo si el usuario la pide.
+### Peso
+- [ ] **C16 · Botón «1S» = los últimos 7 días** (fallo, gravedad 🟠). Ahora «1S» (y en menor medida 1M, 3M…) enseña días
+  vacíos del futuro: `WeightChart.setRange` (`app.js`) calcula el final del periodo con `fullView()`, que añade un margen
+  del 3 % de **todo** el historial (con 2 años de datos son ~22 días por delante de hoy), y la semana cae casi entera en el
+  futuro. Qué hacer:
+  - Lógica pura en `ranges.js`: `rangeView(days, todayIdx, firstIdx)` → `[desde, hasta]` con `hasta` = hoy + medio día de
+    margen y `desde` = hoy − días + 1 (sin pasar del primer dato). «1S» = hoy y los 6 días anteriores (7 días). Tests en
+    `tests/ranges.test.mjs` (con historial corto, largo y sin datos).
+  - En `app.js` solo cambia las líneas de `setRange` para que llamen a `Ranges.rangeView` (el archivo no puede crecer).
+  - Vale para el gráfico pequeño, la pantalla completa y cualquier botón personalizado (días, semanas, meses, años).
+    «Todo» sigue igual.
+
+### Entreno
+- [ ] **C17 · Calendario de entrenos por años.** Hoy la tarjeta de calendario (`calendarHTML` en `gym-plus.js`) va por meses.
+  - Al tocar el título del mes (p. ej. «Diciembre 2026») se abre la **vista por años**: los 12 meses del año en pequeño
+    (los 365 días), cada día **azul si entrenaste** (mismo color que `.cal-d.on`), hoy marcado.
+  - Flechas ‹ › para cambiar de año: se pueden ver **todos los años** con entrenos (y el actual aunque esté vacío).
+  - Debajo: entrenos del año, días entrenados, semanas con entreno y mejor racha del año.
+  - Tocar un mes en la vista por años vuelve a ese mes en la vista mensual.
+  - Botón «⤢» para verlo **en grande** a pantalla completa (`openPage`), con los meses más grandes; cabe en 412 px.
+  - Lógica pura en `gym-calendar-calc.js` (años con datos, días por año, recuentos, mejor racha) con tests en
+    `tests/gym-calendar-calc.test.mjs`; interfaz en `gym-calendar.js`. En `gym-plus.js` solo lo mínimo para el enganche.
+
+### Fotos de progreso
+- [ ] **C18a · Guardar y ver fotos de progreso (web).**
+  - En Peso → nueva sección «Fotos» (o dentro de Medidas corporales): botón «＋ Añadir foto» con
+    `<input type="file" accept="image/*">` (en el móvil deja elegir cámara o galería), fecha (hoy por defecto) y postura
+    (Frente · Perfil · Espalda).
+  - Reducir la foto antes de guardarla (lado mayor 1600 px, JPEG ~0,85, con `canvas`) y guardarla como `Blob` en una
+    **base IndexedDB aparte** `tracking-photos` (archivo `photos-store.js`), no dentro de la base `tracking`.
+  - Galería por fecha (la más reciente primero) con miniatura, postura y el peso de ese día si existe; tocar = verla en
+    grande; menú para cambiar fecha/postura o borrar (con `ask` de confirmación).
+  - Lógica pura en `photos.js` (agrupar por fecha y postura, buscar el peso del día o el más cercano, nombres de archivo
+    `AAAA-MM-DD_frente.jpg`) con tests.
+  - Aviso claro en la pantalla: «Las fotos se guardan solo en este móvil y no van en la copia de seguridad» (hasta C18c).
+- [ ] **C18b · Calendario de fotos y comparar.**
+  - Calendario (mismo estilo que el de entrenos) con los días que tienen foto marcados; tocar un día abre sus fotos.
+  - «Comparar»: elegir dos fechas (por defecto la primera y la última) y la misma postura, una al lado de la otra,
+    con la diferencia de peso y de medidas entre esas fechas. Deslizador «antes / después» opcional.
+- [ ] **C18c · Copia de seguridad de las fotos.** En Ajustes → Copias de seguridad: «Exportar fotos (ZIP)» con `zipStore`
+  (una carpeta por año, nombres de C18a) e «Importar fotos (ZIP)» que no duplique las que ya existen. Tests del
+  nombrado y de la detección de duplicados.
+  _(Elegir la carpeta del móvil donde se guardan las fotos es parte nativa: lo hace Claude, ver «Tareas para Claude».)_
+
+### Correr y rutas (estilo Strava, sin servidor)
+Todo lo que sigue funciona **sin internet**: los cálculos y los dibujos del recorrido se hacen en el móvil. El mapa con
+calles y la conexión directa con Strava o Google/Samsung esperan decisión (⏸).
+- [ ] **C19a · Cálculos de recorridos (lógica pura).** Archivo `geo.js` (patrón de `nutri.js`) con tests en
+  `tests/geo.test.mjs`. Un punto es `{ lat, lon, ele?, t? }` (t en ms).
+  - Distancia total (fórmula de Haversine) y por tramos.
+  - **Desnivel positivo y negativo** con filtro de ruido (ignorar cambios menores de ~3 m y suavizar la altitud).
+  - Tiempo total y **tiempo en movimiento** (sin pausas: tramos a menos de ~0,5 m/s o huecos de tiempo grandes).
+  - Ritmo medio (min/km o min/mi según `GymUnits`) y velocidad media; ritmo por tramo.
+  - **Parciales por km** (tiempo, ritmo y desnivel de cada km) y perfil de altitud (distancia → altitud).
+  - **Mejores marcas** dentro de una actividad: 1 km, 5 km, 10 km, 21,1 km y 42,2 km.
+  - Calorías estimadas con METs según el ritmo y el peso del usuario (el último registrado).
+  - Simplificar el trazado (Douglas-Peucker) y caja de límites, para dibujarlo rápido.
+- [ ] **C19b · Importar y exportar actividades GPX/TCX.**
+  - Importar archivos `.gpx` y `.tcx` (los exportan Strava, Garmin, Google Fit, relojes…): parser propio en
+    `gpx.js` (texto → puntos, tolerante a archivos con o sin altitud/tiempo; sin `DOMParser` para que funcione en Node),
+    con tests con archivos de ejemplo **inventados** en `tests/`.
+  - Guardar cada actividad como un entreno de cardio (Correr, Caminar, Bici, Senderismo) con su recorrido; el recorrido
+    va en una base IndexedDB aparte `tracking-tracks` (archivo `tracks-store.js`) para no hinchar la base principal.
+  - Exportar una actividad a `.gpx` para subirla a mano a Strava u otra app.
+  - Incluir los recorridos en la copia de seguridad JSON como un apartado nuevo opcional, sin romper copias antiguas
+    (importar una copia sin ese apartado debe seguir funcionando).
+- [ ] **C19c · Pantalla de la actividad.** Al abrir una actividad con recorrido:
+  - Resumen: distancia, tiempo en movimiento, ritmo medio, desnivel +/−, calorías, fecha y tipo.
+  - **Dibujo del recorrido** en SVG (solo la línea, sin mapa de fondo), con inicio y final marcados.
+  - Gráfico de altitud y de ritmo a lo largo de la distancia (reutiliza `WeightChart` o un canvas sencillo).
+  - Tabla de parciales por km y mejores marcas («🏆 Mejor 5 km» si supera a las anteriores).
+  - Compartir resumen como imagen (como el resumen de entreno de C10a).
+- [ ] **C19d · Grabar una carrera con el GPS (pantalla encendida).**
+  - Botón «Empezar carrera» en Entreno: usa `navigator.geolocation.watchPosition` y `navigator.wakeLock` para que la
+    pantalla no se apague. Muestra en grande tiempo, distancia, ritmo actual y medio y desnivel.
+  - Pausar / reanudar, pausa automática al pararse (opcional en la propia pantalla) y aviso por voz o vibración cada km
+    (opcional).
+  - Descartar puntos con mala precisión (`accuracy` > ~30 m) y saltos imposibles.
+  - Al terminar: se guarda como en C19b y se abre la pantalla de C19c. Si la app se cierra a medias, recuperar la carrera
+    (como `gym-active-backup.js`).
+  - Limitación a explicar en la pantalla: con la pantalla apagada el navegador deja de recibir el GPS; grabar con la
+    pantalla apagada necesita la parte nativa (Claude).
+- [ ] **C20 · Resumen de correr.** En la pestaña Entreno (o una vista «Correr»): km de la semana, del mes y del año,
+  desnivel acumulado, gráfico semanal de km, mejores marcas de siempre (1 km, 5 km, 10 km, media, maratón) y objetivo
+  semanal de km opcional. Lógica pura en `run-stats.js` con tests.
+- [ ] ⏸ **C21 · Crear rutas para correr** (espera la decisión del mapa). Planificador: tocar puntos sobre el mapa para
+  trazar la ruta, que calcule km y desnivel previstos (con `geo.js`), ida y vuelta, guardar rutas con nombre, exportarlas
+  a GPX y «Correr esta ruta» (C19d enseña la ruta mientras corres). Sin mapa solo sería posible importando un GPX.
+- [ ] ⏸ **C22 · Lectura de Google Health Connect / Samsung Health** (espera la decisión del usuario; la conexión nativa
+  la hace Claude). Parte de Codex, solo lógica pura en `health-import.js` con tests: convertir los datos que lleguen
+  (peso, pasos, sesiones de ejercicio con distancia y recorrido, frecuencia cardiaca, calorías) a los formatos de la app
+  y **no duplicar** lo que ya existe (mismo peso el mismo día, misma actividad a la misma hora).
+
+### Interfaz
+- [ ] **C23 · Lo que quedó de la propuesta C14** (PR #13). Comprueba primero si ya está hecho en `main` y haz solo lo que falte:
+  3 (tarjeta de bienvenida en Inicio sin datos), 7 («Tipo de día» y «Automático · hoy: entreno»), 8 (un solo botón
+  «＋ Añadir primer ejercicio» en el entreno vacío) y 11 («Última vez» en lugar de «Anterior» si cabe en una línea).
+  El 5 y el 12 no se hacen (el 12 ya existe con el botón ⓘ).
+
+### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
-- [ ] Propuesta C14 (PR #13, no se integra): hechos los puntos 1, 2, 4, 6, 9 y 10; quedan 3, 5, 7, 8, 11 y 12 por decidir.
 
 ## Tareas para Claude
-- [ ] Fotos de progreso con carpeta elegida por el usuario + calendario de fotos (nativo, APK nuevo).
+- [ ] Fotos de progreso (parte nativa): que el usuario elija una carpeta del móvil donde se guarden también las fotos
+  (Android, selector de carpetas) y abrir la cámara directamente. Necesita APK nuevo. Después de C18a.
+- [ ] Correr (parte nativa): GPS con la pantalla apagada (servicio en primer plano con notificación). APK nuevo. Después de C19d.
+- [ ] Health Connect (Google, y Samsung Health a través de él): plugin nativo y permisos, si el usuario lo aprueba (D2).
+- [ ] Mapa (si el usuario lo aprueba, D1): elegir y añadir la librería y el proveedor de mapas; luego C21 para Codex.
 - [ ] Deuda técnica: reducir `app.js` (≈1550 líneas) y `diet.js` (≈890) por debajo de 800, moviendo partes a archivos nuevos.
 - [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
 - [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
 
 ## Esperando decisión del usuario
-- [ ] Strava y mapa de carreras: necesita un servidor pequeño para la clave secreta de Strava. Decidir dónde alojarlo.
+- [ ] **D1 · Mapa con calles** (para ver recorridos sobre el mapa y crear rutas, C21). Opciones: mapa de OpenStreetMap
+  descargado al verlo (necesita internet en ese momento y el servidor de mapas ve la zona que miras, no tus datos);
+  mapas guardados para usar sin conexión (ocupa mucho); o seguir sin mapa (solo la línea del recorrido).
+- [ ] **D2 · Google Health Connect / Samsung Health.** Samsung Health comparte sus datos con Health Connect, así que basta
+  con conectar Health Connect (app Android nueva con permisos de salud). Decidir qué leer (peso, pasos, actividades,
+  pulso) y si la app también escribe allí sus pesos y entrenos.
+- [ ] **D3 · Strava directo** (subir y bajar actividades automáticamente): necesita un servidor pequeño para la clave
+  secreta de Strava. Sin servidor, la alternativa es exportar/importar GPX (C19b). Decidir si merece la pena.
+
+## Hecho en v3.1.0
+- [x] C10d · Avisos de progreso y récords desactivables (Ajustes → Entrenamiento), PR #21 de Codex.
+- [?] Probar en el móvil: desactivar el interruptor y comprobar que al guardar un peso o batir un récord no sale celebración.
 
 ## Hecho en v3.0.0
 - [?] Probar en el móvil: Buscar por músculo, favoritos, Ajustes plegables, «i», ajuste en kcal, kg/lb, pausar descanso,
@@ -85,7 +199,15 @@ Todas las tareas C3b–C15 están hechas (ver «Hecho en v3.0.0»). Pendientes d
 - [x] Exportar los pesos a Excel con gráfico.
 
 ## Entregas de Codex
-Última entrega revisada: **2026-11-30** · PR #8–#19 (C15, C9b, C12, C13, C5, C14, C6, C7, C8, C4b, C3b, C10a).
+Última entrega revisada: **2026-12-01** · PR #21 (C10d).
+
+### 2026-12-01 · PR #21 · C10d «Avisos de motivación desactivables»
+- Bien: una sola tarea, desde el `main` actual, sin sustituir funciones globales (`window.GymMotivation?.enabled()`),
+  `app.js` sin crecer, archivos registrados, 4 tests, Comprobaciones en verde. Datos antiguos: activado por defecto.
+- Revisión de Claude: 114/114 tests, normas OK, prueba de humo OK y prueba manual (apagar, recargar, guardar un peso
+  más cerca del objetivo → solo «Guardado») sin errores.
+- Corregido por Claude (PR de v3.1.0, rama `codex/c10d-motivacion`): 🟡 el aviso decía «Avisos positivos» y el
+  interruptor «Avisos de progreso y récords»; ahora coinciden.
 
 ### 2026-11-30 · PR #8–#19 · doce entregas de una vez
 - Bien: una tarea por rama, todas desde el `main` actual, Comprobaciones en verde, lógica pura con tests (+34),

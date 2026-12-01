@@ -56,5 +56,5 @@ test('cambiar la opción guarda el valor y confirma el resultado', async () => {
   await app.listeners.change();
   assert.equal(app.context.S.motivation, false);
   assert.equal(app.saves, 1);
-  assert.deepEqual(app.notices, ['Avisos positivos desactivados']);
+  assert.deepEqual(app.notices, ['Avisos de progreso desactivados']);
 });

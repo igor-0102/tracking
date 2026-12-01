@@ -82,9 +82,10 @@ Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → P
 - Codex usa la misma cuenta de GitHub: la protección de `main` no pide aprobación de otra persona, solo PR y
   Comprobaciones en verde.
 
-## 7. Última situación (2026-11-30, noche)
-- `main` en **v3.0.0**: integradas las 12 entregas de Codex (PR #8–#19) con correcciones, lo útil de C10 hecho por Claude
-  e interfaz más limpia. Detalle en `docs/TAREAS.md` → «Hecho en v3.0.0» y «Entregas de Codex».
-- No quedan tareas de Codex activas: C10d/e/f y el resto de la propuesta C14 esperan decisión del usuario.
-- Pendiente de Claude: fotos de progreso + calendario (nativo), deuda técnica. Pendiente del usuario: probar v3.0.0 en
-  el móvil, decidir lo de Strava y lo marcado con `[?]`.
+## 7. Última situación (2026-12-01)
+- `main` en **v3.1.0**: integrada C10d de Codex (PR #21) con un retoque de textos.
+- Lista nueva para Codex en `docs/TAREAS.md`: C16 (botón «1S»), C17 (calendario por años), C18a–c (fotos de progreso),
+  C19a–d y C20 (correr estilo Strava sin servidor), C23 (restos de C14). En espera de decisión: C21 (crear rutas, mapa),
+  C22 (Health Connect) y D1–D3.
+- Pendiente de Claude: partes nativas (carpeta de fotos, GPS con pantalla apagada, Health Connect), mapa si se aprueba
+  y deuda técnica. Pendiente del usuario: decidir D1–D3 y probar lo marcado con `[?]`.
