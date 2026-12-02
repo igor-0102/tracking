@@ -22,7 +22,7 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C16 → C24 → C17 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C22 → C21 → C23.
+C25 → C16 → C24 → C26a → C26b → C17 → C27 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C28 → C22 → C21 → C23.
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -56,6 +56,42 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
     «Todo» sigue igual.
 
 ### Entreno
+- [ ] **C25 · Mapa de músculos más visual al tocarlo** (pedido por el usuario, 2026-12-02). En Entreno → Buscar
+  (`gym-muscle-search.js`), al tocar una zona del dibujo de `body-map.js`:
+  - La zona tocada hace un **«pop»**: crece un poco (~12 %) y vuelve a su tamaño en ~250 ms (`@keyframes` en
+    `styles.css`, `transform: scale` con `transform-box: fill-box; transform-origin: center` para que crezca desde su centro).
+  - Ojo: `drawMaps()` vuelve a pintar el SVG en cada toque, así que la clase de la animación hay que ponerla en la zona
+    **nueva** después de pintar (guarda qué región se tocó y añádele la clase, p. ej. `.zone-pop`).
+  - Al elegir la zona, que se note más: color más vivo y un borde/sombra suave en las elegidas; al quitarla, el mismo
+    «pop» pero sin color. Vibración corta (`navigator.vibrate?.(10)`) si el móvil lo permite.
+  - Las zonas elegidas salen también como «chips» bajo el dibujo (sustituyen a «Zonas elegidas: …»); tocar la ✕ de un chip
+    la quita. Botón «Borrar todo» si hay más de una.
+  - Con `prefers-reduced-motion: reduce` no hay animación (solo el cambio de color). Nada más ancho que 412 px.
+  - Sin tocar `body-map.js` salvo, si hace falta, una clase o atributo más en las zonas (sin cambiar el dibujo).
+
+- [ ] **C26 · Imagen de cada ejercicio, como en Hevy** (pedido por el usuario, 2026-12-02). Decisión D4: fotos del banco
+  libre **free-exercise-db** (dominio público), no las de Hevy (tienen derechos). Dos fotos por ejercicio (posición inicial
+  y final) que se alternan como una animación sencilla.
+  - ⏸ **C26a · Mostrar las imágenes** (espera a la parte de Claude «Imágenes de ejercicios», que deja las fotos en
+    `img/ex/<id>-0.webp` y `-1.webp` y la tabla `exercise-images.js` → `ExerciseImages.get(id)`). Parte de Codex:
+    - Miniatura cuadrada (~44 px, esquinas redondeadas) a la izquierda en: buscador por músculo, «Añadir ejercicio»
+      (`GymExercisePicker`), lista de ejercicios, página de rutina y **cada ejercicio del entreno en curso**.
+    - En la guía del ejercicio (`exercise-guide.js`) la imagen **en grande** arriba, alternando las dos fotos cada ~1 s
+      (se para con `prefers-reduced-motion`). Tocarla la abre a pantalla completa.
+    - Ejercicios sin foto (los creados por el usuario o sin pareja en el banco): un icono neutro con la inicial y el color
+      del grupo muscular, nunca un hueco vacío ni una imagen rota (`onerror`).
+    - Los ejercicios propios que vienen del catálogo (`catalog:<id>`) o importados de Hevy con el mismo nombre usan la
+      foto del catálogo. Lógica pura (qué foto le toca a cada ejercicio) en `exercise-image-match.js` con tests.
+    - Imágenes con `loading="lazy"` y tamaño fijo para que la lista no salte al cargar.
+  - [ ] **C26b · Elegir tu propia foto.** En la ficha de un ejercicio: «Cambiar imagen» (galería o cámara, reducida a
+    600 px como en C18a) guardada en la base aparte de fotos (`photos-store.js` de C18a o una base `tracking-ex-images`)
+    y «Volver a la imagen original». Aviso de que no va en la copia de seguridad (hasta C18c).
+
+- [ ] **C27 · Ficha de ejercicio con todo junto.** Hoy la guía, el análisis (C4b), el historial y los récords están en
+  sitios distintos. Al tocar un ejercicio, una página (`openPage`) con pestañas «Guía · Historial · Gráfico · Récords»,
+  con la imagen de C26 arriba. Reutiliza lo que existe (`GymExerciseGuide`, análisis de C4b, `WeightChart`, «Ver más
+  sesiones»); sin copiar código. Solo junta pantallas: no cambia datos.
+
 - [ ] **C17 · Calendario de entrenos por años.** Hoy la tarjeta de calendario (`calendarHTML` en `gym-plus.js`) va por meses.
   - Al tocar el título del mes (p. ej. «Diciembre 2026») se abre la **vista por años**: los 12 meses del año en pequeño
     (los 365 días), cada día **azul si entrenaste** (mismo color que `.cal-d.on`), hoy marcado.
@@ -165,11 +201,20 @@ necesita conexión, y si no hay se ve la línea sola.
     nativa) es parte de Claude.
   - Lógica pura (decidir qué mensaje mostrar según el estado) con tests en `tests/app-update.test.mjs`.
 
+- [ ] **C28 · Revisión de accesibilidad y tamaños.** Botones de al menos 44 px de alto, contraste suficiente en el
+  modo oscuro, `aria-label` en los botones que solo tienen icono (✎, ⤢, ⓘ, ‹ ›), y que la prueba de humo compruebe
+  que no hay botones sin nombre. Lista de lo cambiado en la PR.
+
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
+- [ ] **Imágenes de ejercicios (D4, antes de C26a):** bajar de free-exercise-db (dominio público, «Unlicense») las dos
+  fotos de cada ejercicio del catálogo que tenga pareja, pasarlas a WebP pequeño (~400 px, ~25 KB) dentro del repo en
+  `img/ex/`, tabla `exercise-images.js` (id del catálogo → fotos) con test de que todos los archivos existen, licencia
+  anotada en `docs/` y añadirlas a la caché del service worker para que se vean sin conexión. Las que no tengan pareja,
+  apuntarlas para C26a (icono neutro).
 - [ ] Fotos de progreso (parte nativa): que el usuario elija una carpeta del móvil donde se guarden también las fotos
   (Android, selector de carpetas) y abrir la cámara directamente. Necesita APK nuevo. Después de C18a.
 - [ ] Correr (parte nativa): GPS con la pantalla apagada (servicio en primer plano con notificación). APK nuevo. Después de C19d.
@@ -190,6 +235,8 @@ necesita conexión, y si no hay se ve la línea sola.
 - **D1 · Mapa:** OpenStreetMap (2026-12-01).
 - **D2 · Health Connect:** sí; de momento solo leer datos (2026-12-01).
 - **D3 · Strava directo:** no. Se usa exportar/importar GPX (C19b) (2026-12-01).
+- **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
+  verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
 
 ## Hecho en v3.1.0
 - [x] C10d · Avisos de progreso y récords desactivables (Ajustes → Entrenamiento), PR #21 de Codex.
@@ -224,7 +271,7 @@ necesita conexión, y si no hay se ve la línea sola.
 - [x] Exportar los pesos a Excel con gráfico.
 
 ## Entregas de Codex
-Última entrega revisada: **2026-12-01** · PR #21 (C10d).
+Última entrega revisada: **2026-12-01** · PR #21 (C10d). Revisado el 2026-12-02: sin entregas nuevas.
 
 ### 2026-12-01 · PR #21 · C10d «Avisos de motivación desactivables»
 - Bien: una sola tarea, desde el `main` actual, sin sustituir funciones globales (`window.GymMotivation?.enabled()`),

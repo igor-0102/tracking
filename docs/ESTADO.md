@@ -45,6 +45,10 @@ Versión actual: **3.1.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
   (cálculos, GPX, grabar con GPS, resumen), rutas sobre mapa de OpenStreetMap (D1) y lectura de
   Health Connect (D2); sin Strava directo (D3), se usa GPX.
 
+- 2026-12-02 Sin entregas nuevas de Codex. Lista nueva: C25 (mapa de músculos con «pop» al tocar), C26 (imagen de cada
+  ejercicio como en Hevy, fotos de dominio público de free-exercise-db, D4), C27 (ficha de ejercicio con todo junto) y
+  C28 (accesibilidad). Claude prepara antes las imágenes (`img/ex/`).
+
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
 ## Decisiones
