@@ -6,6 +6,7 @@ const ASSETS = [
   './index.html',
   './styles.css',
   './gym-motivation.js',
+  './app-update.js',
   './app.js',
   './settings-blocks.js',
   './info-hints-data.js',
