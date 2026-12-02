@@ -47,4 +47,3 @@
 
   return { UNITS, DEFAULTS, MAX_PRESETS, validPreset, presetDays, presetLabel, normalizePresets, migrateRange, rangeView };
 });
-
