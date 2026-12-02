@@ -222,11 +222,9 @@ class WeightChart {
     return [a - pad, b + pad];
   }
   setRange(key) {
-    const [f0, f1] = this.fullView();
-    if (key === 'all') { this.view = [f0, f1]; this.request(); return; }
+    if (key === 'all') { this.view = this.fullView(); this.request(); return; }
     const days = typeof key === 'number' ? key : { '1w': 7, '1m': 30, '3m': 91, '6m': 182, '1y': 365 }[key];
-    const end = f1;
-    this.view = [Math.max(f0, end - days - 1), end];
+    this.view = Ranges.rangeView(days, isoToIdx(todayISO()), this.pts[0]?.x);
     this.request();
   }
   setView(a, b) {
@@ -1547,3 +1545,4 @@ document.addEventListener('visibilitychange', () => {
 
 // Arranca cuando todos los scripts (gym.js, diet.js…) ya están cargados.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
