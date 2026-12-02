@@ -106,7 +106,16 @@
       <div id="avg-list"></div>
     </div>
 
-    <div class="view" id="peso-medidas" hidden><div id="measure-list"></div></div>
+    <div class="view" id="peso-medidas" hidden>
+      <div id="measure-list"></div>
+      <section class="card photos-card" id="photos-section">
+        <div class="card-head"><h2>Fotos</h2></div>
+        <input id="photo-file" type="file" accept="image/*" hidden>
+        <button class="btn btn-primary btn-block" data-photos-add>＋ Añadir foto</button>
+        <p class="fine center">Las fotos se guardan solo en este móvil y no van en la copia de seguridad.</p>
+        <div id="photos-gallery"></div>
+      </section>
+    </div>
 
     <div class="view" id="peso-historial" hidden>
       <button class="btn btn-secondary btn-block btn-icon" data-action="copy">
@@ -398,6 +407,9 @@
 <script src="diet-adjustment.js"></script>
 <script src="diet-adjustment-ui.js"></script>
 <script src="body.js"></script>
+<script src="photos-store.js"></script>
+<script src="photos.js"></script>
+<script src="photos-ui.js"></script>
 <script src="native.js"></script>
 <script src="info-hints-data.js"></script>
 <script src="info-hints.js"></script>
