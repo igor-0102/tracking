@@ -1545,4 +1545,3 @@ document.addEventListener('visibilitychange', () => {
 
 // Arranca cuando todos los scripts (gym.js, diet.js…) ya están cargados.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-
