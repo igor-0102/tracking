@@ -1480,34 +1480,6 @@ if (window.visualViewport) {
   vv.addEventListener('scroll', f);
 }
 
-/* ================= Actualizaciones (service worker) ================= */
-function setupSW() {
-  if (!('serviceWorker' in navigator)) return;
-  let refreshing = false;
-  // Solo se recarga al actualizar; en la primera instalación no había versión anterior que sustituir.
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing || !hadController) return;
-    refreshing = true;
-    location.reload();
-  });
-  navigator.serviceWorker.register('./sw.js').then(reg => {
-    const show = w => {
-      $('#update-banner').hidden = false;
-      $('#update-btn').onclick = () => { $('#update-btn').textContent = 'Actualizando…'; w.postMessage('skipWaiting'); };
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing;
-      if (!w) return;
-      w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) show(w);
-      });
-    });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-  }).catch(() => {});
-}
-
 /* ================= Arranque ================= */
 async function init() {
   chart = new WeightChart($('#chart'), { onTap: openFullscreen });
@@ -1536,7 +1508,7 @@ async function init() {
   offerAutoRestore();
   // Pide al navegador que no borre los datos para liberar espacio.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  setupSW();
+  window.AppUpdate?.setup({ version: APP_VERSION, getSettings: () => S, saveSettings, hasActiveWorkout: () => !!G.active, saveActive: () => saveActive(true), ask });
 }
 
 // Si cambia el día con la app abierta, refresca "Hoy" y el gráfico.
