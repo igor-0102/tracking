@@ -67,6 +67,8 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   - Las zonas elegidas salen también como «chips» bajo el dibujo (sustituyen a «Zonas elegidas: …»); tocar la ✕ de un chip
     la quita. Botón «Borrar todo» si hay más de una.
   - Con `prefers-reduced-motion: reduce` no hay animación (solo el cambio de color). Nada más ancho que 412 px.
+  - Prueba: en `npm run smoke` el recorrido de Buscar debe tocar una zona y comprobar que sale el chip y los resultados
+    (si no lo hace ya, díselo a Claude: `tools/` no lo toca Codex).
   - Sin tocar `body-map.js` salvo, si hace falta, una clase o atributo más en las zonas (sin cambiar el dibujo).
 
 - [ ] **C26 · Imagen de cada ejercicio, como en Hevy** (pedido por el usuario, 2026-12-02). Decisión D4: fotos del banco
