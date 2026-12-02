@@ -64,4 +64,3 @@ test('el gráfico semanal no incluye días futuros aunque el historial sea largo
 test('sin datos, el gráfico usa los últimos días y termina hoy', () => {
   assert.deepEqual(R.rangeView(7, 100, null), [94, 100.5]);
 });
-
