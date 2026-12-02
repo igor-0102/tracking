@@ -55,3 +55,13 @@ test('el botón elegido en versiones anteriores se conserva', () => {
   assert.equal(R.migrateRange(1, 0), 'all');      // sin botones → «Todo»
   assert.equal(R.migrateRange(4, 5), 4);
 });
+test('el gráfico semanal termina hoy y respeta el primer dato si el historial es corto', () => {
+  assert.deepEqual(R.rangeView(7, 100, 98), [98, 100.5]);
+});
+test('el gráfico semanal no incluye días futuros aunque el historial sea largo', () => {
+  assert.deepEqual(R.rangeView(7, 100, 0), [94, 100.5]);
+});
+test('sin datos, el gráfico usa los últimos días y termina hoy', () => {
+  assert.deepEqual(R.rangeView(7, 100, null), [94, 100.5]);
+});
+
