@@ -235,6 +235,10 @@
         <summary><span>Acerca de</span><small>Versión y dónde se guardan tus datos</small></summary>
         <div class="settings-content">
           <p class="fine center" id="version"></p>
+          <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small>Comprobar si hay una versión nueva</small></button>
+          <p class="fine center" id="update-check-status" aria-live="polite"></p>
+          <p class="fine center" id="update-check-time"></p>
+          <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
         </div>
       </details>
     </div>
@@ -366,6 +370,7 @@
 <script src="foods-db.js"></script>
 <script src="ranges.js"></script>
 <script src="gym-motivation.js"></script>
+<script src="app-update.js"></script>
 <script src="app.js"></script>
 <script src="settings-blocks.js"></script>
 <script src="weight-xlsx.js"></script>
