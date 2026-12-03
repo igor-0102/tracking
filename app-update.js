@@ -15,7 +15,7 @@
   }
 
   let deps = null, registrationPromise = null, registrationError = null;
-  let pendingWorker = null, checking = false, applying = false;
+  let pendingWorker = null, checking = false, applying = false, refreshing = false;
   let statusEl = null, timeEl = null, checkBtn = null, applyBtn = null;
 
   function setStatus(state) {
@@ -93,7 +93,9 @@
   function watchRegistration(reg) {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (applying || (hadController && pendingWorker)) location.reload();
+      if (refreshing || !(applying || (hadController && pendingWorker))) return;
+      refreshing = true;
+      location.reload();
     });
     if (reg.waiting && navigator.serviceWorker.controller) showBanner(reg.waiting);
     reg.addEventListener('updatefound', () => {

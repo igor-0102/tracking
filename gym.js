@@ -983,7 +983,7 @@ function renderInicio() {
   }
   const box = $('#home-quick');
   if (!box) return;
-  let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Bienvenida a Tracking</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
+  let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
   if (entries.length) {
     const n = entries.length;
     const lastT = D.trend[n - 1];

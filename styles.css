@@ -832,7 +832,7 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .cal-year-head { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
 .cal-year-head h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; }
 .cal-year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.cal-year-month { display: block; min-width: 0; width: 100%; padding: 5px 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--fg); }
+.cal-year-month { display: flex; flex-direction: column; justify-content: flex-start; align-self: start; min-width: 0; width: 100%; padding: 5px 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--fg); }
 .cal-year-month-title { display: block; font-size: 11px; font-weight: 800; text-align: center; }
 .cal-year-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; margin-top: 3px; }
 .cal-year-day { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border-radius: 3px; color: var(--muted); font-size: clamp(7px, 2vw, 9px); line-height: 1; }

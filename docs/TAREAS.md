@@ -22,7 +22,10 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C25 → C16 → C24 → C26a → C26b → C17 → C27 → C18a → C18b → C19a → C19b → C19c → C19d → C20 → C18c → C28 → C22 → C21 → C23.
+C25 → C19b → C18b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C26a → ⏸ C22 → ⏸ C21.
+(Hechas en v3.2.0: C16, C17, C18a, C19a, C23 y C24.)
+
+**➡ Siguiente tarea para Codex: C25** (mapa de músculos con «pop»). Después C19b (GPX), que ya puede usar `geo.js` de C19a.
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -44,7 +47,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   Lo que no esté en la copia de seguridad JSON debe decirse claramente en la pantalla.
 
 ### Peso
-- [ ] **C16 · Botón «1S» = los últimos 7 días** (fallo, gravedad 🟠). Ahora «1S» (y en menor medida 1M, 3M…) enseña días
+- [x] **C16 · Botón «1S» = los últimos 7 días** (fallo, gravedad 🟠). Ahora «1S» (y en menor medida 1M, 3M…) enseña días
   vacíos del futuro: `WeightChart.setRange` (`app.js`) calcula el final del periodo con `fullView()`, que añade un margen
   del 3 % de **todo** el historial (con 2 años de datos son ~22 días por delante de hoy), y la semana cae casi entera en el
   futuro. Qué hacer:
@@ -94,7 +97,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   con la imagen de C26 arriba. Reutiliza lo que existe (`GymExerciseGuide`, análisis de C4b, `WeightChart`, «Ver más
   sesiones»); sin copiar código. Solo junta pantallas: no cambia datos.
 
-- [ ] **C17 · Calendario de entrenos por años.** Hoy la tarjeta de calendario (`calendarHTML` en `gym-plus.js`) va por meses.
+- [x] **C17 · Calendario de entrenos por años.** Hoy la tarjeta de calendario (`calendarHTML` en `gym-plus.js`) va por meses.
   - Al tocar el título del mes (p. ej. «Diciembre 2026») se abre la **vista por años**: los 12 meses del año en pequeño
     (los 365 días), cada día **azul si entrenaste** (mismo color que `.cal-d.on`), hoy marcado.
   - Flechas ‹ › para cambiar de año: se pueden ver **todos los años** con entrenos (y el actual aunque esté vacío).
@@ -105,7 +108,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
     `tests/gym-calendar-calc.test.mjs`; interfaz en `gym-calendar.js`. En `gym-plus.js` solo lo mínimo para el enganche.
 
 ### Fotos de progreso
-- [ ] **C18a · Guardar y ver fotos de progreso (web).**
+- [x] **C18a · Guardar y ver fotos de progreso (web).**
   - En Peso → nueva sección «Fotos» (o dentro de Medidas corporales): botón «＋ Añadir foto» con
     `<input type="file" accept="image/*">` (en el móvil deja elegir cámara o galería), fecha (hoy por defecto) y postura
     (Frente · Perfil · Espalda).
@@ -116,7 +119,8 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   - Lógica pura en `photos.js` (agrupar por fecha y postura, buscar el peso del día o el más cercano, nombres de archivo
     `AAAA-MM-DD_frente.jpg`) con tests.
   - Aviso claro en la pantalla: «Las fotos se guardan solo en este móvil y no van en la copia de seguridad» (hasta C18c).
-- [ ] **C18b · Calendario de fotos y comparar.**
+- [ ] **C18b · Calendario de fotos y comparar.** Parte de `photos-ui.js` (C18a, ya en `main`); reutiliza `GymCalendarCalc.monthView`
+  (C17) para el calendario en vez de copiarlo.
   - Calendario (mismo estilo que el de entrenos) con los días que tienen foto marcados; tocar un día abre sus fotos.
   - «Comparar»: elegir dos fechas (por defecto la primera y la última) y la misma postura, una al lado de la otra,
     con la diferencia de peso y de medidas entre esas fechas. Deslizador «antes / después» opcional.
@@ -129,7 +133,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
 Decidido por el usuario (2026-12-01): mapa de **OpenStreetMap** (D1), **Health Connect** sí (D2), **sin Strava directo** (D3:
 se usa exportar/importar GPX). Los cálculos y la línea del recorrido funcionan **sin internet**; solo el fondo del mapa
 necesita conexión, y si no hay se ve la línea sola.
-- [ ] **C19a · Cálculos de recorridos (lógica pura).** Archivo `geo.js` (patrón de `nutri.js`) con tests en
+- [x] **C19a · Cálculos de recorridos (lógica pura).** Archivo `geo.js` (patrón de `nutri.js`) con tests en
   `tests/geo.test.mjs`. Un punto es `{ lat, lon, ele?, t? }` (t en ms).
   - Distancia total (fórmula de Haversine) y por tramos.
   - **Desnivel positivo y negativo** con filtro de ruido (ignorar cambios menores de ~3 m y suavizar la altitud).
@@ -139,7 +143,8 @@ necesita conexión, y si no hay se ve la línea sola.
   - **Mejores marcas** dentro de una actividad: 1 km, 5 km, 10 km, 21,1 km y 42,2 km.
   - Calorías estimadas con METs según el ritmo y el peso del usuario (el último registrado).
   - Simplificar el trazado (Douglas-Peucker) y caja de límites, para dibujarlo rápido.
-- [ ] **C19b · Importar y exportar actividades GPX/TCX.**
+- [ ] **C19b · Importar y exportar actividades GPX/TCX.** Usa `Geo.analyze` de `geo.js` (C19a, ya en `main`) para los totales;
+  no repitas cálculos.
   - Importar archivos `.gpx` y `.tcx` (los exportan Strava, Garmin, Google Fit, relojes…): parser propio en
     `gpx.js` (texto → puntos, tolerante a archivos con o sin altitud/tiempo; sin `DOMParser` para que funcione en Node),
     con tests con archivos de ejemplo **inventados** en `tests/`.
@@ -185,12 +190,12 @@ necesita conexión, y si no hay se ve la línea sola.
   - En la web (sin la app Android) la sección explica que solo funciona en la app de Android.
 
 ### Interfaz
-- [ ] **C23 · Lo que quedó de la propuesta C14** (PR #13). Comprueba primero si ya está hecho en `main` y haz solo lo que falte:
+- [x] **C23 · Lo que quedó de la propuesta C14** (PR #13). Comprueba primero si ya está hecho en `main` y haz solo lo que falte:
   3 (tarjeta de bienvenida en Inicio sin datos), 7 («Tipo de día» y «Automático · hoy: entreno»), 8 (un solo botón
   «＋ Añadir primer ejercicio» en el entreno vacío) y 11 («Última vez» en lugar de «Anterior» si cabe en una línea).
   El 5 y el 12 no se hacen (el 12 ya existe con el botón ⓘ).
 
-- [ ] **C24 · «Buscar actualizaciones» en Ajustes** (pedido por el usuario, 2026-12-01). Hoy la app solo busca versión
+- [x] **C24 · «Buscar actualizaciones» en Ajustes** (pedido por el usuario, 2026-12-01). Hoy la app solo busca versión
   nueva al volver a abrirla (`reg.update()` en `setupSW`, `app.js`) y entonces enseña la barra «Actualizar».
   - En Ajustes (bloque de «Acerca de» / datos de la app, junto a «Tracking 3.x.x») un botón «Buscar actualizaciones».
   - Al tocarlo: «Buscando…»; llama a `reg.update()` del service worker y espera el resultado. Si hay versión nueva:
@@ -240,6 +245,16 @@ necesita conexión, y si no hay se ve la línea sola.
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
 
+## Hecho en v3.2.0
+- [x] C16 · «1S» y demás botones del gráfico de peso terminan hoy (PR #26).
+- [x] C24 · Ajustes → Acerca de → «Buscar actualizaciones» (PR #27).
+- [x] C17 · Calendario de entrenos por años, con vista en grande (PR #28).
+- [x] C18a · Fotos de progreso en Peso → Medidas, solo en el móvil (PR #29).
+- [x] C19a · Cálculos de recorridos `geo.js` (PR #30; aún sin pantalla, la usan C19b–C20).
+- [x] C23 · Bienvenida en Inicio, «Tipo de día», «＋ Añadir primer ejercicio», «Última vez» (PR #31).
+- [?] Probar en el móvil: 1S con mucho historial, calendario por años, añadir/editar/borrar una foto (cámara y galería),
+  «Buscar actualizaciones» (con y sin conexión).
+
 ## Hecho en v3.1.0
 - [x] C10d · Avisos de progreso y récords desactivables (Ajustes → Entrenamiento), PR #21 de Codex.
 - [?] Probar en el móvil: desactivar el interruptor y comprobar que al guardar un peso o batir un récord no sale celebración.
@@ -273,7 +288,26 @@ necesita conexión, y si no hay se ve la línea sola.
 - [x] Exportar los pesos a Excel con gráfico.
 
 ## Entregas de Codex
-Última entrega revisada: **2026-12-01** · PR #21 (C10d). Revisado el 2026-12-02: sin entregas nuevas.
+Última entrega revisada: **2026-12-03** · PR #26–#31 (C16, C24, C17, C18a, C19a, C23).
+
+### 2026-12-03 · PR #26–#31 · seis entregas
+- Bien: una tarea por PR, todas desde el `main` actual y con Comprobaciones en verde; lógica pura separada con tests
+  (`ranges.rangeView`, `app-update.js`, `gym-calendar-calc.js`, `photos.js`, `geo.js`: 28 tests nuevos, 142/142);
+  `app.js` y `gym-plus.js` encogen (C24 saca el service worker a `app-update.js`, C17 el calendario a `gym-calendar.js`);
+  fotos en una base aparte `tracking-photos` con aviso de que no van en la copia; archivos registrados en `index.html`,
+  `sw.js` y `tools/build-www.mjs`; sin dependencias ni internet; texto del usuario escapado.
+- Revisión de Claude: diffs completos leídos; integradas juntas en `claude/revision-codex-prep-hpv0k4`
+  (solo conflicto en la lista `files` de `tools/build-www.mjs`); `npm test`, `npm run check` y `npm run smoke` en verde;
+  prueba manual en móvil simulado (2 años de pesos y entrenos): 1S = 7 últimos días, vista por años, flechas de año,
+  pantalla grande y volver, añadir/editar/borrar foto y botón atrás; sin errores en consola ni nada más ancho que la pantalla.
+- Corregido por Claude:
+  - 🟡 C17: en la vista por años los títulos de los meses salían a distinta altura (meses de 5 y 6 semanas).
+  - 🟡 C17: abrir la vista grande dejaba la tarjeta pequeña en modo «año» sin pedirlo.
+  - 🟡 C24: `controllerchange` podía recargar la página dos veces (faltaba la marca `refreshing` del código antiguo).
+  - 🟡 C18a: al cerrar la foto con el botón atrás de Android no se liberaba la imagen de memoria (ahora `page.onClose`);
+    la galería se pintaba dos veces al abrir Medidas (sobraba un enganche).
+  - 🟢 C23: «Bienvenida a Tracking» tiene género; ahora «Te damos la bienvenida».
+- Para próximas entregas: la vista grande del calendario tiene dos botones de cerrar («‹» y «Cerrar»): unificar en C28.
 
 ### 2026-12-01 · PR #21 · C10d «Avisos de motivación desactivables»
 - Bien: una sola tarea, desde el `main` actual, sin sustituir funciones globales (`window.GymMotivation?.enabled()`),

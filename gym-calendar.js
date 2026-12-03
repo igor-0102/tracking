@@ -90,7 +90,6 @@
   }
   function openFullscreen() {
     initState();
-    view = 'year';
     yearCursor = calMonth.getFullYear();
     const page = openPage('fs-page');
     const draw = () => {

@@ -82,10 +82,8 @@ Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → P
 - Codex usa la misma cuenta de GitHub: la protección de `main` no pide aprobación de otra persona, solo PR y
   Comprobaciones en verde.
 
-## 7. Última situación (2026-12-01)
-- `main` en **v3.1.0**: integrada C10d de Codex (PR #21) con un retoque de textos.
-- Lista nueva para Codex en `docs/TAREAS.md`: C16 (botón «1S»), C17 (calendario por años), C18a–c (fotos de progreso),
-  C19a–d y C20 (correr estilo Strava sin servidor), C23 (restos de C14). Decidido: mapa OpenStreetMap, Health Connect solo
-  lectura, sin Strava directo. C21 (rutas) y C22 (Health Connect) esperan a `MapView` y `HealthBridge` de Claude.
-- Pendiente de Claude: partes nativas (carpeta de fotos, GPS con pantalla apagada, Health Connect), mapa (`MapView`)
-  y deuda técnica. Pendiente del usuario: probar lo marcado con `[?]`.
+## 7. Última situación (2026-12-03)
+- `main` en **v3.2.0**: integradas seis entregas de Codex (PR #26–#31: C16, C24, C17, C18a, C19a, C23) con retoques de Claude.
+- Siguiente tarea para Codex: **C25** (mapa de músculos con «pop»), luego C19b (GPX) y C18b (calendario y comparar fotos).
+- Pendiente de Claude: imágenes de ejercicios (antes de C26a), mapa `MapView` (antes de C21), Health Connect (antes de C22),
+  partes nativas (carpeta de fotos, GPS con pantalla apagada) y deuda técnica. Pendiente del usuario: probar lo marcado con `[?]`.

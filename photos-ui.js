@@ -93,16 +93,16 @@
     const page = openPage(), url = URL.createObjectURL(photo.blob), weight = Photos.weightForDate(entries, photo.date);
     page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-photo-back>${backIcon}</button><div class="page-bar-title"><b>${postureName(photo.posture)}</b><small>${fmtD(F.dayMonYear, photo.date)}</small></div><span></span></div>
       <div class="page-body"><img class="photo-detail-image" src="${url}" alt="${postureName(photo.posture)}"><p class="fine photo-detail-info">${weight ? `${fmtKg(weight.kg)} kg${weight.exact ? '' : ` · peso del ${fmtD(F.dayMon, weight.date)}`}` : 'Sin peso registrado cerca de esta fecha'}</p><div class="photo-actions"><button class="btn btn-secondary" data-photo-edit>Cambiar fecha o postura</button><button class="btn btn-danger" data-photo-delete>Borrar foto</button></div></div>`;
-    const release = () => setTimeout(() => URL.revokeObjectURL(url), 500);
+    page.onClose = () => setTimeout(() => URL.revokeObjectURL(url), 500);
     page.el.addEventListener('click', async event => {
-      if (event.target.closest('[data-photo-back]')) { popLayer(); release(); return; }
-      if (event.target.closest('[data-photo-edit]')) return photoForm({ photo, onSaved: () => { popLayer(); release(); } });
+      if (event.target.closest('[data-photo-back]')) { popLayer(); return; }
+      if (event.target.closest('[data-photo-edit]')) return photoForm({ photo, onSaved: () => popLayer() });
       if (!event.target.closest('[data-photo-delete]')) return;
       const ok = await ask({ title: '¿Borrar esta foto?', message: 'No se puede recuperar después.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
       if (!ok) return;
       try { await PhotosStore.del(photo.id); }
       catch (error) { toast('No se pudo borrar la foto'); console.warn('No se pudo borrar la foto:', error); return; }
-      popLayer(); release(); await renderPhotos(); toast('Foto borrada');
+      popLayer(); await renderPhotos(); toast('Foto borrada');
     });
   }
 
@@ -112,6 +112,5 @@
     if (button) { const photo = photos.flatMap(group => group.photos).find(item => item.id === button.dataset.photoId); if (photo) openPhoto(photo); }
   });
   fileInput.addEventListener('change', selectedFile);
-  $('#peso-seg').addEventListener('click', event => { if (event.target.closest('[data-view="medidas"]')) renderPhotos(); });
   new MutationObserver(() => { if (!pane.hidden) renderPhotos(); }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
 })();

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.1.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 114/114 en verde.
+Versión actual: **3.2.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 142/142 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -49,6 +49,10 @@ Versión actual: **3.1.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
   ejercicio como en Hevy, fotos de dominio público de free-exercise-db, D4), C27 (ficha de ejercicio con todo junto) y
   C28 (accesibilidad). Claude prepara antes las imágenes (`img/ex/`).
 
+- 3.2.0 Seis entregas de Codex (PR #26–#31) revisadas e integradas con retoques: «1S» del peso termina hoy (C16),
+  «Buscar actualizaciones» en Ajustes (C24), calendario de entrenos por años (C17), fotos de progreso en Medidas (C18a),
+  cálculos de recorridos `geo.js` (C19a) y detalles de C14 (C23). Siguiente tarea de Codex: C25.
+
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
 ## Decisiones
@@ -60,4 +64,4 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos
-- Botón «1S» del gráfico de peso: con mucho historial enseña días del futuro en vez de los últimos 7 días (tarea C16).
+- Ninguno abierto (el de «1S» se arregló en 3.2.0).
