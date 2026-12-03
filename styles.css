@@ -827,6 +827,25 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .cal-d.on { background: var(--accent); color: var(--accent-fg); }
 .cal-d.today { box-shadow: inset 0 0 0 2px var(--good); }
 .cal-d:disabled { opacity: .55; }
+.cal-month-head { gap: 4px; }
+.cal-month-title { min-width: 0; flex: 1; border: 0; background: transparent; color: var(--fg); font-size: 17px; font-weight: 800; }
+.cal-year-head { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.cal-year-head h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; }
+.cal-year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.cal-year-month { display: block; min-width: 0; width: 100%; padding: 5px 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--fg); }
+.cal-year-month-title { display: block; font-size: 11px; font-weight: 800; text-align: center; }
+.cal-year-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; margin-top: 3px; }
+.cal-year-day { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; border-radius: 3px; color: var(--muted); font-size: clamp(7px, 2vw, 9px); line-height: 1; }
+.cal-year-day.on { background: var(--accent); color: var(--accent-fg); font-weight: 800; }
+.cal-year-day.today { box-shadow: inset 0 0 0 1px var(--good); }
+.cal-year-weekday { color: var(--muted); font-size: clamp(6px, 1.8vw, 8px); font-weight: 800; }
+.cal-year-stats { margin: 10px 0 0; font-size: 12px; line-height: 1.4; }
+.cal-year-page { max-width: 680px; }
+.cal-year-big .cal-year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cal-year-big .cal-year-month { padding: 8px; }
+.cal-year-big .cal-year-month-title { font-size: 14px; }
+.cal-year-big .cal-year-month-grid { gap: 2px; margin-top: 5px; }
+.cal-year-big .cal-year-day { font-size: clamp(10px, 2.5vw, 14px); }
 .mg-row { display: grid; grid-template-columns: 76px 1fr 30px; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; font-weight: 600; }
 .mg-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .mg-track { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }

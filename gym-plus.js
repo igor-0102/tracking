@@ -267,36 +267,7 @@ function openChartFs({ title, pts, opt, view }) {
 }
 
 /* ================= Calendario y grupos musculares ================= */
-let calMonth = null;
-const workoutsByDay = () => {
-  const m = new Map();
-  for (const w of G.workouts) { const iso = localISO(w.start); if (!m.has(iso)) m.set(iso, []); m.get(iso).push(w); }
-  return m;
-};
-function calendarCells(y, m, byDay) {
-  const offset = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = localISO(Date.now());
-  let cells = '<span></span>'.repeat(offset);
-  for (let d = 1; d <= days; d++) {
-    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`, ws = byDay.get(iso) || [];
-    cells += `<button class="cal-d${ws.length ? ' on' : ''}${iso === today ? ' today' : ''}" ${ws.length ? `data-cal="${iso}"` : 'disabled'}><b>${d}</b>${ws.length ? `<small>${esc(ws[0].title.slice(0, 5))}</small>` : ''}</button>`;
-  }
-  return cells;
-}
-function calendarHTML() {
-  if (!G.workouts.length) return '';
-  const now = new Date();
-  if (!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const y = calMonth.getFullYear(), m = calMonth.getMonth(), prefix = `${y}-${pad2(m + 1)}`;
-  const byDay = workoutsByDay();
-  const count = [...byDay.keys()].filter(k => k.startsWith(prefix)).reduce((a, k) => a + byDay.get(k).length, 0);
-  const weeks = G.workouts.map(w => GymCalc.weekOfDay(isoToIdx(localISO(w.start))));
-  const streak = GymCalc.streakWeeks(weeks, GymCalc.weekOfDay(isoToIdx(localISO(Date.now()))));
-  return `<div class="card cal-card">
-    <div class="card-head"><button class="icon-btn icon-btn-sm" data-calnav="-1" aria-label="Mes anterior">‹</button><h2>${cap(fmtD(F.monYear, prefix + '-01'))}</h2><button class="icon-btn icon-btn-sm" data-calnav="1" aria-label="Mes siguiente">›</button></div>
-    <div class="cal-grid">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span class="cal-h">${x}</span>`).join('')}${calendarCells(y, m, byDay)}</div>
-    <p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'} seguidas</p>
-  </div>`;
-}
+const calendarHTML = () => window.GymCalendar?.renderHTML() || '';
 function muscleHTML() {
   const ws = weekStartMs(Date.now()), from = ws - 28 * DAY;
   const cur = [], past = [];
@@ -315,11 +286,10 @@ function muscleHTML() {
     <p class="fine">Barra: series de esta semana (sin calentamiento). Raya: media de las 4 semanas anteriores. Zona sombreada: 10–20 series, un rango habitual para ganar músculo.</p></div>`;
 }
 $('#gym-historial').addEventListener('click', async e => {
-  const nav = e.target.closest('[data-calnav]');
-  if (nav) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + Number(nav.dataset.calnav), 1); renderGymHistory(); return; }
+  if (window.GymCalendar?.handleClick(e)) return;
   const day = e.target.closest('[data-cal]');
   if (!day) return;
-  const ws = workoutsByDay().get(day.dataset.cal) || [];
+  const ws = window.GymCalendar?.workoutsByDay().get(day.dataset.cal) || [];
   if (ws.length === 1) return openWorkoutDetail(ws[0].id);
   const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}`, value: w.id })));
   if (id) openWorkoutDetail(id);
