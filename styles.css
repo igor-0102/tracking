@@ -917,3 +917,18 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .routine-start { flex: none; padding: 10px 16px calc(10px + var(--safe-b)); background: var(--bg); border-top: 1px solid var(--line); }
 .routine-start .btn { max-width: 648px; margin: 0 auto; }
 .ex-detail .ex-name small { display: block; font-size: 13px; font-weight: 600; }
+
+.photos-card { margin-top: 16px; }
+.photos-card .card-head h2 { margin: 0; font-size: 17px; }
+.photos-day { padding: 12px 0; border-top: 1px solid var(--line); }
+.photos-day h3 { margin: 0 0 8px; font-size: 14px; }
+.photos-day-summary { margin: 7px 0 0; text-align: center; }
+.photos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo-thumb { min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 9px; background: var(--surface-2); color: var(--fg); text-align: left; }
+.photo-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo-thumb span { display: block; padding: 5px 7px; font-size: 12px; font-weight: 700; }
+.photo-detail-image { display: block; max-width: 100%; max-height: 65vh; margin: 12px auto; border-radius: 12px; object-fit: contain; }
+.photo-detail-info { text-align: center; }
+.photo-actions { display: grid; gap: 8px; margin-top: 12px; }
+.photo-form { display: grid; gap: 12px; }
+.photo-form select { min-width: 0; width: 100%; }
