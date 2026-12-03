@@ -224,8 +224,8 @@ function renderDietTab() {
         <div class="stat"><div class="label">GET${pc.realGet ? ' real' : ''}</div><div class="val">${fK(pc.get)}</div></div>
         <div class="stat"><div class="label">Objetivo</div><div class="val accent-t">${pc.target ? fK(pc.target.kcal) : '—'}</div></div>
       </div>
-      <div class="seg seg-small seg-block" id="day-seg">
-        <button data-day="auto" class="${S.dayType === 'auto' || !S.dayType ? 'on' : ''}">Auto · ${dayTypeAuto() === 'train' ? 'entreno' : 'descanso'}</button>
+      <div class="label">Tipo de día</div><div class="seg seg-small seg-block" id="day-seg">
+        <button data-day="auto" class="${S.dayType === 'auto' || !S.dayType ? 'on' : ''}">Automático · hoy: ${dayTypeAuto() === 'train' ? 'entreno' : 'descanso'}</button>
         <button data-day="train" class="${S.dayType === 'train' ? 'on' : ''}">Entreno</button>
         <button data-day="rest" class="${S.dayType === 'rest' ? 'on' : ''}">Descanso</button>
       </div>

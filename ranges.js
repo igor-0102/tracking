@@ -39,6 +39,11 @@
     if (Number.isInteger(i) && i >= 0 && i < count) return i;
     return count > 0 ? Math.min(2, count - 1) : 'all';
   }
+  // Periodo reciente: termina hoy con medio día de margen y no retrocede antes del primer dato.
+  function rangeView(days, todayIdx, firstIdx) {
+    const from = todayIdx - days + 1;
+    return [Number.isFinite(firstIdx) ? Math.max(from, firstIdx) : from, todayIdx + 0.5];
+  }
 
-  return { UNITS, DEFAULTS, MAX_PRESETS, validPreset, presetDays, presetLabel, normalizePresets, migrateRange };
+  return { UNITS, DEFAULTS, MAX_PRESETS, validPreset, presetDays, presetLabel, normalizePresets, migrateRange, rangeView };
 });

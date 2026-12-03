@@ -106,7 +106,16 @@
       <div id="avg-list"></div>
     </div>
 
-    <div class="view" id="peso-medidas" hidden><div id="measure-list"></div></div>
+    <div class="view" id="peso-medidas" hidden>
+      <div id="measure-list"></div>
+      <section class="card photos-card" id="photos-section">
+        <div class="card-head"><h2>Fotos</h2></div>
+        <input id="photo-file" type="file" accept="image/*" hidden>
+        <button class="btn btn-primary btn-block" data-photos-add>＋ Añadir foto</button>
+        <p class="fine center">Las fotos se guardan solo en este móvil y no van en la copia de seguridad.</p>
+        <div id="photos-gallery"></div>
+      </section>
+    </div>
 
     <div class="view" id="peso-historial" hidden>
       <button class="btn btn-secondary btn-block btn-icon" data-action="copy">
@@ -235,6 +244,10 @@
         <summary><span>Acerca de</span><small>Versión y dónde se guardan tus datos</small></summary>
         <div class="settings-content">
           <p class="fine center" id="version"></p>
+          <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small>Comprobar si hay una versión nueva</small></button>
+          <p class="fine center" id="update-check-status" aria-live="polite"></p>
+          <p class="fine center" id="update-check-time"></p>
+          <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
         </div>
       </details>
     </div>
@@ -366,6 +379,7 @@
 <script src="foods-db.js"></script>
 <script src="ranges.js"></script>
 <script src="gym-motivation.js"></script>
+<script src="app-update.js"></script>
 <script src="app.js"></script>
 <script src="settings-blocks.js"></script>
 <script src="weight-xlsx.js"></script>
@@ -387,7 +401,10 @@
 <script src="exercise-picker-filters.js"></script>
 <script src="gym-exercise-enhancements.js"></script>
 <script src="gym-plus.js"></script>
+<script src="gym-calendar-calc.js"></script>
+<script src="gym-calendar.js"></script>
 <script src="gym-units.js"></script>
+<script src="geo.js"></script>
 <script src="routine-history.js"></script>
 <script src="gym-routine-page.js"></script>
 <script src="gym-exercise-picker.js"></script>
@@ -398,6 +415,9 @@
 <script src="diet-adjustment.js"></script>
 <script src="diet-adjustment-ui.js"></script>
 <script src="body.js"></script>
+<script src="photos-store.js"></script>
+<script src="photos.js"></script>
+<script src="photos-ui.js"></script>
 <script src="native.js"></script>
 <script src="info-hints-data.js"></script>
 <script src="info-hints.js"></script>

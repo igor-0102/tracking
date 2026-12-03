@@ -1,11 +1,12 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.1.0';
+const VERSION = 'tracking-3.2.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './gym-motivation.js',
+  './app-update.js',
   './app.js',
   './settings-blocks.js',
   './info-hints-data.js',
@@ -34,8 +35,14 @@ const ASSETS = [
   './gym-muscle-search.js',
   './gymcalc.js',
   './gym-plus.js',
+  './gym-calendar-calc.js',
+  './gym-calendar.js',
   './gym-units.js',
+  './geo.js',
   './body.js',
+  './photos-store.js',
+  './photos.js',
+  './photos-ui.js',
   './native.js',
   './nutri.js',
   './foods.js',

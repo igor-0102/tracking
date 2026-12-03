@@ -320,8 +320,7 @@ function renderWk() {
     </div>
     <div class="page-body">
       ${d.exercises.map(exCardHTML).join('')}
-      ${!d.exercises.length ? '<p class="fine center" style="margin:30px 0 10px">Toca «＋ Añadir ejercicio» para empezar.</p>' : ''}
-      <button class="btn btn-secondary btn-block" data-act="add-ex">＋ Añadir ejercicio</button>
+      <button class="btn btn-secondary btn-block" data-act="add-ex">＋ Añadir ${d.exercises.length ? 'ejercicio' : 'primer ejercicio'}</button>
       ${isActive ? '<button class="btn btn-danger-ghost btn-block" data-act="wk-discard">Descartar entreno</button>' : ''}
       <div style="height:120px"></div>
     </div>`;
@@ -984,7 +983,7 @@ function renderInicio() {
   }
   const box = $('#home-quick');
   if (!box) return;
-  let html = '';
+  let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
   if (entries.length) {
     const n = entries.length;
     const lastT = D.trend[n - 1];

@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -222,11 +222,9 @@ class WeightChart {
     return [a - pad, b + pad];
   }
   setRange(key) {
-    const [f0, f1] = this.fullView();
-    if (key === 'all') { this.view = [f0, f1]; this.request(); return; }
+    if (key === 'all') { this.view = this.fullView(); this.request(); return; }
     const days = typeof key === 'number' ? key : { '1w': 7, '1m': 30, '3m': 91, '6m': 182, '1y': 365 }[key];
-    const end = f1;
-    this.view = [Math.max(f0, end - days - 1), end];
+    this.view = Ranges.rangeView(days, isoToIdx(todayISO()), this.pts[0]?.x);
     this.request();
   }
   setView(a, b) {
@@ -1480,34 +1478,6 @@ if (window.visualViewport) {
   vv.addEventListener('scroll', f);
 }
 
-/* ================= Actualizaciones (service worker) ================= */
-function setupSW() {
-  if (!('serviceWorker' in navigator)) return;
-  let refreshing = false;
-  // Solo se recarga al actualizar; en la primera instalación no había versión anterior que sustituir.
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing || !hadController) return;
-    refreshing = true;
-    location.reload();
-  });
-  navigator.serviceWorker.register('./sw.js').then(reg => {
-    const show = w => {
-      $('#update-banner').hidden = false;
-      $('#update-btn').onclick = () => { $('#update-btn').textContent = 'Actualizando…'; w.postMessage('skipWaiting'); };
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing;
-      if (!w) return;
-      w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) show(w);
-      });
-    });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-  }).catch(() => {});
-}
-
 /* ================= Arranque ================= */
 async function init() {
   chart = new WeightChart($('#chart'), { onTap: openFullscreen });
@@ -1536,7 +1506,7 @@ async function init() {
   offerAutoRestore();
   // Pide al navegador que no borre los datos para liberar espacio.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  setupSW();
+  window.AppUpdate?.setup({ version: APP_VERSION, getSettings: () => S, saveSettings, hasActiveWorkout: () => !!G.active, saveActive: () => saveActive(true), ask });
 }
 
 // Si cambia el día con la app abierta, refresca "Hoy" y el gráfico.
