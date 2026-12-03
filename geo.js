@@ -114,12 +114,15 @@
     return nodes;
   }
   function timeAtDistance(nodes, distanceM) {
-    for (let i = 1; i < nodes.length; i++) {
-      if (nodes[i].distanceM < distanceM) continue;
-      const before = nodes[i - 1], after = nodes[i], span = after.distanceM - before.distanceM;
-      return span ? before.timeMs + (after.timeMs - before.timeMs) * ((distanceM - before.distanceM) / span) : before.timeMs;
+    let low = 1, high = nodes.length - 1;
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      if (nodes[middle].distanceM < distanceM) low = middle + 1;
+      else high = middle - 1;
     }
-    return null;
+    if (low >= nodes.length) return null;
+    const before = nodes[low - 1], after = nodes[low], span = after.distanceM - before.distanceM;
+    return span ? before.timeMs + (after.timeMs - before.timeMs) * ((distanceM - before.distanceM) / span) : before.timeMs;
   }
   function bestEffortsFromSegments(segments, efforts = EFFORTS) {
     const nodes = cumulativeMoving(segments), total = nodes[nodes.length - 1].distanceM;
@@ -218,3 +221,4 @@
   return { EARTH_M, EFFORTS, cleanPoints, distanceMeters, smoothedElevations, elevationChanges,
     routeSegments, pace, splitsFromSegments, bestEffortsFromSegments, altitudeProfile, calories, simplify, bounds, analyze };
 });
+
