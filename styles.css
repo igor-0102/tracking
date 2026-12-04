@@ -134,6 +134,8 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .seg-small { padding: 3px; border-radius: 12px; }
 .seg-small button { min-height: 34px; min-width: 44px; font-size: 13px; padding: 0 8px; }
 .seg-block { width: 100%; }
+#day-seg button { min-width: 0; padding: 3px 4px; line-height: 1.15; white-space: normal; }
+#day-seg small { display: block; font-size: 11px; font-weight: 600; opacity: .8; }
 
 /* ----- Avisos ----- */
 .banner {

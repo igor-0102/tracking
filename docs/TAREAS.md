@@ -22,10 +22,12 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C25 → C19b → C18b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C26a → ⏸ C22 → ⏸ C21.
+C18b → C25 → ⏸ C26a → C18d* → C19b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C22 → ⏸ C21.
+(*C18d espera a «Carpeta de fotos» de Claude.) Pedido por el usuario el 2026-12-04: pestaña Fotos con calendario de
+miniaturas (C18b), carpeta del móvil (C18d) e imagen de cada ejercicio (C26a) van primero.
 (Hechas en v3.2.0: C16, C17, C18a, C19a, C23 y C24.)
 
-**➡ Siguiente tarea para Codex: C25** (mapa de músculos con «pop»). Después C19b (GPX), que ya puede usar `geo.js` de C19a.
+**➡ Siguiente tarea para Codex: C18b** (pestaña «Fotos» con calendario de miniaturas). Después C25 (mapa de músculos con «pop»).
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -119,15 +121,38 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   - Lógica pura en `photos.js` (agrupar por fecha y postura, buscar el peso del día o el más cercano, nombres de archivo
     `AAAA-MM-DD_frente.jpg`) con tests.
   - Aviso claro en la pantalla: «Las fotos se guardan solo en este móvil y no van en la copia de seguridad» (hasta C18c).
-- [ ] **C18b · Calendario de fotos y comparar.** Parte de `photos-ui.js` (C18a, ya en `main`); reutiliza `GymCalendarCalc.monthView`
-  (C17) para el calendario en vez de copiarlo.
-  - Calendario (mismo estilo que el de entrenos) con los días que tienen foto marcados; tocar un día abre sus fotos.
+- [ ] **C18b · Pestaña «Fotos» con calendario de miniaturas y comparar** (pedido por el usuario, 2026-12-04). Parte de
+  `photos-ui.js` (C18a, ya en `main`); reutiliza `GymCalendarCalc` (C17) para los calendarios en vez de copiarlos.
+  - **Pestaña propia:** en Peso, un botón más en `#peso-seg` → «Resumen · Promedios · Historial · Medidas · Fotos». Mover
+    la sección de fotos de Medidas a su vista `#peso-fotos` (Medidas vuelve a ser solo medidas). Que los 5 botones quepan
+    en 412 px sin cortar el texto (si no caben, letra un poco menor solo en `#peso-seg`).
+  - **Calendario de fotos como el de entrenos (C17):** vista por meses y, tocando el título, vista por años con
+    ‹ › y «⤢» en grande. Diferencia: en cada día con foto se ve la **miniatura** de la foto (recortada en cuadrado, la de
+    «Frente» si hay varias, con un número pequeño si hay más de una) en vez del color azul. En la vista por años (días muy
+    pequeños) basta el día marcado; en la vista grande, miniatura si cabe.
+  - Miniaturas: generarlas una vez al guardar (~160 px, JPEG) y guardarlas junto a la foto en `tracking-photos`
+    (campo `thumb`); para las fotos ya guardadas sin miniatura, crearla la primera vez que se pinten (migración sin borrar
+    nada). Liberar los `URL.createObjectURL` al cambiar de mes o cerrar.
+  - Tocar un día abre sus fotos (la galería de ese día). Debajo del calendario sigue la galería por fecha de C18a.
+  - Lógica pura nueva (qué foto representa cada día, recuentos por mes y año) en `photos.js` con tests.
   - «Comparar»: elegir dos fechas (por defecto la primera y la última) y la misma postura, una al lado de la otra,
     con la diferencia de peso y de medidas entre esas fechas. Deslizador «antes / después» opcional.
 - [ ] **C18c · Copia de seguridad de las fotos.** En Ajustes → Copias de seguridad: «Exportar fotos (ZIP)» con `zipStore`
   (una carpeta por año, nombres de C18a) e «Importar fotos (ZIP)» que no duplique las que ya existen. Tests del
   nombrado y de la detección de duplicados.
   _(Elegir la carpeta del móvil donde se guardan las fotos es parte nativa: lo hace Claude, ver «Tareas para Claude».)_
+- [ ] ⏸ **C18d · Fotos de la carpeta del móvil en la pestaña Fotos** (espera a «Carpeta de fotos» de Claude; decisión D5).
+  Con el puente `PhotoFolder` de Claude:
+  - En la pestaña Fotos: «Vincular carpeta del móvil» (si no hay ninguna) o el nombre de la carpeta con «Cambiar» y
+    «Desvincular». En la web (sin la app Android) explica que solo funciona en la app.
+  - Las fotos de la carpeta salen en el calendario y en la galería por su **fecha** (la que da `PhotoFolder`, sacada de la
+    foto), con una marca «📁» para distinguirlas de las de la app. Postura: «Sin postura» hasta que el usuario la elija
+    (se guarda en `tracking-photos` como dato aparte, sin tocar el archivo del móvil).
+  - Las fotos nuevas añadidas desde la app se guardan también en la carpeta (`PhotoFolder.save`) con el nombre
+    `AAAA-MM-DD_frente.jpg`. **Sin duplicados**: una foto que esté en la app y en la carpeta sale una sola vez (lógica pura
+    con tests en `photos.js`: mismo nombre o misma fecha y tamaño).
+  - Borrar desde la app una foto de la carpeta pregunta si borrarla solo de la app o también del móvil.
+  - Miniaturas de la carpeta con `PhotoFolder.thumb` (las da el sistema), no cargando la foto entera.
 
 ### Correr y rutas (estilo Strava, sin servidor)
 Decidido por el usuario (2026-12-01): mapa de **OpenStreetMap** (D1), **Health Connect** sí (D2), **sin Strava directo** (D3:
@@ -217,13 +242,16 @@ necesita conexión, y si no hay se ve la línea sola.
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
-- [ ] **Imágenes de ejercicios (D4, antes de C26a):** bajar de free-exercise-db (dominio público, «Unlicense») las dos
+- [ ] **Imágenes de ejercicios (D4, antes de C26a; lo siguiente de Claude, pedido el 2026-12-04):** bajar de free-exercise-db (dominio público, «Unlicense») las dos
   fotos de cada ejercicio del catálogo que tenga pareja, pasarlas a WebP pequeño (~400 px, ~25 KB) dentro del repo en
   `img/ex/`, tabla `exercise-images.js` (id del catálogo → fotos) con test de que todos los archivos existen, licencia
   anotada en `docs/` y añadirlas a la caché del service worker para que se vean sin conexión. Las que no tengan pareja,
   apuntarlas para C26a (icono neutro).
-- [ ] Fotos de progreso (parte nativa): que el usuario elija una carpeta del móvil donde se guarden también las fotos
-  (Android, selector de carpetas) y abrir la cámara directamente. Necesita APK nuevo. Después de C18a.
+- [ ] **Carpeta de fotos (D5, pedido por el usuario, antes de C18d):** plugin nativo para vincular una carpeta del móvil
+  (selector de carpetas de Android, permiso que se mantiene al reiniciar) y puente `PhotoFolder` para la web:
+  `pick()`, `current()`, `unlink()`, `list()` → `{ uri, name, date, size }` (fecha de la foto: EXIF o, si no hay, la del
+  archivo), `thumb(uri)`, `read(uri)`, `save(blob, nombre)` y `remove(uri)`. Abrir la cámara directamente. Simulación del
+  puente para la prueba de humo. Necesita APK nuevo. Después: C18d para Codex.
 - [ ] Correr (parte nativa): GPS con la pantalla apagada (servicio en primer plano con notificación). APK nuevo. Después de C19d.
 - [ ] **Mapa (D1, aprobado):** Leaflet copiado en el repo (sin CDN, licencia BSD) y un envoltorio `MapView` (crear mapa,
   dibujar línea, marcadores, tocar para añadir puntos). Teselas de `tile.openstreetmap.org` con la atribución
@@ -242,8 +270,13 @@ necesita conexión, y si no hay se ve la línea sola.
 - **D1 · Mapa:** OpenStreetMap (2026-12-01).
 - **D2 · Health Connect:** sí; de momento solo leer datos (2026-12-01).
 - **D3 · Strava directo:** no. Se usa exportar/importar GPX (C19b) (2026-12-01).
+- **D5 · Carpeta de fotos del móvil:** leer y guardar: la app enseña las fotos que ya hay en la carpeta vinculada y las
+  que se añaden desde la app también se guardan ahí (2026-12-04).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.2.1
+- [x] Dieta: en «Tipo de día» se solapaban «Automático · hoy: descanso» y «Entreno»; ahora «hoy: …» va debajo, en pequeño.
 
 ## Hecho en v3.2.0
 - [x] C16 · «1S» y demás botones del gráfico de peso terminan hoy (PR #26).

@@ -84,6 +84,7 @@ Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → P
 
 ## 7. Última situación (2026-12-03)
 - `main` en **v3.2.0**: integradas seis entregas de Codex (PR #26–#31: C16, C24, C17, C18a, C19a, C23) con retoques de Claude.
-- Siguiente tarea para Codex: **C25** (mapa de músculos con «pop»), luego C19b (GPX) y C18b (calendario y comparar fotos).
+- v3.2.1: arreglo de «Tipo de día» en Dieta. Siguiente tarea para Codex: **C18b** (pestaña Fotos con calendario de
+  miniaturas), luego C25. Lo siguiente de Claude: imágenes de ejercicios (para C26a) y carpeta de fotos (D5, para C18d).
 - Pendiente de Claude: imágenes de ejercicios (antes de C26a), mapa `MapView` (antes de C21), Health Connect (antes de C22),
   partes nativas (carpeta de fotos, GPS con pantalla apagada) y deuda técnica. Pendiente del usuario: probar lo marcado con `[?]`.
