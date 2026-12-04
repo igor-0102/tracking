@@ -22,12 +22,13 @@ y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
 **Orden recomendado** (lo pedido por el usuario primero):
-C18b → C25 → ⏸ C26a → C18d* → C19b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C22 → ⏸ C21.
+C30 → C18b → C25 → ⏸ C26a → C18d* → C19b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C22 → ⏸ C21.
 (*C18d espera a «Carpeta de fotos» de Claude.) Pedido por el usuario el 2026-12-04: pestaña Fotos con calendario de
 miniaturas (C18b), carpeta del móvil (C18d) e imagen de cada ejercicio (C26a) van primero.
 (Hechas en v3.2.0: C16, C17, C18a, C19a, C23 y C24.)
 
-**➡ Siguiente tarea para Codex: C18b** (pestaña «Fotos» con calendario de miniaturas). Después C25 (mapa de músculos con «pop»).
+**➡ Siguiente tarea para Codex: C30** (Novedades y Buscar actualizaciones a la vista en Ajustes; es corta). Después C18b
+(pestaña «Fotos» con calendario de miniaturas) y C25 (mapa de músculos con «pop»).
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -215,6 +216,16 @@ necesita conexión, y si no hay se ve la línea sola.
   - En la web (sin la app Android) la sección explica que solo funciona en la app de Android.
 
 ### Interfaz
+- [ ] **C30 · «Novedades» y «Buscar actualizaciones» a la vista en Ajustes** (pedido por el usuario, 2026-12-04).
+  Hoy están dentro del bloque plegable «Acerca de» (`#settings-about` en `index.html`) y no se ven.
+  - Sacar los dos botones (`#open-changelog` y `#check-updates`, con `#update-check-status`, `#update-check-time` y
+    `#update-check-apply`) fuera de cualquier `<details>`: una tarjeta propia (`card`) al **principio** de Ajustes, encima
+    de los bloques. Es **lo único sin agrupar**: todo lo demás sigue en sus bloques plegables.
+  - Mostrar la versión actual en esa tarjeta (p. ej. «Tracking 3.3.0»), igual que hoy en `#version`; «Acerca de» se queda
+    con lo demás (dónde se guardan los datos). Si «Acerca de» queda vacío, quítalo.
+  - Mantén los mismos `id` para que `app-update.js` y `changelog-ui.js` sigan funcionando sin cambios (no toques
+    `changelog.js`). Revisa que `settings-blocks.js` (abrir/cerrar bloques) y las ayudas «i» no fallen.
+  - Que quepa en 412 px y que `npm run smoke` siga en verde (recorre Ajustes con todo desplegado).
 - [x] **C23 · Lo que quedó de la propuesta C14** (PR #13). Comprueba primero si ya está hecho en `main` y haz solo lo que falte:
   3 (tarjeta de bienvenida en Inicio sin datos), 7 («Tipo de día» y «Automático · hoy: entreno»), 8 (un solo botón
   «＋ Añadir primer ejercicio» en el entreno vacío) y 11 («Última vez» en lugar de «Anterior» si cabe en una línea).
