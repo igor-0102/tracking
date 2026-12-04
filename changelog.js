@@ -1,0 +1,78 @@
+/* Tracking · lista de novedades de cada versión (la más reciente primero).
+   Al publicar una versión nueva, añade su entrada arriba: el test comprueba que coincide con package.json
+   y que docs/NOVEDADES.md está al día (se genera con `npm run build:novedades`). */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Changelog = api;
+})(typeof self !== 'undefined' ? self : globalThis, function () {
+  'use strict';
+
+  const VERSIONS = [
+    { version: '3.3.0', date: '2026-12-04', items: [
+      'Novedades: en Ajustes → Acerca de puedes ver todo lo que trae cada versión.',
+      'Al actualizar, la app te enseña una vez lo nuevo de esa versión.',
+    ] },
+    { version: '3.2.1', date: '2026-12-04', items: [
+      'Dieta: en «Tipo de día» los textos ya no se pisan («hoy: entreno» va debajo de «Automático»).',
+    ] },
+    { version: '3.2.0', date: '2026-12-03', items: [
+      'Peso: el botón «1S» (y 1M, 3M…) enseña los últimos días hasta hoy, sin días vacíos del futuro.',
+      'Ajustes → Acerca de: «Buscar actualizaciones» a mano, con la hora de la última búsqueda.',
+      'Entreno → Historial: calendario por años (toca el nombre del mes) y vista en grande con ⤢.',
+      'Peso → Medidas: fotos de progreso (frente, perfil y espalda), guardadas solo en el móvil.',
+      'Inicio con bienvenida cuando aún no hay datos; «Última vez» en las series; «＋ Añadir primer ejercicio».',
+    ] },
+    { version: '3.1.0', date: '2026-12-01', items: [
+      'Ajustes → Entrenamiento: puedes apagar los avisos de progreso y de récords.',
+    ] },
+    { version: '3.0.0', date: '2026-11-30', items: [
+      'Buscar ejercicios tocando el músculo en el dibujo del cuerpo; filtros y favoritos al añadir.',
+      'Ajustes ordenados en bloques que se abren y cierran; ayudas «i» en títulos.',
+      'Dieta: ajuste en % o en kcal. Unidades kg/lb y km/mi y series de cardio.',
+      'Descanso con pausa y reinicio; el entreno en curso va en la copia de seguridad.',
+      'Historial con buscador, «Ver más sesiones», exportar entrenos (CSV) y compartir el resumen.',
+    ] },
+    { version: '2.9.0', date: '2026-11-30', items: [
+      'Buscador al añadir ejercicios, con los tuyos primero.',
+      'Excel de pesos rehecho (media de 7 días y gráfico). Widget con un solo botón «＋ Añadir peso».',
+      'Al tocar una rutina ves la última vez que la hiciste. Dibujo de músculos nuevo.',
+    ] },
+    { version: '2.8.0', date: '2026-11-29', items: ['Entreno: resumen del último entreno comparado con el anterior.'] },
+    { version: '2.7.0', date: '2026-11-28', items: ['32 platos preparados, 307 alimentos básicos y guía de 92 ejercicios.'] },
+    { version: '2.6.0', date: '2026-11-26', items: [
+      'Celebración al acercarte al objetivo, comida trampa, platos preparados, guía de ejercicios y exportar pesos a Excel.',
+    ] },
+    { version: '2.5.5', date: '2026-11-26', items: ['Botones del gráfico en un recuadro deslizable; botón ⓘ en «Dieta cumplida».'] },
+    { version: '2.5.4', date: '2026-11-26', items: ['Botones del gráfico del mismo ancho.'] },
+    { version: '2.5.3', date: '2026-11-26', items: ['La app de Android encuentra bien sus funciones nativas; recordatorio en Ajustes → Peso.'] },
+    { version: '2.5.2', date: '2026-11-26', items: ['Botones de periodo del gráfico a tu gusto (✎). El botón «atrás» de Android cierra lo abierto.'] },
+    { version: '2.5.1', date: '2026-11-26', items: ['La fecha de nacimiento ya no abre el calendario una y otra vez en iPhone.'] },
+    { version: '2.5.0', date: '2026-11-21', items: ['Notificación del entreno, recordatorio para pesarse, widget y gráfico de peso por semana o mes.'] },
+    { version: '2.4.0', date: '2026-11-18', items: ['Cronómetro de descanso, superseries, calendario, medidas corporales y gráfico de cada ejercicio.'] },
+    { version: '2.3.0', date: '2026-11-16', items: ['Seguimiento de la dieta día a día.'] },
+    { version: '2.2.0', date: '2026-11-16', items: ['Pestaña Dieta con alimentos que funcionan sin conexión.'] },
+    { version: '2.1.0', date: '2026-11-15', items: ['App de Android.'] },
+    { version: '2.0.0', date: '2026-11-15', items: ['Entrenamientos: rutinas, series, récords e importación de Hevy.'] },
+    { version: '1.0.0', date: '2026-11-15', items: ['Registro de peso que funciona sin conexión.'] },
+  ];
+
+  function compare(a, b) {
+    const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    return 0;
+  }
+  const latest = () => VERSIONS[0];
+  // Versiones que el usuario aún no ha visto: más nuevas que `seen` y no más nuevas que `current`.
+  function unseen(seen, current, max = 5) {
+    if (!seen) return [];
+    return VERSIONS.filter(v => compare(v.version, seen) > 0 && compare(v.version, current) <= 0).slice(0, max);
+  }
+  function toMarkdown() {
+    const head = '# Novedades\n\nLo que trae cada versión de Tracking, la más reciente primero.\n' +
+      'Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.\n';
+    return head + VERSIONS.map(v => `\n## ${v.version} · ${v.date}\n${v.items.map(i => `- ${i}`).join('\n')}\n`).join('');
+  }
+
+  return { VERSIONS, compare, latest, unseen, toMarkdown };
+});

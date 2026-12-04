@@ -1,12 +1,14 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.2.1';
+const VERSION = 'tracking-3.3.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './gym-motivation.js',
   './app-update.js',
+  './changelog.js',
+  './changelog-ui.js',
   './app.js',
   './settings-blocks.js',
   './info-hints-data.js',

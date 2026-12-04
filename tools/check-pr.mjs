@@ -12,7 +12,7 @@ const problems = [];
 const bad = msg => problems.push(msg);
 
 const BIG_FILES = ['app.js', 'gym.js', 'diet.js'];
-const CODEX_FORBIDDEN = [/^android\//, /^native\//, /^\.github\//, /^\.claude\//, /^capacitor\.config\.json$/, /^CLAUDE\.md$/,
+const CODEX_FORBIDDEN = [/^android\//, /^native\//, /^\.github\//, /^\.claude\//, /^capacitor\.config\.json$/, /^CLAUDE\.md$/, /^changelog\.js$/,
   /^AGENTS\.md$/, /^docs\//, /^foods-usda\.js$/, /^tools\/(?!(foods-es\.txt|build-www\.mjs)$)/, /^package-lock\.json$/];
 const WEB_JS = f => /\.js$/.test(f) && !/^(tests|tools|android|native|www|node_modules|CODEX_HANDOFF)\//.test(f) && !/^foods-(db|usda)\.js$/.test(f);
 

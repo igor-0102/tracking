@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.2.1** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 142/142 en verde.
+Versión actual: **3.3.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 147/147 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -56,6 +56,9 @@ Versión actual: **3.2.1** (`sw.js`, `app.js` y `package.json`). APK instalado e
 - 3.2.1 Dieta: arreglado el solape de textos en «Tipo de día». Lista de tareas: pestaña «Fotos» con calendario de
   miniaturas (C18b, siguiente de Codex), carpeta de fotos del móvil para leer y guardar (D5: parte nativa de Claude y
   C18d de Codex) e imágenes de ejercicios primero (Claude, luego C26a).
+
+- 3.3.0 «Novedades» en Ajustes → Acerca de (todas las versiones) y aviso una vez tras actualizar. Norma: cada versión
+  añade sus novedades en `changelog.js` → `docs/NOVEDADES.md`.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

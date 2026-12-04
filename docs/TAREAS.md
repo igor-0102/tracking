@@ -275,6 +275,11 @@ necesita conexión, y si no hay se ve la línea sola.
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
 
+## Hecho en v3.3.0
+- [x] Novedades: Ajustes → Acerca de → «Novedades» con todas las versiones (`changelog.js`, `docs/NOVEDADES.md`) y aviso
+  una vez tras actualizar. Norma nueva en `CLAUDE.md`: cada versión añade sus novedades.
+- [?] Probar en el móvil: al llegar esta versión debe salir el panel «Novedades» una sola vez.
+
 ## Hecho en v3.2.1
 - [x] Dieta: en «Tipo de día» se solapaban «Automático · hoy: descanso» y «Entreno»; ahora «hoy: …» va debajo, en pequeño.
 
