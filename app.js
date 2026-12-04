@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '3.3.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1506,7 +1506,7 @@ async function init() {
   offerAutoRestore();
   // Pide al navegador que no borre los datos para liberar espacio.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  window.AppUpdate?.setup({ version: APP_VERSION, getSettings: () => S, saveSettings, hasActiveWorkout: () => !!G.active, saveActive: () => saveActive(true), ask });
+  window.AppUpdate?.setup({ version: APP_VERSION, getSettings: () => S, saveSettings, hasActiveWorkout: () => !!G.active, saveActive: () => saveActive(true), ask }); window.ChangelogUI?.afterInit({ version: APP_VERSION, getSettings: () => S, saveSettings });
 }
 
 // Si cambia el día con la app abierta, refresca "Hoy" y el gráfico.

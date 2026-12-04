@@ -45,11 +45,12 @@ Todo entra en `main` por **Pull Request** (`main` está protegido). Detalle en `
      (`git checkout origin/handoff/<rama> -- <archivos>`), corregir, PR nueva y cerrar la de Codex enlazándola.
    - Si cambia `tools/foods-es.txt`: `npm install && npm run build:foods` y comprobar que `foods-db.js` sale igual.
    - En la misma PR: subir versión (`VERSION` de `sw.js` como `tracking-X.Y.Z`, `APP_VERSION` de `app.js` y `version`
-     de `package.json`), actualizar `docs/ESTADO.md` y `docs/TAREAS.md`.
+     de `package.json`), añadir la versión con **todas sus novedades** arriba en `changelog.js` y `npm run build:novedades`
+     (`docs/NOVEDADES.md`), actualizar `docs/ESTADO.md` y `docs/TAREAS.md`.
    - Esperar las Comprobaciones en verde → integrar la PR → borrar la rama.
 4. **Devolver lo malo a Codex**: en `docs/TAREAS.md` → «Tareas para Codex», una tarea por bloque, con los archivos y
    cada error a corregir y su gravedad. Anotar la entrega revisada en «Entregas de Codex».
-5. Decirle al usuario qué se publicó, qué volvió a Codex y si necesita APK nuevo.
+5. Decirle al usuario la **lista de todas las actualizaciones** de la versión (la de `changelog.js`), qué se publicó, qué volvió a Codex y si necesita APK nuevo.
 Los cambios propios de Claude siguen el mismo camino: rama `claude/<tema>` → PR → Comprobaciones → integrar.
 
 ## 4. Permisos y confirmaciones

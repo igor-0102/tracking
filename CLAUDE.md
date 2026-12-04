@@ -21,7 +21,11 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - `sw.js` service worker · `android/`, `native/`, `capacitor.config.json` parte nativa
 
 ## Convenciones
-- Al publicar: sube `VERSION` en `sw.js` y `APP_VERSION` en `app.js` (mismo número).
+- Al publicar: sube `VERSION` en `sw.js`, `APP_VERSION` en `app.js` y `version` de `package.json` (mismo número).
+- **Novedades en cada versión** (pedido del usuario): añade arriba en `changelog.js` la versión nueva con la lista de
+  todo lo que cambia (frases cortas para el usuario) y regenera `docs/NOVEDADES.md` con `npm run build:novedades`
+  (el test falla si no coinciden). La app la enseña en Ajustes → Acerca de → «Novedades» y una vez tras actualizar.
+  Al terminar, en el chat, dale al usuario la **lista de todas las actualizaciones** de esa versión.
 - Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js` y en `files` de `tools/build-www.mjs`.
 - Nunca rompas los datos guardados de versiones anteriores: migra, no borres.
 - La lógica pura va separada de la interfaz y con tests (como `nutri.js`).
@@ -63,7 +67,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
 - **Sí:** archivos web (`*.js`, `index.html`, `styles.css`), `tests/`, `tools/foods-es.txt` y archivos nuevos.
 - **No:** `main` (ni commits ni push), `.claude/`, `tools/` (salvo `tools/foods-es.txt` y la lista `files` de `tools/build-www.mjs`), `android/`, `.github/`, `capacitor.config.json`, claves o secretos,
   `foods-db.js` y `foods-usda.js` a mano (se generan con `npm run build:foods`), `CLAUDE.md`, `AGENTS.md` y `docs/`
-  (los mantiene Claude), ni `VERSION` / `APP_VERSION` (los sube Claude al publicar).
+  (los mantiene Claude), ni `VERSION` / `APP_VERSION` ni `changelog.js` (los mantiene Claude al publicar).
 - **Sin dependencias nuevas** (npm o CDN) ni llamadas a internet: la app funciona sin conexión y los datos no salen del móvil.
 
 ### Cómo programar aquí

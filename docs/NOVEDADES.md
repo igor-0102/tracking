@@ -1,0 +1,78 @@
+# Novedades
+
+Lo que trae cada versión de Tracking, la más reciente primero.
+Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
+
+## 3.3.0 · 2026-12-04
+- Novedades: en Ajustes → Acerca de puedes ver todo lo que trae cada versión.
+- Al actualizar, la app te enseña una vez lo nuevo de esa versión.
+
+## 3.2.1 · 2026-12-04
+- Dieta: en «Tipo de día» los textos ya no se pisan («hoy: entreno» va debajo de «Automático»).
+
+## 3.2.0 · 2026-12-03
+- Peso: el botón «1S» (y 1M, 3M…) enseña los últimos días hasta hoy, sin días vacíos del futuro.
+- Ajustes → Acerca de: «Buscar actualizaciones» a mano, con la hora de la última búsqueda.
+- Entreno → Historial: calendario por años (toca el nombre del mes) y vista en grande con ⤢.
+- Peso → Medidas: fotos de progreso (frente, perfil y espalda), guardadas solo en el móvil.
+- Inicio con bienvenida cuando aún no hay datos; «Última vez» en las series; «＋ Añadir primer ejercicio».
+
+## 3.1.0 · 2026-12-01
+- Ajustes → Entrenamiento: puedes apagar los avisos de progreso y de récords.
+
+## 3.0.0 · 2026-11-30
+- Buscar ejercicios tocando el músculo en el dibujo del cuerpo; filtros y favoritos al añadir.
+- Ajustes ordenados en bloques que se abren y cierran; ayudas «i» en títulos.
+- Dieta: ajuste en % o en kcal. Unidades kg/lb y km/mi y series de cardio.
+- Descanso con pausa y reinicio; el entreno en curso va en la copia de seguridad.
+- Historial con buscador, «Ver más sesiones», exportar entrenos (CSV) y compartir el resumen.
+
+## 2.9.0 · 2026-11-30
+- Buscador al añadir ejercicios, con los tuyos primero.
+- Excel de pesos rehecho (media de 7 días y gráfico). Widget con un solo botón «＋ Añadir peso».
+- Al tocar una rutina ves la última vez que la hiciste. Dibujo de músculos nuevo.
+
+## 2.8.0 · 2026-11-29
+- Entreno: resumen del último entreno comparado con el anterior.
+
+## 2.7.0 · 2026-11-28
+- 32 platos preparados, 307 alimentos básicos y guía de 92 ejercicios.
+
+## 2.6.0 · 2026-11-26
+- Celebración al acercarte al objetivo, comida trampa, platos preparados, guía de ejercicios y exportar pesos a Excel.
+
+## 2.5.5 · 2026-11-26
+- Botones del gráfico en un recuadro deslizable; botón ⓘ en «Dieta cumplida».
+
+## 2.5.4 · 2026-11-26
+- Botones del gráfico del mismo ancho.
+
+## 2.5.3 · 2026-11-26
+- La app de Android encuentra bien sus funciones nativas; recordatorio en Ajustes → Peso.
+
+## 2.5.2 · 2026-11-26
+- Botones de periodo del gráfico a tu gusto (✎). El botón «atrás» de Android cierra lo abierto.
+
+## 2.5.1 · 2026-11-26
+- La fecha de nacimiento ya no abre el calendario una y otra vez en iPhone.
+
+## 2.5.0 · 2026-11-21
+- Notificación del entreno, recordatorio para pesarse, widget y gráfico de peso por semana o mes.
+
+## 2.4.0 · 2026-11-18
+- Cronómetro de descanso, superseries, calendario, medidas corporales y gráfico de cada ejercicio.
+
+## 2.3.0 · 2026-11-16
+- Seguimiento de la dieta día a día.
+
+## 2.2.0 · 2026-11-16
+- Pestaña Dieta con alimentos que funcionan sin conexión.
+
+## 2.1.0 · 2026-11-15
+- App de Android.
+
+## 2.0.0 · 2026-11-15
+- Entrenamientos: rutinas, series, récords e importación de Hevy.
+
+## 1.0.0 · 2026-11-15
+- Registro de peso que funciona sin conexión.
