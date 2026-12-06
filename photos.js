@@ -31,8 +31,42 @@
       || a.date.localeCompare(b.date));
     return valid.length ? { ...valid[0], exact: valid[0].date === date } : null;
   }
+  // Foto que representa cada día en el calendario: la de «Frente» si la hay; con el número de fotos del día.
+  function coverByDate(photos) {
+    const map = new Map();
+    for (const group of groupByDate(photos)) map.set(group.date, { photo: group.photos[0], count: group.photos.length });
+    return map;
+  }
+  // Recuento de fotos y días con foto en un año (o en un mes si se pasa «AAAA-MM»).
+  function countIn(photos, prefix) {
+    const list = groupByDate(photos).filter(g => g.date.startsWith(String(prefix)));
+    return { days: list.length, photos: list.reduce((sum, g) => sum + g.photos.length, 0) };
+  }
+  // Fechas con foto de una postura, de la más antigua a la más reciente.
+  const datesFor = (photos, posture) => groupByDate(photos).filter(g => g.photos.some(p => p.posture === posture)).map(g => g.date).reverse();
+  // Comparación por defecto: la primera y la última foto de la postura (la que más fechas tenga si no se indica).
+  function defaultComparison(photos, posture) {
+    const pick = posture || POSTURES.reduce((best, p) => (datesFor(photos, p).length > datesFor(photos, best).length ? p : best), POSTURES[0]);
+    const dates = datesFor(photos, pick);
+    return dates.length ? { posture: pick, from: dates[0], to: dates[dates.length - 1], dates } : null;
+  }
+  // Diferencia entre dos fechas: peso (el más cercano a cada fecha) y medidas (las últimas hasta cada fecha).
+  function differences(weights, measures, from, to) {
+    const wa = weightForDate(weights, from), wb = weightForDate(weights, to);
+    const upTo = date => {
+      const v = {};
+      measures.filter(m => m.date <= date).sort((a, b) => a.date.localeCompare(b.date)).forEach(m => Object.assign(v, m.v));
+      return v;
+    };
+    const ma = upTo(from), mb = upTo(to);
+    const keys = Object.keys(mb).filter(k => ma[k] > 0 && mb[k] > 0);
+    return {
+      kg: wa && wb ? Math.round((wb.kg - wa.kg) * 10) / 10 : null,
+      measures: keys.map(k => ({ key: k, cm: Math.round((mb[k] - ma[k]) * 10) / 10 })),
+    };
+  }
   const photoId = (date, posture) => `${date}_${posture}`;
   const filename = (date, posture) => `${photoId(date, posture)}.jpg`;
 
-  return { POSTURES, groupByDate, weightForDate, photoId, filename };
+  return { POSTURES, groupByDate, weightForDate, photoId, filename, coverByDate, countIn, datesFor, defaultComparison, differences };
 });

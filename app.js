@@ -753,7 +753,7 @@ function showTab(name) {
 function showPesoView(v) {
   S.pesoView = v;
   $$('#peso-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['resumen', 'medias', 'historial', 'medidas'].forEach(k => { $('#peso-' + k).hidden = k !== v; });
+  ['resumen', 'medias', 'historial', 'medidas', 'fotos'].forEach(k => { $('#peso-' + k).hidden = k !== v; });
 }
 $$('#peso-seg button').forEach(b => b.addEventListener('click', () => { showPesoView(b.dataset.view); saveSettings(); }));
 $$('#tabbar button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));

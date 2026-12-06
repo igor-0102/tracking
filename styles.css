@@ -952,3 +952,27 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .muscle-map-pane .body-map .mu.on { fill: #ff3b30; filter: drop-shadow(0 0 2.5px rgba(255, 59, 48, .75)); }
 .muscle-chips { justify-content: center; align-items: center; margin: 0; }
 .muscle-chips .link { padding: 0 6px; min-height: 34px; }
+
+/* Pestaña Peso → Fotos (C18b): calendario con miniaturas y comparar */
+#peso-seg button { font-size: 14px; padding-left: 2px; padding-right: 2px; min-width: 0; }
+.photos-card { margin-top: 0; }
+.photos-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#photos-calendar { margin: 8px 0 4px; }
+.ph-d { position: relative; overflow: hidden; }
+.ph-d.has { padding: 0; background: var(--surface-2); }
+.ph-d img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph-d.has b { position: absolute; left: 3px; top: 2px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.ph-d i { position: absolute; right: 2px; bottom: 2px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font: 800 10px/15px system-ui, sans-serif; text-align: center; }
+.cmp-body { display: grid; gap: 12px; }
+.cmp-dates { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.cmp-dates select { min-width: 0; width: 100%; }
+.cmp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-pair figure { margin: 0; min-width: 0; }
+.cmp-pair img, .cmp-slider img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+.cmp-pair figcaption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.cmp-slider { position: relative; max-width: 360px; width: 100%; margin: 0 auto; }
+.cmp-slider .cmp-after { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 var(--cut)); }
+.cmp-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.6); }
+.cmp-range { width: 100%; }
+.cmp-diff { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.cmp-dates select { padding: 9px 8px; border-radius: 10px; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); font-size: 14px; }
