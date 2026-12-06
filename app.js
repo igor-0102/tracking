@@ -112,7 +112,7 @@ const DB = {
 let entries = [];                       // [{date:'AAAA-MM-DD', kg}] ordenado
 const DEFAULTS = { goal: null, height: null, theme: 'dark', lastBackup: null, snoozeUntil: null, firstUse: null, range: '3m', avg: 'week', rest: 90, sound: true, bar: 20, pesoView: 'resumen', gymView: 'rutinas', gymStat: 'count',
   // Perfil y dieta
-  sex: null, birth: '', age: null, activity: null, weightMode: 'auto', weightManual: null,
+  sex: null, birth: '', age: null, activity: null, activityDetail: null, weightMode: 'auto', weightManual: null,
   goalType: 'mant', dietGoal: { train: { pct: 0, prot: 2, fat: 1 }, rest: { pct: 0, prot: 2, fat: 1 } },
   dietId: null, dayType: 'auto', favFoods: [], recentFoods: [], usdaSearch: false, getOverride: null, restMode: 'timer', reminder: { on: false, time: '08:00' }, notifAsked: false };
 let S = { ...DEFAULTS };
@@ -1135,7 +1135,7 @@ function backupData() {
   return {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
-    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, goalType: S.goalType, dietGoal: S.dietGoal },
+    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal },
     ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}),
   };
 }

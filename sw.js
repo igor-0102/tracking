@@ -54,6 +54,7 @@ const ASSETS = [
   './diet.js',
   './diet-adjustment.js',
   './diet-adjustment-ui.js',
+  './activity-ui.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

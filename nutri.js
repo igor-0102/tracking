@@ -39,10 +39,36 @@
     if ((sex !== 'h' && sex !== 'm') || !inRange(kg, LIMITS.kg) || !inRange(cm, LIMITS.cm) || !inRange(age, LIMITS.age)) return null;
     return 10 * kg + 6.25 * cm - 5 * age + (sex === 'h' ? 5 : -161);
   }
-  const activityFactor = id => (ACTIVITY.find(a => a.id === id) || {}).factor || null;
+  // Actividad personalizada: tipo de trabajo (base) + horas de entreno a la semana.
+  const JOBS = [
+    { id: 'sentado', label: 'Sentado', desc: 'Oficina, estudiar, conducir', factor: 1.2 },
+    { id: 'pie', label: 'De pie', desc: 'Andas o estás de pie buena parte del día', factor: 1.3 },
+    { id: 'fisico', label: 'Físico', desc: 'Cargas peso o te mueves sin parar', factor: 1.45 },
+  ];
+  const SESSION_MINUTES = [30, 45, 60, 90, 120];
+  const KCAL_FACTOR_PER_WEEKLY_HOUR = 0.05;   // cada hora de entreno a la semana suma 0,05 al factor
+  function detailedFactor(d) {
+    const job = d && JOBS.find(j => j.id === d.job);
+    const days = d && d.days, min = d && d.minutes;
+    if (!job || !Number.isInteger(days) || days < 0 || days > 7 || typeof min !== 'number' || !(min >= 0 && min <= 240)) return null;
+    const f = job.factor + days * (min / 60) * KCAL_FACTOR_PER_WEEKLY_HOUR;
+    return Math.round(Math.min(f, 2.2) * 1000) / 1000;
+  }
+  // Datos del nivel elegido: uno de la lista o «detalle» (personalizado).
+  function activityInfo(id, detail) {
+    if (id === 'detalle') {
+      const factor = detailedFactor(detail);
+      if (factor == null) return null;
+      const job = JOBS.find(j => j.id === detail.job);
+      const train = detail.days ? `Entrenas ${detail.days} ${detail.days === 1 ? 'día' : 'días'} por semana, ${detail.minutes} min cada vez` : 'Sin entrenos';
+      return { id, label: 'Personalizada', factor, desc: `${train} · trabajo ${job.label.toLowerCase()}` };
+    }
+    return ACTIVITY.find(a => a.id === id) || null;
+  }
+  const activityFactor = (id, detail) => (activityInfo(id, detail) || {}).factor || null;
   // Gasto energético total = TMB × factor de actividad.
-  function tdee(bmrValue, activityId) {
-    const f = activityFactor(activityId);
+  function tdee(bmrValue, activityId, detail) {
+    const f = activityFactor(activityId, detail);
     return bmrValue == null || f == null ? null : bmrValue * f;
   }
   function validateProfile(p) {
@@ -172,8 +198,8 @@
   }
 
   return {
-    ACTIVITY, LIMITS, GOAL_TYPES, FIELDS,
-    ageFromBirth, profileAge, bmr, activityFactor, tdee, validateProfile, goalTargets,
+    ACTIVITY, JOBS, SESSION_MINUTES, LIMITS, GOAL_TYPES, FIELDS,
+    ageFromBirth, profileAge, bmr, detailedFactor, activityInfo, activityFactor, tdee, validateProfile, goalTargets,
     zero, saltFromSodium, itemGrams, itemMacros, sumMacros, optionMacros, dayMacros, shoppingList,
     KCAL_PER_KG, weeklyChangeKg, daysToGoal, slope, adherence, estimateRealTdee,
     fmtKcal, fmtMacro, fmtGrams,
