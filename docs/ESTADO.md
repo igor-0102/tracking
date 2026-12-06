@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.5.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.5.0** para la carpeta de fotos, Health Connect y el GPS con la pantalla apagada (la app avisa en Inicio). Tests: `npm test` → 223/223 en verde; `npm run smoke` también prueba las pantallas de Peso, Dieta y Entreno.
+Versión actual: **3.6.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.6.0** para traer todo el historial de Health Connect (permiso de historial); la carpeta de fotos y el GPS con la pantalla apagada ya iban con el 3.5.0 (la app avisa en Inicio). Tests: `npm test` → 234/234 en verde; `npm run smoke` también prueba Inicio, pasos y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -83,6 +83,13 @@ Versión actual: **3.5.1** (`sw.js`, `app.js` y `package.json`). **Necesita el A
 - 3.5.1 Deuda técnica: `app.js` (741 líneas) y `diet.js` (577) por debajo de 800 con archivos nuevos `weight-chart.js`,
   `backup.js`, `diet-option-editor.js` y `diet-foods.js`; funciones largas partidas; pruebas de pantallas en
   `tools/smoke-screens.cjs`. Sin cambios visibles (capturas idénticas). Queda `gym.js` (≈1230 líneas).
+- 3.6.0 (pedido del usuario) Inicio nuevo (`home.js`): saludo, **velocímetro de pasos** (`steps.js` con tests, página
+  `steps-page.js`, objetivo en `S.stepsGoal`, días en `S.stepsLog`) y tarjetas de peso y entreno; sin dieta. Health
+  Connect: «Traer todo el historial» (permiso de historial, lecturas por páginas, pasos de cada día y actividades sin GPS
+  como entrenos de cardio; APK 3.6.0, compilado y probado en Actions). Banco de ~650 fotos de ejercicios
+  (`exercise-bank.js`, `img/bank/`, emparejado de nombres de Hevy en `exercise-bank-match.js`, «Elegir del banco de
+  fotos» y Ajustes → Entreno → «Fotos de los ejercicios»). Arreglo: el ＋ de Peso sube por encima de la barra del
+  descanso. Deuda técnica: `gym.js` de 1232 a 658 líneas (`gym-workout.js`, `gym-hevy.js`, `gym-exercise-page.js`).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -95,5 +102,4 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos
-- Durante el descanso del entreno, la barra del descanso tapa el botón ＋ de Peso (propuesta en `docs/TAREAS.md`).
 - Ninguno abierto (el de «1S» se arregló en 3.2.0).

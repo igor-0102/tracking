@@ -27,10 +27,10 @@ window.StepsPage = (() => {
     const box = (label, val, sub = '') => `<div class="card stat"><div class="label">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
     return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}</div>
       <div class="card"><div class="card-head"><h2>Pasos por día</h2><div class="seg seg-small" data-st-range>
-        <button data-r="7" class="${range === 7 ? 'on' : ''}">7 días</button><button data-r="30" class="${range === 30 ? 'on' : ''}">30 días</button></div></div>
+        <button data-r="7" class="${range === 7 ? 'on' : ''}">Semana</button><button data-r="30" class="${range === 30 ? 'on' : ''}">Mes</button></div></div>
         ${barsSVG(Steps.lastDays(log, today, range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>
-      <div class="stats">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30))}${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}</div>
-      <div class="stats">${box('Objetivo cumplido', `${st.goalDays30} de 30`, 'últimos 30 días')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
+      <div class="stats stats-2">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30), `objetivo cumplido ${st.goalDays30} de 30`)}
+        ${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
       <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
       <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
   }

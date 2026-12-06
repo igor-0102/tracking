@@ -1166,3 +1166,7 @@ button.pr-row:last-child { border-bottom: 0; }
 .st-bar.done { fill: var(--good); }
 .st-goal { stroke: var(--goal); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .st-axis { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.stats.stats-2 { grid-template-columns: 1fr 1fr; }
+/* Con la barra del descanso a la vista, el botón ＋ sube por encima de ella (antes la barra lo tapaba). */
+body.resting:not(.page-open) .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 76px + 124px); }
+body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 300px); }

@@ -15,9 +15,11 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - Android: `npm run sync` (copia a `www/` con `tools/build-www.mjs`); el APK se compila en GitHub Actions.
 
 ## Estructura
-- `app.js` peso, ajustes, copias de seguridad · `gym.js` entrenos, rutinas, importación Hevy
+- `app.js` peso y ajustes (`backup.js` copias) · `gym.js` entrenos y rutinas (`gym-workout.js` entreno en curso,
+  `gym-hevy.js` importación Hevy, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura)
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
+- `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
 - `sw.js` service worker · `android/`, `native/`, `capacitor.config.json` parte nativa
 
 ## Convenciones
@@ -72,7 +74,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
 
 ### Cómo programar aquí
 - Sigue las **Reglas de código** y **Convenciones** de este archivo. Recordatorio de lo que más se olvida:
-  - `app.js`, `gym.js` y `diet.js` pasan de 800 líneas: **no les añadas código**. Pon lo nuevo en un archivo nuevo
+  - `app.js`, `gym.js` y `diet.js` son los archivos grandes (rozaban o pasaban las 800 líneas): **no les añadas código**. Pon lo nuevo en un archivo nuevo
     y deja en ellos, como mucho, una línea que lo llame.
   - Funciones de menos de 50 líneas; archivos nuevos de menos de 800.
   - La lógica pura (cálculos, sin pantalla) va en su propio archivo con el patrón de `nutri.js`

@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const BASE = 'http://localhost:8766/';
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml' };
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp' };
 const fails = [];
 const fail = msg => { fails.push(msg); console.log(`  ✗ ${msg}`); };
 const ok = msg => console.log(`  ✓ ${msg}`);
@@ -218,6 +218,9 @@ async function run() {
     await step(page, 'peso', () => screens.weightFlow(page));
     await step(page, 'dieta', () => screens.dietFlow(page));
     await step(page, 'carpeta de fotos y Health Connect', () => screens.nativeSimFlow(page));
+    const home = require('./smoke-home.cjs')({ ok, fail, checkWidth });
+    await step(page, 'Inicio y pasos', () => home.homeFlow(page));
+    await step(page, 'fotos de ejercicios', () => home.exercisePhotosFlow(page));
   } catch (e) {
     fail(e.message);
   } finally {
