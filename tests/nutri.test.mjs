@@ -190,3 +190,32 @@ test('gasto real: no se calcula sin suficientes días a rajatabla', () => {
   const ok20 = Array.from({ length: 20 }, (_, i) => day(i));
   assert.equal(N.estimateRealTdee({ logs: ok20, weights: w.slice(0, 3) }).reason, 'few_weights');
 });
+
+test('actividad personalizada: trabajo + horas de entreno a la semana', () => {
+  assert.equal(N.detailedFactor({ days: 0, minutes: 60, job: 'sentado' }), 1.2);
+  assert.equal(N.detailedFactor({ days: 1, minutes: 60, job: 'sentado' }), 1.25);
+  assert.equal(N.detailedFactor({ days: 3, minutes: 60, job: 'sentado' }), 1.35);
+  assert.equal(N.detailedFactor({ days: 3, minutes: 90, job: 'pie' }), 1.525);
+  assert.equal(N.detailedFactor({ days: 5, minutes: 60, job: 'fisico' }), 1.7);
+  assert.equal(N.detailedFactor({ days: 7, minutes: 240, job: 'fisico' }), 2.2, 'tope 2,2');
+  // 1 día y 3 días ya no dan lo mismo
+  assert.ok(N.detailedFactor({ days: 3, minutes: 60, job: 'sentado' }) > N.detailedFactor({ days: 1, minutes: 60, job: 'sentado' }));
+});
+test('actividad personalizada: datos inválidos → null', () => {
+  assert.equal(N.detailedFactor(null), null);
+  assert.equal(N.detailedFactor({ days: 8, minutes: 60, job: 'sentado' }), null);
+  assert.equal(N.detailedFactor({ days: 2.5, minutes: 60, job: 'sentado' }), null);
+  assert.equal(N.detailedFactor({ days: 3, minutes: 60, job: 'otro' }), null);
+  assert.equal(N.detailedFactor({ days: 3, minutes: -5, job: 'pie' }), null);
+});
+test('activityInfo y GET con la actividad personalizada; los niveles antiguos siguen igual', () => {
+  const d = { days: 3, minutes: 60, job: 'sentado' };
+  const info = N.activityInfo('detalle', d);
+  assert.equal(info.label, 'Personalizada');
+  assert.match(info.desc, /3 días por semana, 60 min/);
+  near(N.tdee(2000, 'detalle', d), 2700);
+  assert.equal(N.tdee(2000, 'detalle', null), null);
+  assert.equal(N.activityInfo('ligera').factor, 1.375);
+  near(N.tdee(1780, 'ligera', d), 2447.5);
+  assert.match(N.activityInfo('detalle', { days: 1, minutes: 45, job: 'pie' }).desc, /1 día por semana/);
+});

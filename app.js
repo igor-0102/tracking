@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.4.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -112,7 +112,7 @@ const DB = {
 let entries = [];                       // [{date:'AAAA-MM-DD', kg}] ordenado
 const DEFAULTS = { goal: null, height: null, theme: 'dark', lastBackup: null, snoozeUntil: null, firstUse: null, range: '3m', avg: 'week', rest: 90, sound: true, bar: 20, pesoView: 'resumen', gymView: 'rutinas', gymStat: 'count',
   // Perfil y dieta
-  sex: null, birth: '', age: null, activity: null, weightMode: 'auto', weightManual: null,
+  sex: null, birth: '', age: null, activity: null, activityDetail: null, weightMode: 'auto', weightManual: null,
   goalType: 'mant', dietGoal: { train: { pct: 0, prot: 2, fat: 1 }, rest: { pct: 0, prot: 2, fat: 1 } },
   dietId: null, dayType: 'auto', favFoods: [], recentFoods: [], usdaSearch: false, getOverride: null, restMode: 'timer', reminder: { on: false, time: '08:00' }, notifAsked: false };
 let S = { ...DEFAULTS };
@@ -753,7 +753,7 @@ function showTab(name) {
 function showPesoView(v) {
   S.pesoView = v;
   $$('#peso-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['resumen', 'medias', 'historial', 'medidas'].forEach(k => { $('#peso-' + k).hidden = k !== v; });
+  ['resumen', 'medias', 'historial', 'medidas', 'fotos'].forEach(k => { $('#peso-' + k).hidden = k !== v; });
 }
 $$('#peso-seg button').forEach(b => b.addEventListener('click', () => { showPesoView(b.dataset.view); saveSettings(); }));
 $$('#tabbar button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -957,8 +957,8 @@ function renderSettings() {
   $$('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.themeOpt === S.theme));
   $('#last-backup').textContent = S.lastBackup ? `Última copia: ${fmtD(F.dayMonYear, S.lastBackup)}` : 'Aún no has hecho ninguna copia.';
   $('#version').innerHTML = isNative()
-    ? `Tracking ${APP_VERSION} · app Android<br>Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.`
-    : `Tracking ${APP_VERSION}<br>Tus datos se guardan solo en este dispositivo.`;
+    ? `App Android.<br>Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.`
+    : `Tus datos se guardan solo en este dispositivo.`;
 }
 
 /* ================= Añadir / editar ================= */
@@ -1135,8 +1135,8 @@ function backupData() {
   return {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
-    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, goalType: S.goalType, dietGoal: S.dietGoal },
-    ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}),
+    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal },
+    ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}), ...(window.TracksStore?.backupData() ?? {}),
   };
 }
 const hasData = d => !!(d.entries.length || d.activeWorkout || (d.workouts && d.workouts.length) || (d.routines && d.routines.length) || (d.diets && d.diets.length) || (d.customFoods && d.customFoods.length) || (d.measures && d.measures.length));
@@ -1348,7 +1348,7 @@ async function importJSON(text, intro = '') {
   await saveSettings();
   if (typeof gymImportBackup === 'function') { await gymImportBackup(d); await window.GymActiveBackup?.restore(d.activeWorkout); }
   if (typeof dietImportBackup === 'function') await dietImportBackup(d);
-  if (typeof bodyImportBackup === 'function') await bodyImportBackup(d);
+  if (typeof bodyImportBackup === 'function') await bodyImportBackup(d); await window.TracksStore?.importBackup(d);
   await saveSettings();
   renderAll();
   toast('Copia importada');
@@ -1363,7 +1363,7 @@ async function wipeAll() {
   entries = [];
   if (typeof gymWipe === 'function') await gymWipe();
   if (typeof dietWipe === 'function') await dietWipe();
-  if (typeof bodyWipe === 'function') await bodyWipe();
+  if (typeof bodyWipe === 'function') await bodyWipe(); await window.TracksStore?.wipe();
   if (isNative()) { clearTimeout(autoTimer); autoTimer = 0; try { await nativeCall('Filesystem', 'deleteFile', { path: AUTO_FILE, directory: 'DATA' }); } catch (_) {} }
   S = { ...DEFAULTS, theme: S.theme, firstUse: todayISO() };
   S.dietGoal = JSON.parse(JSON.stringify(DEFAULTS.dietGoal));
@@ -1494,7 +1494,7 @@ async function init() {
     if (!S.firstUse) { S.firstUse = todayISO(); await saveSettings(); }
     await gymLoad();
     await dietLoad();
-    await bodyLoad();
+    await bodyLoad(); await window.TracksStore?.load();
     dbReady = true;
   } catch (err) {
     console.error(err);

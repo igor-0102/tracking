@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const pane = $('#peso-medidas'), gallery = $('#photos-gallery'), fileInput = $('#photo-file');
+  const pane = $('#peso-fotos'), gallery = $('#photos-gallery'), fileInput = $('#photo-file');
   let photos = [], galleryUrls = [], renderId = 0;
   const postureName = value => ({ frente: 'Frente', perfil: 'Perfil', espalda: 'Espalda' }[value] || value);
   const weightText = date => {
@@ -18,6 +18,7 @@
       if (id !== renderId) return;
       clearGalleryUrls();
       photos = Photos.groupByDate(all);
+      window.PhotosCalendar?.render(all);
       gallery.innerHTML = photos.length ? photos.map(group => {
         const thumbs = group.photos.map(photo => {
           const url = URL.createObjectURL(photo.blob); galleryUrls.push(url);
@@ -72,12 +73,16 @@
           const ok = await ask({ title: 'Ya hay una foto', message: `¿Quieres sustituir la foto de ${postureName(posture)} del ${fmtD(F.dayMonYear, date)}?`, ok: 'Sustituir', cancel: 'Cancelar' });
           if (!ok) return;
         }
-        await PhotosStore.put({ ...(photo || {}), id, date, posture, blob: blob || photo?.blob, createdAt: photo?.createdAt || Date.now() });
+        await PhotosStore.put({ ...(photo || {}), id, date, posture, blob: blob || photo?.blob, thumb: blob ? await thumbOf(blob) : photo?.thumb, createdAt: photo?.createdAt || Date.now() });
         if (photo && photo.id !== id) await PhotosStore.del(photo.id);
         closeSheet(); await renderPhotos(); toast(photo ? 'Foto actualizada' : 'Foto guardada'); onSaved?.();
       } catch (error) { toast('No se pudo guardar la foto'); console.warn('No se pudo guardar la foto:', error); }
     };
     openSheet(genSheet, () => { genSheet.onclick = null; });
+  }
+  async function thumbOf(blob) {
+    try { return await window.PhotosCalendar.makeThumb(blob); }
+    catch (error) { console.warn('Sin miniatura (se creará al pintar el calendario):', error); return null; }
   }
   async function addPhoto() {
     fileInput.value = '';
@@ -112,5 +117,6 @@
     if (button) { const photo = photos.flatMap(group => group.photos).find(item => item.id === button.dataset.photoId); if (photo) openPhoto(photo); }
   });
   fileInput.addEventListener('change', selectedFile);
+  window.PhotosUI = { open: openPhoto, postureName, render: renderPhotos };
   new MutationObserver(() => { if (!pane.hidden) renderPhotos(); }).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
 })();

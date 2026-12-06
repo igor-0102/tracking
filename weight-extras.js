@@ -29,12 +29,12 @@ function weightSavedToast(kg, date, wasEdit, before) {
 }
 
 /* ---------- Exportar los pesos a Excel ---------- */
-async function shareNativeBlob(blob, name) {
+async function shareNativeBlob(blob, name, title = 'Pesos de Tracking', dialogTitle = 'Guardar o enviar Excel') {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   const file = await nativeCall('Filesystem', 'writeFile', { path: name, data: btoa(binary), directory: 'CACHE', encoding: 'base64' });
-  await nativeCall('Share', 'share', { title: 'Pesos de Tracking', dialogTitle: 'Guardar o enviar Excel', files: [file.uri] });
+  await nativeCall('Share', 'share', { title, dialogTitle, files: [file.uri] });
 }
 async function exportWeightExcel() {
   if (!entries.length) return toast('No hay pesos que exportar');

@@ -59,11 +59,21 @@ async function importHevy(page, csvPath) {
   else ok(`importar Hevy: ${await page.evaluate(() => G.workouts.length)} entrenos`);
 }
 
+// Accesibilidad (C28): todo botón visible debe tener nombre (texto, aria-label o title).
+async function unnamedButtons(page, where) {
+  const bad = await page.evaluate(() => [...document.querySelectorAll('button, [role="button"]')].filter(b => {
+    const r = b.getBoundingClientRect();
+    return r.width && r.height && !(b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim();
+  }).map(b => b.id || b.className || b.outerHTML.slice(0, 40)));
+  if (bad.length) fail(`${where}: ${bad.length} botón(es) sin nombre: ${bad.slice(0, 3).join(', ')}`);
+}
+
 async function visitTabs(page) {
   for (const tab of ['peso', 'entreno', 'dieta', 'ajustes']) {
     await page.click(`[data-tab="${tab}"]`, { timeout: 5000 });
     await page.waitForTimeout(300);
     await checkWidth(page, `pestaña ${tab}`);
+    await unnamedButtons(page, `pestaña ${tab}`);
   }
   await page.evaluate(() => document.querySelectorAll('#tab-ajustes details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(300);
@@ -82,6 +92,7 @@ async function workoutFlow(page) {
   await page.click('.wk-item >> nth=0', { timeout: 5000 });
   await page.waitForTimeout(500);
   await checkWidth(page, 'detalle de un entreno');
+  await unnamedButtons(page, 'detalle de un entreno');
   await page.click('.page.open [data-d="back"]', { timeout: 5000 });
   await page.click('#gym-seg [data-view="rutinas"]', { timeout: 5000 });
   await page.click('.routine [data-g="start"] >> nth=0', { timeout: 5000 });
@@ -92,6 +103,7 @@ async function workoutFlow(page) {
   if (done < 1) fail('entreno: no se pudo marcar la primera serie');
   else ok('entreno: rutina empezada y primera serie marcada');
   await checkWidth(page, 'entreno en curso');
+  await unnamedButtons(page, 'entreno en curso');
 }
 
 async function routinePageFlow(page) {
@@ -140,7 +152,34 @@ async function muscleSearchFlow(page) {
   const rows = await page.locator('#muscle-search-results .muscle-exercise-row').count();
   if (rows < 2) fail(`buscar por músculo: al tocar una zona solo salen ${rows} ejercicios`);
   else ok(`buscar por músculo: al tocar una zona salen ${rows} ejercicios`);
+  if (!(await page.locator('#muscle-selected [data-chip-region]').count())) fail('buscar por músculo: la zona elegida no sale como chip');
+  else ok('buscar por músculo: la zona elegida sale como chip');
   await checkWidth(page, 'buscar por músculo');
+}
+
+function gpxSample() {
+  const pts = Array.from({ length: 120 }, (_, i) => `<trkpt lat="${(43.26 + i * 0.0002).toFixed(5)}" lon="-2.93"><ele>${10 + (i % 20)}</ele><time>${new Date(Date.UTC(2026, 10, 1, 8, 0, i * 5)).toISOString()}</time></trkpt>`);
+  return `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Prueba</name><type>running</type><trkseg>${pts.join('')}</trkseg></trk></gpx>`;
+}
+
+async function photosAndRunFlow(page, gpxPath) {
+  for (let i = 0; i < 3 && (await page.locator('.page.open').count()); i++) { await page.evaluate(() => popLayer()); await page.waitForTimeout(400); }
+  await page.click('[data-tab="peso"]');
+  await page.click('#peso-seg [data-view="fotos"]', { timeout: 5000 });
+  await page.waitForTimeout(400);
+  if (!(await page.locator('#photos-calendar .cal-grid').count())) fail('fotos: no sale el calendario');
+  else ok('fotos: calendario visible');
+  await checkWidth(page, 'pestaña Fotos');
+  await page.click('[data-tab="entreno"]');
+  await page.click('#gym-seg [data-view="correr"]', { timeout: 5000 });
+  await page.setInputFiles('#run-file', gpxPath);
+  await page.waitForSelector('.page.open .run-route', { timeout: 8000 });
+  ok('correr: GPX importado y pantalla de la actividad abierta');
+  await checkWidth(page, 'actividad con recorrido');
+  await unnamedButtons(page, 'actividad con recorrido');
+  await page.click('.page.open [data-ra="back"]');
+  await page.waitForTimeout(400);
+  await checkWidth(page, 'Entreno → Correr');
 }
 
 async function step(page, name, fn) {
@@ -152,6 +191,8 @@ async function step(page, name, fn) {
 async function run() {
   const csvPath = path.join(require('os').tmpdir(), `tracking-smoke-${process.pid}.csv`);
   fs.writeFileSync(csvPath, hevyCsv());
+  const gpxPath = csvPath.replace(/\.csv$/, '.gpx');
+  fs.writeFileSync(gpxPath, gpxSample());
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await serve(ctx);
@@ -171,11 +212,13 @@ async function run() {
     await step(page, 'buscador de ejercicios', () => exercisePickerFlow(page));
     await step(page, 'buscar por músculo', () => muscleSearchFlow(page));
     await step(page, 'entreno', () => workoutFlow(page));
+    await step(page, 'fotos y correr', () => photosAndRunFlow(page, gpxPath));
   } catch (e) {
     fail(e.message);
   } finally {
     await browser.close();
     fs.rmSync(csvPath, { force: true });
+    fs.rmSync(gpxPath, { force: true });
   }
   console.log(fails.length ? `\n✗ ${fails.length} problema(s)` : '\n✓ Todo bien');
   process.exit(fails.length ? 1 : 0);

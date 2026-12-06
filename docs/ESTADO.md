@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.3.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 147/147 en verde.
+Versión actual: **3.4.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 170/170 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -59,6 +59,14 @@ Versión actual: **3.3.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
 
 - 3.3.0 «Novedades» en Ajustes → Acerca de (todas las versiones) y aviso una vez tras actualizar. Norma: cada versión
   añade sus novedades en `changelog.js` → `docs/NOVEDADES.md`.
+
+- 3.4.0 (2026-12-06) Claude hizo todas las tareas de Codex que no esperaban a una parte nativa (pedido por el usuario):
+  C30 (Novedades arriba en Ajustes), C18b (pestaña Fotos con calendario de miniaturas y comparar), C18c (fotos en ZIP),
+  C25 (mapa de músculos con «pop» y chips), C19b–C19d y C20 (Correr: GPX/TCX, actividad, grabar con GPS, resumen),
+  C27 + C26b (ficha de ejercicio con pestañas e imagen propia) y C28 (accesibilidad). Además: separación entre tarjetas
+  del resumen de Peso y actividad «Personalizada» (días, minutos y trabajo → factor exacto, `Nutri.detailedFactor`).
+  Bases aparte nuevas: `tracking-tracks` (recorridos, sí van en la copia JSON como apartado opcional `tracks`) y
+  `tracking-ex-images` (imágenes propias de ejercicios, no van en la copia). A Codex solo le quedan tareas en espera (⏸).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

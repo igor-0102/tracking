@@ -115,6 +115,8 @@
     timeEl = document.querySelector('#update-check-time');
     checkBtn = document.querySelector('#check-updates');
     applyBtn = document.querySelector('#update-check-apply');
+    const title = document.querySelector('#app-version');
+    if (title) title.textContent = `Tracking ${deps.version}`;
     renderLastCheck();
     checkBtn.addEventListener('click', checkUpdates);
     applyBtn.addEventListener('click', () => applyUpdate(pendingWorker, applyBtn));

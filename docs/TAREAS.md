@@ -21,14 +21,9 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**Orden recomendado** (lo pedido por el usuario primero):
-C30 → C18b → C25 → ⏸ C26a → C18d* → C19b → C19c → C19d → C20 → C18c → C27 → C26b → C28 → ⏸ C22 → ⏸ C21.
-(*C18d espera a «Carpeta de fotos» de Claude.) Pedido por el usuario el 2026-12-04: pestaña Fotos con calendario de
-miniaturas (C18b), carpeta del móvil (C18d) e imagen de cada ejercicio (C26a) van primero.
-(Hechas en v3.2.0: C16, C17, C18a, C19a, C23 y C24.)
-
-**➡ Siguiente tarea para Codex: C30** (Novedades y Buscar actualizaciones a la vista en Ajustes; es corta). Después C18b
-(pestaña «Fotos» con calendario de miniaturas) y C25 (mapa de músculos con «pop»).
+**Estado (2026-12-06):** Claude hizo en v3.4.0 todas las tareas que no esperaban a otra parte (C18b, C18c, C19b–C19d, C20,
+C25, C26b, C27, C28 y C30). **Ahora no hay ninguna tarea libre para Codex**: las que quedan (C26a, C18d, C21 y C22) esperan
+a una parte de Claude. En cuanto esa parte esté en `main`, se quita la ⏸ y Codex puede empezar.
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -62,7 +57,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
     «Todo» sigue igual.
 
 ### Entreno
-- [ ] **C25 · Mapa de músculos más visual al tocarlo** (pedido por el usuario, 2026-12-02). En Entreno → Buscar
+- [x] **C25 · Mapa de músculos más visual al tocarlo** (pedido por el usuario, 2026-12-02). En Entreno → Buscar
   (`gym-muscle-search.js`), al tocar una zona del dibujo de `body-map.js`:
   - La zona tocada hace un **«pop»**: crece un poco (~12 %) y vuelve a su tamaño en ~250 ms (`@keyframes` en
     `styles.css`, `transform: scale` con `transform-box: fill-box; transform-origin: center` para que crezca desde su centro).
@@ -91,11 +86,11 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
     - Los ejercicios propios que vienen del catálogo (`catalog:<id>`) o importados de Hevy con el mismo nombre usan la
       foto del catálogo. Lógica pura (qué foto le toca a cada ejercicio) en `exercise-image-match.js` con tests.
     - Imágenes con `loading="lazy"` y tamaño fijo para que la lista no salte al cargar.
-  - [ ] **C26b · Elegir tu propia foto.** En la ficha de un ejercicio: «Cambiar imagen» (galería o cámara, reducida a
+  - [x] **C26b · Elegir tu propia foto.** En la ficha de un ejercicio: «Cambiar imagen» (galería o cámara, reducida a
     600 px como en C18a) guardada en la base aparte de fotos (`photos-store.js` de C18a o una base `tracking-ex-images`)
     y «Volver a la imagen original». Aviso de que no va en la copia de seguridad (hasta C18c).
 
-- [ ] **C27 · Ficha de ejercicio con todo junto.** Hoy la guía, el análisis (C4b), el historial y los récords están en
+- [x] **C27 · Ficha de ejercicio con todo junto.** Hoy la guía, el análisis (C4b), el historial y los récords están en
   sitios distintos. Al tocar un ejercicio, una página (`openPage`) con pestañas «Guía · Historial · Gráfico · Récords»,
   con la imagen de C26 arriba. Reutiliza lo que existe (`GymExerciseGuide`, análisis de C4b, `WeightChart`, «Ver más
   sesiones»); sin copiar código. Solo junta pantallas: no cambia datos.
@@ -122,7 +117,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   - Lógica pura en `photos.js` (agrupar por fecha y postura, buscar el peso del día o el más cercano, nombres de archivo
     `AAAA-MM-DD_frente.jpg`) con tests.
   - Aviso claro en la pantalla: «Las fotos se guardan solo en este móvil y no van en la copia de seguridad» (hasta C18c).
-- [ ] **C18b · Pestaña «Fotos» con calendario de miniaturas y comparar** (pedido por el usuario, 2026-12-04). Parte de
+- [x] **C18b · Pestaña «Fotos» con calendario de miniaturas y comparar** (pedido por el usuario, 2026-12-04). Parte de
   `photos-ui.js` (C18a, ya en `main`); reutiliza `GymCalendarCalc` (C17) para los calendarios en vez de copiarlos.
   - **Pestaña propia:** en Peso, un botón más en `#peso-seg` → «Resumen · Promedios · Historial · Medidas · Fotos». Mover
     la sección de fotos de Medidas a su vista `#peso-fotos` (Medidas vuelve a ser solo medidas). Que los 5 botones quepan
@@ -138,7 +133,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   - Lógica pura nueva (qué foto representa cada día, recuentos por mes y año) en `photos.js` con tests.
   - «Comparar»: elegir dos fechas (por defecto la primera y la última) y la misma postura, una al lado de la otra,
     con la diferencia de peso y de medidas entre esas fechas. Deslizador «antes / después» opcional.
-- [ ] **C18c · Copia de seguridad de las fotos.** En Ajustes → Copias de seguridad: «Exportar fotos (ZIP)» con `zipStore`
+- [x] **C18c · Copia de seguridad de las fotos.** En Ajustes → Copias de seguridad: «Exportar fotos (ZIP)» con `zipStore`
   (una carpeta por año, nombres de C18a) e «Importar fotos (ZIP)» que no duplique las que ya existen. Tests del
   nombrado y de la detección de duplicados.
   _(Elegir la carpeta del móvil donde se guardan las fotos es parte nativa: lo hace Claude, ver «Tareas para Claude».)_
@@ -169,7 +164,7 @@ necesita conexión, y si no hay se ve la línea sola.
   - **Mejores marcas** dentro de una actividad: 1 km, 5 km, 10 km, 21,1 km y 42,2 km.
   - Calorías estimadas con METs según el ritmo y el peso del usuario (el último registrado).
   - Simplificar el trazado (Douglas-Peucker) y caja de límites, para dibujarlo rápido.
-- [ ] **C19b · Importar y exportar actividades GPX/TCX.** Usa `Geo.analyze` de `geo.js` (C19a, ya en `main`) para los totales;
+- [x] **C19b · Importar y exportar actividades GPX/TCX.** Usa `Geo.analyze` de `geo.js` (C19a, ya en `main`) para los totales;
   no repitas cálculos.
   - Importar archivos `.gpx` y `.tcx` (los exportan Strava, Garmin, Google Fit, relojes…): parser propio en
     `gpx.js` (texto → puntos, tolerante a archivos con o sin altitud/tiempo; sin `DOMParser` para que funcione en Node),
@@ -179,14 +174,14 @@ necesita conexión, y si no hay se ve la línea sola.
   - Exportar una actividad a `.gpx` para subirla a mano a Strava u otra app.
   - Incluir los recorridos en la copia de seguridad JSON como un apartado nuevo opcional, sin romper copias antiguas
     (importar una copia sin ese apartado debe seguir funcionando).
-- [ ] **C19c · Pantalla de la actividad.** Al abrir una actividad con recorrido:
+- [x] **C19c · Pantalla de la actividad.** Al abrir una actividad con recorrido:
   - Resumen: distancia, tiempo en movimiento, ritmo medio, desnivel +/−, calorías, fecha y tipo.
   - **Dibujo del recorrido** en SVG (solo la línea), con inicio y final marcados. Cuando exista `MapView`, tocar el
     dibujo abre el recorrido sobre el mapa (sin conexión se queda el SVG).
   - Gráfico de altitud y de ritmo a lo largo de la distancia (reutiliza `WeightChart` o un canvas sencillo).
   - Tabla de parciales por km y mejores marcas («🏆 Mejor 5 km» si supera a las anteriores).
   - Compartir resumen como imagen (como el resumen de entreno de C10a).
-- [ ] **C19d · Grabar una carrera con el GPS (pantalla encendida).**
+- [x] **C19d · Grabar una carrera con el GPS (pantalla encendida).**
   - Botón «Empezar carrera» en Entreno: usa `navigator.geolocation.watchPosition` y `navigator.wakeLock` para que la
     pantalla no se apague. Muestra en grande tiempo, distancia, ritmo actual y medio y desnivel.
   - Pausar / reanudar, pausa automática al pararse (opcional en la propia pantalla) y aviso por voz o vibración cada km
@@ -196,7 +191,7 @@ necesita conexión, y si no hay se ve la línea sola.
     (como `gym-active-backup.js`).
   - Limitación a explicar en la pantalla: con la pantalla apagada el navegador deja de recibir el GPS; grabar con la
     pantalla apagada necesita la parte nativa (Claude).
-- [ ] **C20 · Resumen de correr.** En la pestaña Entreno (o una vista «Correr»): km de la semana, del mes y del año,
+- [x] **C20 · Resumen de correr.** En la pestaña Entreno (o una vista «Correr»): km de la semana, del mes y del año,
   desnivel acumulado, gráfico semanal de km, mejores marcas de siempre (1 km, 5 km, 10 km, media, maratón) y objetivo
   semanal de km opcional. Lógica pura en `run-stats.js` con tests.
 - [ ] ⏸ **C21 · Crear rutas para correr** (espera a `MapView` de Claude). Planificador sobre el mapa:
@@ -216,7 +211,7 @@ necesita conexión, y si no hay se ve la línea sola.
   - En la web (sin la app Android) la sección explica que solo funciona en la app de Android.
 
 ### Interfaz
-- [ ] **C30 · «Novedades» y «Buscar actualizaciones» a la vista en Ajustes** (pedido por el usuario, 2026-12-04).
+- [x] **C30 · «Novedades» y «Buscar actualizaciones» a la vista en Ajustes** (pedido por el usuario, 2026-12-04).
   Hoy están dentro del bloque plegable «Acerca de» (`#settings-about` en `index.html`) y no se ven.
   - Sacar los dos botones (`#open-changelog` y `#check-updates`, con `#update-check-status`, `#update-check-time` y
     `#update-check-apply`) fuera de cualquier `<details>`: una tarjeta propia (`card`) al **principio** de Ajustes, encima
@@ -244,7 +239,7 @@ necesita conexión, y si no hay se ve la línea sola.
     nativa) es parte de Claude.
   - Lógica pura (decidir qué mensaje mostrar según el estado) con tests en `tests/app-update.test.mjs`.
 
-- [ ] **C28 · Revisión de accesibilidad y tamaños.** Botones de al menos 44 px de alto, contraste suficiente en el
+- [x] **C28 · Revisión de accesibilidad y tamaños.** Botones de al menos 44 px de alto, contraste suficiente en el
   modo oscuro, `aria-label` en los botones que solo tienen icono (✎, ⤢, ⓘ, ‹ ›), y que la prueba de humo compruebe
   que no hay botones sin nombre. Lista de lo cambiado en la PR.
 
@@ -285,6 +280,21 @@ necesita conexión, y si no hay se ve la línea sola.
   que se añaden desde la app también se guardan ahí (2026-12-04).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.4.0
+- [x] Peso: separación entre las tarjetas del resumen (antes se tocaban) e «IMC» separado de «Añadir estatura».
+- [x] Actividad «Personalizada»: días de entreno (0–7), minutos por sesión y tipo de trabajo → factor exacto (`activity-ui.js`,
+  `Nutri.detailedFactor`, con tests). Los niveles antiguos siguen igual.
+- [x] Hechas por Claude (pedido del usuario) las tareas de Codex sin espera: C30, C18b, C18c, C25, C19b, C19c, C19d, C20,
+  C27, C26b y C28. Archivos nuevos: `photos-calendar.js`, `photos-compare.js`, `photos-zip.js`, `photos-backup.js`,
+  `muscle-pop.js`, `gpx.js`, `run-stats.js`, `tracks-store.js`, `run-ui.js`, `run-activity.js`, `run-record.js`,
+  `exercise-tabs.js`, `activity-ui.js`. Tests nuevos: `photos-zip`, `gpx`, `run-stats` y ampliados `photos` y `nutri`.
+- [x] Prueba de humo ampliada: chip del mapa de músculos, pestaña Fotos, importar un GPX y botones sin nombre.
+- [?] Probar en el móvil: grabar una carrera de verdad con el GPS (pantalla encendida, pausa automática, aviso por voz),
+  importar un GPX de Strava/Garmin, exportar/importar el ZIP de fotos, comparar fotos, poner imagen a un ejercicio y la
+  actividad personalizada en Perfil.
+- Pendiente: «Compartir resumen» de una actividad comparte texto (no imagen); en C26a se pondrá la foto del catálogo en
+  la ficha del ejercicio, que ahora enseña la inicial con el color del grupo muscular si no hay imagen propia.
 
 ## Hecho en v3.3.0
 - [x] Novedades: Ajustes → Acerca de → «Novedades» con todas las versiones (`changelog.js`, `docs/NOVEDADES.md`) y aviso

@@ -41,7 +41,7 @@ async function dietImportBackup(d) {
   Dt.templates = up(Dt.templates, tpls);
   if (d.dietLog && typeof d.dietLog === 'object') { Dt.log = { ...Dt.log, ...d.dietLog }; await saveLog(); }
   const p = d.settings || {};
-  for (const k of ['sex', 'birth', 'age', 'activity', 'goalType', 'dietGoal']) if (p[k] != null && (S[k] == null || S[k] === '')) S[k] = p[k];
+  for (const k of ['sex', 'birth', 'age', 'activity', 'activityDetail', 'goalType', 'dietGoal']) if (p[k] != null && (S[k] == null || S[k] === '')) S[k] = p[k];
   dietDerive();
 }
 async function dietWipe() {
@@ -67,7 +67,7 @@ function profileCalc() {
   const w = profileWeight();
   const age = Nutri.profileAge({ birth: S.birth, age: S.age }, todayISO());
   const bmr = Nutri.bmr({ sex: S.sex, kg: w.kg, cm: S.height, age });
-  const getFormula = Nutri.tdee(bmr, S.activity);
+  const getFormula = Nutri.tdee(bmr, S.activity, S.activityDetail);
   const realGet = getFormula != null && S.getOverride > 0;      // gasto real estimado, si el usuario lo ha aceptado
   const get = realGet ? S.getOverride : getFormula;
   const type = dayType();
@@ -78,7 +78,7 @@ function profileCalc() {
   if (age == null) missing.push('edad');
   if (!S.height) missing.push('altura');
   if (!w.kg) missing.push('peso');
-  if (!S.activity) missing.push('nivel de actividad');
+  if (!Nutri.activityInfo(S.activity, S.activityDetail)) missing.push('nivel de actividad');
   return { kg: w.kg, autoKg: w.auto, age, bmr, get, getFormula, realGet, type, cfg, target, missing };
 }
 
@@ -86,7 +86,7 @@ function renderProfileSettings() {
   const box = $('#profile-box');
   if (!box) return;
   const pc = profileCalc();
-  const act = Nutri.ACTIVITY.find(a => a.id === S.activity);
+  const act = Nutri.activityInfo(S.activity, S.activityDetail);
   const hasBirth = !!S.birth;
   const active = document.activeElement && document.activeElement.id;
   box.innerHTML = `
@@ -139,11 +139,7 @@ document.addEventListener('click', async e => {
   const t = e.target;
   const sex = t.closest('#pf-sex [data-sex]');
   if (sex) { S.sex = sex.dataset.sex; return saveProfile(); }
-  if (t.closest('#pf-act')) {
-    const v = await actionSheet('Actividad semanal', Nutri.ACTIVITY.map(a => ({ label: `${a.label} · ×${String(a.factor).replace('.', ',')}`, sub: a.desc, value: a.id, on: a.id === S.activity })));
-    if (v) { S.activity = v; saveProfile(); }
-    return;
-  }
+  if (t.closest('#pf-act')) return window.ActivityUI.pick();   // activity-ui.js
   if (t.closest('#pf-weight')) {
     const last = entries.length ? D.trend[entries.length - 1] : null;
     const v = await actionSheet('Peso para los cálculos', [
@@ -498,7 +494,7 @@ function editMeals(d) {
       <div class="page-body">
         ${d.meals.map((m, i) => `<div class="card r-ex" data-i="${i}"><div class="ex-head">
           <input class="meal-name" value="${esc(m.name)}" aria-label="Nombre de la comida">
-          <span class="r-tools"><button class="icon-btn icon-btn-sm" data-m="up" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn icon-btn-sm" data-m="down" ${i < d.meals.length - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn icon-btn-sm danger" data-m="del">✕</button></span>
+          <span class="r-tools"><button class="icon-btn icon-btn-sm" data-m="up" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn icon-btn-sm" data-m="down" aria-label="Bajar" ${i < d.meals.length - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn icon-btn-sm danger" data-m="del" aria-label="Borrar comida">✕</button></span>
         </div><small class="sub">${m.options.length} ${m.options.length === 1 ? 'opción' : 'opciones'}</small></div>`).join('')}
         <button class="btn btn-secondary btn-block" data-m="add">＋ Añadir comida</button>
         <div style="height:60px"></div>
@@ -862,7 +858,7 @@ function openShopping(d) {
     pg.el.innerHTML = `
       <div class="page-bar"><button class="icon-btn" data-s="back">${backIcon}</button><div class="page-bar-title"><b>Lista de la compra</b><small>${esc(d.name)}</small></div><span></span></div>
       <div class="page-body">
-        <div class="card"><div class="r-row" style="margin:0"><span>Días</span><span class="stepper"><button data-s="minus">−</button><b>${days}</b><button data-s="plus">＋</button></span></div>
+        <div class="card"><div class="r-row" style="margin:0"><span>Días</span><span class="stepper"><button data-s="minus" aria-label="Un día menos">−</button><b>${days}</b><button data-s="plus" aria-label="Un día más">＋</button></span></div>
         <p class="fine" style="margin:10px 0 0">Con las opciones elegidas ahora: ${d.meals.map((m, i) => (sel[i] ? `${esc(m.name)} ${esc(sel[i].name)}` : null)).filter(Boolean).join(' · ') || 'ninguna'}.</p></div>
         ${ls.length ? `<div class="card list-wrap">${ls.map(l => `<div class="pr-row"><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div>
         <button class="btn btn-secondary btn-block" data-s="copy">Copiar lista</button>` : '<p class="fine center" style="margin-top:30px">No hay ingredientes en las opciones elegidas.</p>'}
