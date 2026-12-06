@@ -59,11 +59,12 @@
     if (!linked()) return '<button class="btn btn-secondary btn-block" data-folder="pick">📁 Vincular carpeta del móvil</button>';
     return `<div class="folder-row"><span>📁 <b>${esc(current.name || 'Carpeta')}</b></span><button class="btn btn-secondary" data-folder="pick">Cambiar</button><button class="btn btn-secondary" data-folder="unlink">Desvincular</button></div>`;
   }
+  // La misma tarjeta en Peso → Fotos y en Ajustes → Vinculaciones.
   async function renderCard() {
-    const el = document.getElementById('photos-folder');
-    if (!el) return;
+    const els = document.querySelectorAll('#photos-folder, #links-folder');
+    if (!els.length) return;
     await refresh();
-    el.innerHTML = cardHTML();
+    els.forEach(el => { el.innerHTML = cardHTML(); });
   }
   async function onCard(action) {
     try {
@@ -78,6 +79,7 @@
       }
     } catch (error) { toast('No se pudo cambiar la carpeta'); console.warn('Carpeta de fotos:', error); }
     await window.PhotosUI.render();
+    await renderCard();
   }
 
   // Copia en la carpeta una foto guardada en la app (AAAA-MM-DD_postura.jpg). No avisa si falla: la foto ya está en la app.
@@ -109,7 +111,7 @@
 
   document.addEventListener('click', event => {
     const b = event.target.closest('[data-folder]');
-    if (b && b.closest('#photos-section')) onCard(b.dataset.folder);
+    if (b && b.closest('#photos-section, #settings-links')) onCard(b.dataset.folder);
   });
   window.PhotoFolderUI = { available, photos, renderCard, saveCopy, fullBlob, deleteChoice, hide: uri => saveMeta(uri, { hidden: true }), setPosture: (uri, posture) => saveMeta(uri, { posture }) };
 })();

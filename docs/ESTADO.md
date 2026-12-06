@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.6.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.6.0** para traer todo el historial de Health Connect (permiso de historial); la carpeta de fotos y el GPS con la pantalla apagada ya iban con el 3.5.0 (la app avisa en Inicio). Tests: `npm test` → 234/234 en verde; `npm run smoke` también prueba Inicio, pasos y fotos de ejercicios.
+Versión actual: **3.6.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.6.0** para traer todo el historial de Health Connect (permiso de historial); la carpeta de fotos y el GPS con la pantalla apagada ya iban con el 3.5.0 (la app avisa en Inicio). Tests: `npm test` → 234/234 en verde; `npm run smoke` también prueba Inicio, pasos y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -90,6 +90,10 @@ Versión actual: **3.6.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   (`exercise-bank.js`, `img/bank/`, emparejado de nombres de Hevy en `exercise-bank-match.js`, «Elegir del banco de
   fotos» y Ajustes → Entreno → «Fotos de los ejercicios»). Arreglo: el ＋ de Peso sube por encima de la barra del
   descanso. Deuda técnica: `gym.js` de 1232 a 658 líneas (`gym-workout.js`, `gym-hevy.js`, `gym-exercise-page.js`).
+- 3.6.1 (pedido del usuario) Ajustes → **Vinculaciones** (`links-ui.js`): Health Connect, carpeta de fotos del móvil y otras
+  apps (Hevy, GPX/TCX, Strava, mapa). Sin opciones repetidas (objetivo de pasos solo en la página de pasos). Revisión de
+  solapes a 412 y 360 px: arreglados los botones de Peso y Entreno en móviles estrechos y el nombre de la carpeta. Nueva
+  tarea de Codex C47 (detalles a 360 px).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

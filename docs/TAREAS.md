@@ -18,10 +18,12 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.5.0 (APK 3.5.0): Health Connect en Ajustes (permisos, «Traer ahora», pasos en Inicio).
 - [?] v3.5.0 (APK 3.5.0): grabar una carrera con la pantalla apagada y ver que el recorrido sale entero.
 - [?] v3.5.0: mapa y rutas sobre el terreno (planificar, correr una ruta y aviso al salirte).
-- [?] v3.6.0 (APK 3.6.0): Ajustes → Health Connect → «Traer todo el historial»: aceptar el permiso de historial y ver que
+- [?] v3.6.0 (APK 3.6.0): Ajustes → Vinculaciones → Health Connect → «Traer todo el historial»: aceptar el permiso de historial y ver que
   llegan los pesos, los pasos de años anteriores y las actividades sin GPS (gimnasio, natación…).
 - [?] v3.6.0: Inicio nuevo con el velocímetro de pasos (tocarlo abre la página de pasos; cambiar el objetivo).
 - [?] v3.6.0: fotos de tus ejercicios de Hevy; Ajustes → Entreno → «Fotos de los ejercicios» para los que falten.
+- [?] v3.6.1: Ajustes → Vinculaciones (Health Connect, carpeta de fotos y otras apps) y botones de Peso y Entreno sin
+  montarse en un móvil estrecho.
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -351,6 +353,12 @@ Parten de lo publicado en v3.6.0. Reutiliza: `Steps` (`steps.js`: `gauge`, `last
 - [ ] **C46 · Inicio en modo claro y con letra grande.** Revisar el Inicio nuevo y la página de pasos en tema claro y con
   el tamaño de letra del móvil al 130 %: contraste del velocímetro (números y marcas), nada cortado ni más ancho que
   412 px. Añadir a `npm run smoke` la comprobación en tema claro (si hace falta tocar `tools/`, díselo a Claude).
+- [ ] **C47 · Detalles en móviles estrechos (360 px)** (de la revisión de solapes de 3.6.1; nada se monta, pero queda feo):
+  - Detalle de un entreno: la fecha del título se corta con «…» («Miércoles, 17 de junio de 202…»); usar la fecha corta
+    (`F.dayMonYear`) y la hora aparte, o dos líneas.
+  - Página de una rutina: «Series de trabajo ⓘ» parte la ⓘ en otra línea; que el icono vaya pegado al texto.
+  - Peso → Fotos: «＋ Añadir foto» sale en dos líneas; que quepa en una (texto «＋ Foto» o letra algo menor solo ahí).
+  - Prueba con un móvil de 360 px de ancho (`viewport: { width: 360 }`) en tema claro y oscuro.
 
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
@@ -373,9 +381,21 @@ Parten de lo publicado en v3.6.0. Reutiliza: `Steps` (`steps.js`: `gauge`, `last
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
 
+## Hecho en v3.6.1 (pedido del usuario, 2026-12-06)
+- [x] Ajustes → **Vinculaciones** (`links-ui.js`, sustituye al bloque «Health Connect»): Health Connect (`#health-box`),
+  carpeta de fotos del móvil (`#links-folder`, misma tarjeta que Peso → Fotos vía `PhotoFolderUI.renderCard`) y otras
+  apps (importar Hevy CSV, importar GPX/TCX, cómo exportar a Strava, aviso del mapa de OpenStreetMap).
+- [x] Opciones repetidas: «Objetivo de pasos» fuera de Health Connect (queda en la página de pasos); Hevy fuera del texto
+  de «Importar archivo» en Copias (el botón sigue aceptando el CSV). Se mantiene a propósito el recordatorio en Peso →
+  Resumen y en Ajustes → Peso (pedido en 2.5.3).
+- [x] Revisión de solapes con móvil simulado a 412 px (oscuro) y 360 px (claro) en todas las pestañas, páginas y bloques
+  de Ajustes: arreglados los botones de `#peso-seg` y `#gym-seg` montados en 360 px y el nombre de la carpeta cortado.
+  Comprobado que con el descanso y el entreno minimizado todo se puede desplazar por encima de las barras.
+  `npm run smoke` comprueba ahora Vinculaciones.
+
 ## Hecho en v3.6.0 (pedido del usuario, 2026-12-06)
 - [x] Inicio nuevo (`home.js`): saludo con la fecha, velocímetro de pasos (`steps.js` con tests) que abre la página de pasos
-  (`steps-page.js`: semana/mes, medias, racha, mejor día, objetivo cambiable; también en Ajustes → Health Connect),
+  (`steps-page.js`: semana/mes, medias, racha, mejor día, objetivo cambiable; desde 3.6.1 solo ahí),
   tarjeta de peso con mini gráfico de 30 días y de entreno con los días de la semana. Fuera la dieta de Inicio.
 - [x] Health Connect con todo el historial: permiso `READ_HEALTH_DATA_HISTORY` pedido aparte (`connectHistory`), lecturas
   por páginas, pasos de cada día desde 2010 (`S.stepsLog`) y actividades sin GPS como entrenos de cardio

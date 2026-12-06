@@ -3,6 +3,14 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.6.1 · 2026-12-06
+- Ajustes: nuevo apartado «Vinculaciones» con todo lo que conecta la app con otras apps y con el móvil: Health Connect, la carpeta de fotos del móvil y otras apps.
+- Vinculaciones → Carpeta de fotos del móvil: puedes vincularla, cambiarla o desvincularla también desde Ajustes (además de en Peso → Fotos).
+- Vinculaciones → Otras apps: importar entrenos de Hevy (CSV) e importar actividades GPX o TCX de Strava, Garmin, Polar o relojes; y cómo llevar una actividad a Strava.
+- Sin opciones repetidas: el objetivo de pasos se cambia solo en la página de pasos (toca el velocímetro de Inicio) y la importación de Hevy está en Vinculaciones.
+- Arreglo: en móviles estrechos, los botones de Peso (Resumen, Promedios, Historial…) y de Entreno ya no se montan unos encima de otros.
+- Arreglo: con la carpeta de fotos vinculada, su nombre ya no queda cortado por los botones «Cambiar» y «Desvincular».
+
 ## 3.6.0 · 2026-12-06
 - Inicio nuevo y más bonito: saludo con la fecha, tus pasos de hoy en un velocímetro y tarjetas de peso (con mini gráfico de 30 días) y de entreno (los días que entrenaste esta semana).
 - Inicio: ya no sale la dieta.
