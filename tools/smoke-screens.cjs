@@ -97,6 +97,13 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await page.evaluate(() => HealthUI.sync()); await page.waitForTimeout(800);
     const hc = await page.evaluate(() => entries.some(e => e.date === '2026-01-05' && e.kg === 81.2));
     if (hc) ok('Health Connect (simulado): el peso llega a la app'); else fail('Health Connect: no se guardó el peso');
+    await tab(page, 'ajustes');
+    await page.evaluate(() => { document.getElementById('settings-links').open = true; });
+    await page.waitForTimeout(600);
+    const links = await page.evaluate(() => ({ hc: !!document.querySelector('#health-box [data-health]'), folder: !!document.querySelector('#links-folder [data-folder]'), apps: document.querySelectorAll('#links-apps .row-btn').length }));
+    if (links.hc && links.folder && links.apps >= 2) ok('Ajustes → Vinculaciones: Health Connect, carpeta y otras apps');
+    else fail(`Ajustes → Vinculaciones incompleto: ${JSON.stringify(links)}`);
+    await checkWidth(page, 'Ajustes → Vinculaciones');
     await page.evaluate(() => { delete window.__photoFolderMock; delete window.__healthMock; });
   }
 

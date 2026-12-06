@@ -1170,3 +1170,20 @@ button.pr-row:last-child { border-bottom: 0; }
 /* Con la barra del descanso a la vista, el botón ＋ sube por encima de ella (antes la barra lo tapaba). */
 body.resting:not(.page-open) .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 76px + 124px); }
 body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 300px); }
+
+/* ----- Ajustes → Vinculaciones ----- */
+.links-title { margin: 14px 4px 2px; font-size: 13px; font-weight: 750; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.links-title:first-child { margin-top: 6px; }
+.links-folder { margin: 6px 4px 4px; }
+.links-folder > .fine { margin: 4px 0; text-align: left; }
+#links-apps > .fine { padding: 8px 16px; }
+
+/* Móviles estrechos (≈360 px): que los textos no se monten */
+#peso-seg, #gym-seg { gap: 2px; }
+#peso-seg button, #gym-seg button { flex: 1 1 auto; white-space: nowrap; }
+@media (max-width: 390px) {
+  #peso-seg button, #gym-seg button { font-size: 12.5px; padding-left: 1px; padding-right: 1px; min-width: 0; }
+}
+.folder-row { flex-wrap: wrap; }
+.folder-row > span { flex: 1 1 100%; padding: 2px 2px 4px; }
+.folder-row > .btn { flex: 1; }

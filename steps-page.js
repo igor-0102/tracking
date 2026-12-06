@@ -32,7 +32,7 @@ window.StepsPage = (() => {
       <div class="stats stats-2">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30), `objetivo cumplido ${st.goalDays30} de 30`)}
         ${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
       <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
-      <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
+      <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Vinculaciones → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
   }
 
   async function pickGoal() {
@@ -60,8 +60,6 @@ window.StepsPage = (() => {
       if (e.target.closest('[data-st-goal]') && (await pickGoal())) paint();
     });
   }
-  // También desde Ajustes → Health Connect.
-  document.addEventListener('click', e => { if (e.target.closest('[data-steps-goal]')) pickGoal(); });
 
   return { open, pickGoal };
 })();

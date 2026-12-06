@@ -244,9 +244,16 @@
         </div>
       </details>
 
-      <details class="settings-block" id="settings-health">
-        <summary><span>Health Connect</span><small>Pesos, pasos y actividades de otras apps</small></summary>
-        <div class="settings-content card list-card" id="health-box"></div>
+      <details class="settings-block" id="settings-links">
+        <summary><span>Vinculaciones</span><small>Health Connect, carpeta de fotos y otras apps</small></summary>
+        <div class="settings-content">
+          <h3 class="links-title">Health Connect</h3>
+          <div class="card list-card" id="health-box"></div>
+          <h3 class="links-title">Carpeta de fotos del móvil</h3>
+          <div class="links-folder" id="links-folder"></div>
+          <h3 class="links-title">Otras apps</h3>
+          <div class="card list-card" id="links-apps"></div>
+        </div>
       </details>
 
       <details class="settings-block" id="settings-backup">
@@ -255,7 +262,7 @@
           <p class="fine" id="last-backup"></p>
           <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
           <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
-          <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json), pesos (.txt) o CSV de Hevy</small></button>
+          <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json) o pesos (.txt)</small></button>
           <button class="row-btn" data-action="export-photos"><span>Exportar fotos (ZIP)</span><small>Tus fotos de progreso, una carpeta por año</small></button>
           <button class="row-btn" data-action="import-photos"><span>Importar fotos (ZIP)</span><small>Añade las que falten, sin duplicar</small></button>
           <button class="row-btn" data-action="export-workouts"><span>Exportar entrenos (CSV)</span><small>Todas las series, para abrirlas en Excel o Google Sheets</small></button>
@@ -478,6 +485,7 @@
 <script src="activity-ui.js"></script>
 <script src="health-import.js"></script>
 <script src="health-ui.js"></script>
+<script src="links-ui.js"></script>
 <script src="steps.js"></script>
 <script src="home.js"></script>
 <script src="steps-page.js"></script>

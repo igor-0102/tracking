@@ -1,4 +1,4 @@
-/* Tracking · Ajustes → Health Connect (C22) y pasos en Inicio. Solo lectura; solo en la app Android.
+/* Tracking · Ajustes → Vinculaciones → Health Connect (C22) y pasos en Inicio. Solo lectura; solo en la app Android.
    Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone }.
    Pasos de cada día en S.stepsLog (v3.6.0). «Traer todo el historial» pide el permiso de historial y lee desde 2010. */
 (function () {
@@ -20,7 +20,6 @@
     return `${OPTS.map(([k, label, sub]) => `<label class="field"><span>${label}<small class="fine"> · ${sub}</small></span><input type="checkbox" data-health-opt="${k}" ${c[k] ? 'checked' : ''}></label>`).join('')}
       <button class="row-btn" data-health="connect"><span>${connected ? 'Permisos de Health Connect' : 'Conectar con Health Connect'}</span><small>${connected ? (status.all ? 'Todo permitido' : 'Faltan algunos permisos') : 'Solo lectura: Tracking no escribe nada'}</small></button>
       ${connected ? `<button class="row-btn" data-health="sync"><span>${busy ? 'Trayendo…' : 'Traer ahora'}</span><small>${c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')}` : 'Todavía no has traído nada'}</small></button>
-      <button class="row-btn" data-steps-goal><span>Objetivo de pasos</span><small>${Steps.fmt(Steps.goalOf(S.stepsGoal))} al día · velocímetro de Inicio</small></button>
       <button class="row-btn" data-health="full"><span>Traer todo el historial</span><small>${c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años'}</small></button>` : ''}`;
   }
   async function refresh() {
