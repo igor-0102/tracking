@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.4.0** (`sw.js`, `app.js` y `package.json`). APK instalado en el móvil: 2.5.2 o posterior (trae todo lo nativo). Tests: `npm test` → 170/170 en verde.
+Versión actual: **3.5.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.5.0** para la carpeta de fotos, Health Connect y el GPS con la pantalla apagada (la app avisa en Inicio). Tests: `npm test` → 223/223 en verde.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -70,6 +70,15 @@ Versión actual: **3.4.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
 - 2026-12-06 Lista nueva para Codex (entreno y correr, pedida por el usuario): C31 calentamiento automático, C32 récords
   con historia, C33 estancamiento, C34 rutinas de ejemplo, C35 intervalos, C36 predicción de marcas, C37 comparar
   actividades y C38 zapatillas. Claude: orden para desbloquear (imágenes de ejercicios primero).
+
+- 3.5.0 (2026-12-06) Claude hizo **toda** la lista de tareas (pedido del usuario, «todo en una sola versión»):
+  C31–C38 (calentamiento, récords por repeticiones, estancamiento, rutinas de ejemplo, intervalos, ritmos, comparar,
+  zapatillas), fotos de ejercicios (D4 + C26a, `img/ex/`, caché aparte `trk-ex-img-1`), mapa Leaflet + `MapView` (D1) y
+  rutas (C21), carpeta de fotos del móvil (D5 + C18d), Health Connect solo lectura (C22), GPS con la pantalla apagada y
+  aviso de APK nuevo (`ApkVersion.MIN_NATIVE` = 3.5.0). Parte nativa nueva en Java/Kotlin (`PhotoFolderPlugin`,
+  `GpsService` + `GpsBridgePlugin`, `HealthBridgePlugin.kt`). Licencias en `docs/CREDITOS.md`. Nuevo en `S`: `shoes`,
+  `runIntervals` (van en la copia), `photoFolder`, `health`, `apkDismissed`, `plateauHidden`, `shoeWarned` (no van: son del
+  móvil). Rutas en `tracking-tracks` con `kind: 'route'`. Pendiente: deuda técnica (PR aparte) y pruebas en móvil real.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

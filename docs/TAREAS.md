@@ -14,6 +14,10 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v2.6.0: celebración al acercarte al objetivo, comida trampa, platos preparados, guía de ejercicios.
 - [?] v2.9.0: Excel de pesos rehecho (fechas reales, media 7 días, gráfico de dos líneas): abrirlo en Excel / Google Sheets.
 - [x] Botón «atrás» de Android cierra lo abierto.
+- [?] v3.5.0 (APK 3.5.0): vincular la carpeta de fotos, ver sus fotos, guardar una foto nueva también en la carpeta y borrarla del móvil.
+- [?] v3.5.0 (APK 3.5.0): Health Connect en Ajustes (permisos, «Traer ahora», pasos en Inicio).
+- [?] v3.5.0 (APK 3.5.0): grabar una carrera con la pantalla apagada y ver que el recorrido sale entero.
+- [?] v3.5.0: mapa y rutas sobre el terreno (planificar, correr una ruta y aviso al salirte).
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -21,9 +25,8 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**Orden recomendado (lista nueva del 2026-12-06, pedida por el usuario: entreno y correr):**
-C31 → C32 → C33 → C34 → C35 → C36 → C37 → C38, y las ⏸ (C26a, C21, C18d, C22) en cuanto Claude deje su parte en `main`.
-**➡ Siguiente tarea para Codex: C31** (calentamiento automático; corta, buena para empezar).
+**➡ Ahora mismo no hay tareas pendientes para Codex.** Todas las de la lista las hizo Claude en v3.5.0 (pedido del
+usuario, 2026-12-06): C31–C38, C26a, C21, C18d y C22. Claude añadirá tareas nuevas aquí.
 (Hechas en v3.4.0 por Claude: C18b, C18c, C19b–C19d, C20, C25, C26b, C27, C28 y C30.)
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
@@ -73,10 +76,10 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
     (si no lo hace ya, díselo a Claude: `tools/` no lo toca Codex).
   - Sin tocar `body-map.js` salvo, si hace falta, una clase o atributo más en las zonas (sin cambiar el dibujo).
 
-- [ ] **C26 · Imagen de cada ejercicio, como en Hevy** (pedido por el usuario, 2026-12-02). Decisión D4: fotos del banco
+- [x] **C26 · Imagen de cada ejercicio, como en Hevy** (pedido por el usuario, 2026-12-02). Decisión D4: fotos del banco
   libre **free-exercise-db** (dominio público), no las de Hevy (tienen derechos). Dos fotos por ejercicio (posición inicial
   y final) que se alternan como una animación sencilla.
-  - ⏸ **C26a · Mostrar las imágenes** (espera a la parte de Claude «Imágenes de ejercicios», que deja las fotos en
+  - [x] **C26a · Mostrar las imágenes** (espera a la parte de Claude «Imágenes de ejercicios», que deja las fotos en
     `img/ex/<id>-0.webp` y `-1.webp` y la tabla `exercise-images.js` → `ExerciseImages.get(id)`). Parte de Codex:
     - Miniatura cuadrada (~44 px, esquinas redondeadas) a la izquierda en: buscador por músculo, «Añadir ejercicio»
       (`GymExercisePicker`), lista de ejercicios, página de rutina y **cada ejercicio del entreno en curso**.
@@ -138,7 +141,7 @@ Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cad
   (una carpeta por año, nombres de C18a) e «Importar fotos (ZIP)» que no duplique las que ya existen. Tests del
   nombrado y de la detección de duplicados.
   _(Elegir la carpeta del móvil donde se guardan las fotos es parte nativa: lo hace Claude, ver «Tareas para Claude».)_
-- [ ] ⏸ **C18d · Fotos de la carpeta del móvil en la pestaña Fotos** (espera a «Carpeta de fotos» de Claude; decisión D5).
+- [x] **C18d · Fotos de la carpeta del móvil en la pestaña Fotos** (espera a «Carpeta de fotos» de Claude; decisión D5).
   Con el puente `PhotoFolder` de Claude:
   - En la pestaña Fotos: «Vincular carpeta del móvil» (si no hay ninguna) o el nombre de la carpeta con «Cambiar» y
     «Desvincular». En la web (sin la app Android) explica que solo funciona en la app.
@@ -195,14 +198,14 @@ necesita conexión, y si no hay se ve la línea sola.
 - [x] **C20 · Resumen de correr.** En la pestaña Entreno (o una vista «Correr»): km de la semana, del mes y del año,
   desnivel acumulado, gráfico semanal de km, mejores marcas de siempre (1 km, 5 km, 10 km, media, maratón) y objetivo
   semanal de km opcional. Lógica pura en `run-stats.js` con tests.
-- [ ] ⏸ **C21 · Crear rutas para correr** (espera a `MapView` de Claude). Planificador sobre el mapa:
+- [x] **C21 · Crear rutas para correr** (espera a `MapView` de Claude). Planificador sobre el mapa:
   - Tocar el mapa para añadir puntos; deshacer el último; arrastrar un punto; cerrar en «ida y vuelta».
   - Km y desnivel previstos (con `geo.js`; la altitud sale del GPX importado o se deja en blanco si no la hay: sin
     llamadas a servicios de altitud) y tiempo estimado con tu ritmo medio de C20.
   - Guardar rutas con nombre en `tracking-tracks` (C19b), lista de «Mis rutas», exportar a GPX e importar una ruta GPX.
   - «Correr esta ruta»: C19d enseña la ruta y tu posición, y avisa si te sales.
   - Sin conexión: se puede ver y correr una ruta guardada (la línea sin fondo), pero no crear una nueva.
-- [ ] ⏸ **C22 · Datos de Health Connect** (espera al puente nativo `HealthBridge` de Claude; Samsung Health llega a través
+- [x] **C22 · Datos de Health Connect** (espera al puente nativo `HealthBridge` de Claude; Samsung Health llega a través
   de Health Connect). Solo **lectura** de momento. Parte de Codex:
   - Lógica pura en `health-import.js` con tests: convertir lo que devuelva `HealthBridge` (peso, pasos, sesiones de
     ejercicio con distancia y recorrido, frecuencia cardiaca, calorías) a los formatos de la app y **no duplicar** lo que
@@ -250,7 +253,7 @@ rachas), `gymcalc.js`, `GymUnits`, `RunStats` (`run-stats.js`), `Geo` (`geo.js`)
 `RunUI`, `RunActivity`, `RunRecord`, `ExerciseTabs` (ficha con pestañas), `ExerciseCatalog`, `actionSheet`, `openPage`.
 En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archivo.
 
-- [ ] **C31 · Series de calentamiento automáticas.** En el entreno en curso, en el menú de cada ejercicio de fuerza:
+- [x] **C31 · Series de calentamiento automáticas.** En el entreno en curso, en el menú de cada ejercicio de fuerza:
   «Añadir calentamiento». Crea series marcadas como calentamiento (`type: 'warmup'`) antes de la primera serie de trabajo:
   barra sola × 10, ~40 % × 8, ~60 % × 5, ~80 % × 3 del peso de trabajo (el de la primera serie o el de la última vez).
   - Lógica pura en `warmup.js` con tests: pesos redondeados a lo que se puede cargar con la barra (`S.bar`) y discos
@@ -259,12 +262,12 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   - No toca series ya marcadas; si ya hay calentamientos, pregunta si sustituirlos. Las series de calentamiento no cuentan
     para récords ni volumen (ya se excluyen con `type: 'warmup'`; compruébalo con un test).
 
-- [ ] **C32 · Récords del ejercicio con historia.** En la ficha del ejercicio → pestaña «Récords» (`exercise-tabs.js`):
+- [x] **C32 · Récords del ejercicio con historia.** En la ficha del ejercicio → pestaña «Récords» (`exercise-tabs.js`):
   - Tabla «Mejor peso por repeticiones» (1 a 12 reps): el peso más alto con el que hiciste al menos N repeticiones y la fecha.
   - Línea de tiempo de récords: cada vez que batiste el 1RM estimado o el peso máximo (fecha, valor y mejora).
   - Lógica pura en `exercise-records.js` con tests (sin contar calentamientos; empates: la fecha más antigua).
 
-- [ ] **C33 · Aviso de estancamiento y descarga.** Detectar ejercicios sin progreso: el 1RM estimado de las últimas
+- [x] **C33 · Aviso de estancamiento y descarga.** Detectar ejercicios sin progreso: el 1RM estimado de las últimas
   4 sesiones no supera al mejor de antes (o baja más de un 5 %).
   - Lógica pura en `plateau.js` con tests (mínimo 6 sesiones para opinar; ejercicios de cardio excluidos).
   - En la ficha del ejercicio (pestaña Historial) una tarjeta suave: «Llevas 4 sesiones sin mejorar» con 2 ideas
@@ -272,7 +275,7 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   - En la página de la rutina, un punto naranja junto a los ejercicios estancados. Respeta el interruptor de avisos de
     C10d (`GymMotivation`).
 
-- [ ] **C34 · Rutinas listas para empezar.** En Entreno → Rutinas, «Ver rutinas de ejemplo»: 6 plantillas para quien no
+- [x] **C34 · Rutinas listas para empezar.** En Entreno → Rutinas, «Ver rutinas de ejemplo»: 6 plantillas para quien no
   sabe de gimnasio: Cuerpo completo 3 días, Torso/Pierna 4 días, Empuje/Tirón/Pierna, En casa sin material,
   Mancuernas en casa y Principiante con máquinas.
   - Datos en `routine-templates.js` usando **solo** ejercicios de `ExerciseCatalog` (test: todos los ids existen; series y
@@ -281,7 +284,7 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
     «Añadir a mis rutinas» (crea las rutinas con `GymExercisePicker.storeSelection` / `findOrCreateExercise`, sin duplicar
     ejercicios que ya tengas con el mismo nombre).
 
-- [ ] **C35 · Entreno por intervalos para correr.** En «Grabar actividad» (`run-record.js`), opción «Intervalos»:
+- [x] **C35 · Entreno por intervalos para correr.** En «Grabar actividad» (`run-record.js`), opción «Intervalos»:
   - Elegir plantilla (p. ej. 5 × 400 m, 6 × 1 min / 1 min, 4 × 1 km) o crear una: calentamiento, N repeticiones de
     trabajo y descanso (por tiempo o distancia) y vuelta a la calma. Se guardan en `S.runIntervals`.
   - Durante la grabación: fase actual en grande («Rápido 3/6 · quedan 0:42»), aviso por voz y vibración al cambiar de fase.
@@ -290,19 +293,19 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   - Lógica pura en `intervals.js` con tests (fase actual según tiempo/distancia, fin del entreno, ritmo por fase a partir
     de los puntos con `Geo`).
 
-- [ ] **C36 · Predicción de marcas y ritmos de entrenamiento.** En Entreno → Correr, tarjeta «Tus ritmos»:
+- [x] **C36 · Predicción de marcas y ritmos de entrenamiento.** En Entreno → Correr, tarjeta «Tus ritmos»:
   - Tiempo estimado en 5 km, 10 km, media maratón y maratón a partir de tus mejores marcas recientes (últimos 90 días,
     fórmula de Riegel), indicando de qué marca sale.
   - Ritmos orientativos: suave, tempo, series (con explicación de una línea cada uno).
   - Lógica pura en `run-predict.js` con tests. Texto claro: «es una estimación».
 
-- [ ] **C37 · Comparar dos actividades.** En la pantalla de una actividad (`run-activity.js`, menú ⋯): «Comparar con…»
+- [x] **C37 · Comparar dos actividades.** En la pantalla de una actividad (`run-activity.js`, menú ⋯): «Comparar con…»
   lista las actividades del mismo tipo con distancia parecida (±20 %).
   - Página con las dos: distancia, tiempo, ritmo medio, desnivel y la diferencia; tabla de parciales por km lado a lado
     (verde el más rápido) y gráfico de ritmo de las dos superpuestas.
   - Lógica pura en `run-compare.js` con tests (candidatas, diferencias, parciales emparejados por km).
 
-- [ ] **C38 · Zapatillas: km por par.** En Entreno → Correr, «Mis zapatillas»: añadir (nombre, km iniciales, aviso a los
+- [x] **C38 · Zapatillas: km por par.** En Entreno → Correr, «Mis zapatillas»: añadir (nombre, km iniciales, aviso a los
   N km, por defecto 700), marcar una como la de siempre y retirar.
   - Al guardar una actividad de correr o caminar se le asigna la zapatilla por defecto; se puede cambiar en la pantalla
     de la actividad. Se guarda como campo `shoeId` del recorrido en `TracksStore` (va en la copia de seguridad) y la lista
@@ -316,32 +319,10 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
-**Orden para desbloquear a Codex** (decidido el 2026-12-06): 1) Imágenes de ejercicios → C26a · 2) Mapa → C21 ·
-3) Carpeta de fotos → C18d · 4) Health Connect → C22 · 5) GPS con la pantalla apagada · 6) aviso de APK nuevo ·
-7) deuda técnica.
-- [ ] **Imágenes de ejercicios (D4, antes de C26a; lo siguiente de Claude, pedido el 2026-12-04):** bajar de free-exercise-db (dominio público, «Unlicense») las dos
-  fotos de cada ejercicio del catálogo que tenga pareja, pasarlas a WebP pequeño (~400 px, ~25 KB) dentro del repo en
-  `img/ex/`, tabla `exercise-images.js` (id del catálogo → fotos) con test de que todos los archivos existen, licencia
-  anotada en `docs/` y añadirlas a la caché del service worker para que se vean sin conexión. Las que no tengan pareja,
-  apuntarlas para C26a (icono neutro).
-- [ ] **Carpeta de fotos (D5, pedido por el usuario, antes de C18d):** plugin nativo para vincular una carpeta del móvil
-  (selector de carpetas de Android, permiso que se mantiene al reiniciar) y puente `PhotoFolder` para la web:
-  `pick()`, `current()`, `unlink()`, `list()` → `{ uri, name, date, size }` (fecha de la foto: EXIF o, si no hay, la del
-  archivo), `thumb(uri)`, `read(uri)`, `save(blob, nombre)` y `remove(uri)`. Abrir la cámara directamente. Simulación del
-  puente para la prueba de humo. Necesita APK nuevo. Después: C18d para Codex.
-- [ ] Correr (parte nativa): GPS con la pantalla apagada (servicio en primer plano con notificación). APK nuevo. Después de C19d.
-- [ ] **Mapa (D1, aprobado):** Leaflet copiado en el repo (sin CDN, licencia BSD) y un envoltorio `MapView` (crear mapa,
-  dibujar línea, marcadores, tocar para añadir puntos). Teselas de `tile.openstreetmap.org` con la atribución
-  «© OpenStreetMap» visible y respetando su política de uso (app identificada, sin descargas masivas); guardar en caché
-  las teselas ya vistas. Aviso en la app: el servidor de mapas ve la zona que miras, tus recorridos no salen del móvil.
-  Después: C21 para Codex.
-- [ ] **Health Connect (D2, aprobado):** plugin nativo de Capacitor, permisos de lectura (peso, pasos, ejercicio con
-  ruta, pulso, calorías), puente `HealthBridge` para la web y APK nuevo. Después: C22 para Codex. Escribir en Health
-  Connect (que tus pesos y entrenos aparezcan en Samsung Health) queda para más adelante si el usuario lo pide.
-- [ ] Avisar en la app Android cuando haya un APK nuevo (cuando cambie la parte nativa), junto a C24.
-- [ ] Deuda técnica: reducir `app.js` (≈1550 líneas) y `diet.js` (≈890) por debajo de 800, moviendo partes a archivos nuevos.
+- [ ] Deuda técnica: reducir `app.js` (≈1520 líneas) y `diet.js` (≈880) por debajo de 800, moviendo partes a archivos nuevos.
 - [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
 - [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
+- [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
 
 ## Decisiones del usuario
 - **D1 · Mapa:** OpenStreetMap (2026-12-01).
@@ -351,6 +332,19 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   que se añaden desde la app también se guardan ahí (2026-12-04).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.5.0
+- [x] Claude, parte nativa (APK nuevo 3.5.0): `PhotoFolderPlugin` (carpeta de fotos, permiso que se mantiene), `GpsService` +
+  `GpsBridgePlugin` (GPS con la pantalla apagada, servicio en primer plano) y `HealthBridgePlugin.kt` (Health Connect, solo
+  lectura: peso, pasos, ejercicio con ruta, pulso, distancia y calorías). Kotlin añadido al proyecto Android.
+- [x] Claude: imágenes de ejercicios (D4) en `img/ex/` (90 ejercicios, 2 fotos WebP de 400 px; sin foto:
+  `elevacion-lateral-maquina` y `prensa-unilateral`), caché aparte en el service worker; licencia en `docs/CREDITOS.md`.
+- [x] Claude: mapa (D1) con Leaflet 1.9.4 en `vendor/leaflet/` y `MapView` (`map-view.js`), teselas vistas en caché (máx. 2000).
+- [x] Claude: aviso en Inicio cuando el APK es más antiguo que `ApkVersion.MIN_NATIVE` (`apk-version.js`, con tests).
+- [x] Hechas por Claude (pedido del usuario) todas las tareas de Codex: C31 (`warmup.js`), C32 (`exercise-records.js`),
+  C33 (`plateau.js`), C34 (`routine-templates.js`), C35 (`intervals.js`), C36 (`run-predict.js`), C37 (`run-compare.js`),
+  C38 (`shoes.js`), C26a (`exercise-image-match.js`, `exercise-thumbs.js`), C21 (`route-plan.js`, `run-routes-ui.js`),
+  C18d (`photo-folder.js`, `Photos.folderPhotos`) y C22 (`health-import.js`, `health-ui.js`), todas con tests.
 
 ## Hecho en v3.4.0
 - [x] Peso: separación entre las tarjetas del resumen (antes se tocaban) e «IMC» separado de «Añadir estatura».
