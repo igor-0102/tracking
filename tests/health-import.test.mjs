@@ -37,3 +37,24 @@ test('summary en español con singular y plural', () => {
   assert.equal(H.summary({ weight: 3, run: 2, walk: 1 }), '3 pesos, 2 carreras, 1 caminata');
   assert.equal(H.summary({}), 'Nada nuevo');
 });
+
+test('plainSessions: actividades sin recorrido como entreno, sin solaparse con lo que ya tienes', () => {
+  const gym = { start: at('2026-03-01', 18), end: at('2026-03-01', 19) };
+  const out = H.plainSessions([gym], [
+    { type: 74, start: at('2026-03-02', 7), end: at('2026-03-02', 8), distanceM: 1500, avgHr: 131.6, kcal: 400.2 },
+    { type: 70, start: at('2026-03-01', 18) + 10 * 60000, end: at('2026-03-01', 19) + 10 * 60000 },   // se solapa con el gimnasio
+    { type: 999, title: ' Mi clase ', start: at('2026-03-03', 9), end: at('2026-03-03', 10) },
+    { type: 9, start: at('2026-03-03', 9) + 30 * 60000, end: at('2026-03-03', 11) },                 // se solapa con la anterior
+    { type: 56, start: at('2026-03-04', 9), end: at('2026-03-04', 9) },                               // sin duración
+    { type: 79, start: at('2026-03-05', 9), end: at('2026-03-05', 10) },                              // ya guardada con recorrido
+  ], [at('2026-03-05', 9)]);
+  assert.deepEqual(out.map(o => [o.title, o.exercise, o.km, o.sec]), [['Natación', 'Natación', 1.5, 3600], ['Mi clase', 'Otra actividad', 0, 3600]]);
+  assert.equal(out[0].note, 'Health Connect · 132 ppm de media · 400 kcal');
+});
+
+test('mergeSteps: un número por día, se actualiza y no borra los anteriores', () => {
+  const log = H.mergeSteps({ '2026-03-01': 5000 }, [{ date: '2026-03-02', count: 7000.4 }, { date: '2026-03-01', count: 5200 }, { date: 'mal', count: 3 }, { date: '2026-03-03', count: 0 }]);
+  assert.deepEqual(log, { '2026-03-01': 5200, '2026-03-02': 7000 });
+  assert.deepEqual(H.mergeSteps(null, null), {});
+  assert.equal(H.summary({ plain: 2, steps: 1 }), '2 actividades sin recorrido, 1 día de pasos');
+});

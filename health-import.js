@@ -1,7 +1,8 @@
 /* Tracking · Health Connect (C22): convierte lo que llega del móvil y evita duplicados. Lógica pura con tests.
    Pesos: uno por día (el último de ese día), solo si ese día no tiene ya peso en la app.
-   Actividades: solo las de correr, andar, montaña o bici que traen recorrido, y ninguna que empiece ±5 min
-   de un entreno que ya tengas (o de otra del mismo lote). */
+   Actividades con recorrido: correr, andar, montaña o bici, y ninguna que empiece ±5 min de un entreno que ya tengas
+   (o de otra del mismo lote). Actividades sin recorrido (v3.6.0): se guardan como entreno de cardio con su tiempo y
+   distancia, salvo si se solapan con un entreno que ya tengas. Pasos: uno por día (v3.6.0, historial completo). */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -44,14 +45,49 @@
     return out;
   }
 
+  // Tipos sin recorrido → [nombre del entreno, ejercicio]. Los números son ExerciseSessionRecord.EXERCISE_TYPE_*.
+  const PLAIN = {
+    56: ['Carrera', 'Correr'], 57: ['Cinta de correr', 'Correr en cinta'], 79: ['Caminata', 'Caminar'], 37: ['Ruta de montaña', 'Senderismo'],
+    8: ['Bici', 'Bicicleta'], 9: ['Bici estática', 'Bicicleta estática'], 25: ['Elíptica', 'Elíptica'], 54: ['Remo en máquina', 'Remo en ergómetro'],
+    53: ['Remo', 'Remo'], 70: ['Fuerza', 'Entrenamiento de fuerza'], 81: ['Pesas', 'Entrenamiento de fuerza'], 74: ['Natación', 'Natación'],
+    73: ['Natación en aguas abiertas', 'Natación'], 83: ['Yoga', 'Yoga'], 48: ['Pilates', 'Pilates'], 36: ['Intervalos (HIIT)', 'HIIT'],
+    69: ['Escaladora', 'Escaladora'], 68: ['Subir escaleras', 'Subir escaleras'], 71: ['Estiramientos', 'Estiramientos'], 64: ['Fútbol', 'Fútbol'],
+    76: ['Tenis', 'Tenis'], 75: ['Tenis de mesa', 'Tenis de mesa'], 5: ['Baloncesto', 'Baloncesto'], 16: ['Baile', 'Baile'], 11: ['Boxeo', 'Boxeo'],
+    44: ['Artes marciales', 'Artes marciales'], 13: ['Calistenia', 'Calistenia'], 26: ['Clase de ejercicio', 'Clase de ejercicio'], 0: ['Entreno', 'Otro entreno'],
+  };
+  const overlaps = (a, b) => a.start < b.end && b.start < a.end;
+
+  /* Sesiones que no se guardaron con recorrido → [{title, exercise, start, end, km, sec, note}]. `workouts`: [{start, end}]. */
+  function plainSessions(workouts, sessions, takenStarts = []) {
+    const busy = (workouts || []).filter(w => Number.isFinite(w.start)).map(w => ({ start: w.start - SAME_MS, end: (Number.isFinite(w.end) ? w.end : w.start) + SAME_MS }));
+    const out = [];
+    for (const s of [...(sessions || [])].sort((a, b) => a.start - b.start)) {
+      if (!s || !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.end <= s.start) continue;
+      if (takenStarts.some(t => Math.abs(t - s.start) <= SAME_MS) || busy.some(b => overlaps(b, s))) continue;
+      const [title, exercise] = PLAIN[s.type] || ['Actividad', 'Otra actividad'];
+      const note = ['Health Connect', s.avgHr ? `${Math.round(s.avgHr)} ppm de media` : '', s.kcal ? `${Math.round(s.kcal)} kcal` : ''].filter(Boolean).join(' · ');
+      out.push({ title: (s.title || '').trim() || title, exercise, start: s.start, end: s.end, km: s.distanceM > 0 ? Math.round(s.distanceM / 10) / 100 : 0, sec: Math.round((s.end - s.start) / 1000), note });
+      busy.push({ start: s.start, end: s.end });
+    }
+    return out;
+  }
+
+  /* Pasos por día: añade/actualiza `steps` ([{date, count}]) en `log` ({fecha: pasos}) sin tocar el resto. */
+  function mergeSteps(log, steps) {
+    const out = { ...(log || {}) };
+    for (const s of steps || []) if (s && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && s.count > 0) out[s.date] = Math.round(s.count);
+    return out;
+  }
+
   const stepsOn = (steps, date) => (steps || []).filter(s => s && s.date === date).reduce((n, s) => n + (s.count || 0), 0);
 
-  const NAMES = { weight: ['peso', 'pesos'], run: ['carrera', 'carreras'], walk: ['caminata', 'caminatas'], hike: ['ruta de montaña', 'rutas de montaña'], ride: ['salida en bici', 'salidas en bici'] };
+  const NAMES = { weight: ['peso', 'pesos'], run: ['carrera', 'carreras'], walk: ['caminata', 'caminatas'], hike: ['ruta de montaña', 'rutas de montaña'], ride: ['salida en bici', 'salidas en bici'],
+    plain: ['actividad sin recorrido', 'actividades sin recorrido'], steps: ['día de pasos', 'días de pasos'] };
   // counts: { weight: 3, run: 2 } → «3 pesos, 2 carreras»
   function summary(counts) {
     const parts = Object.keys(NAMES).filter(k => counts && counts[k] > 0).map(k => `${counts[k]} ${NAMES[k][counts[k] === 1 ? 0 : 1]}`);
     return parts.length ? parts.join(', ') : 'Nada nuevo';
   }
 
-  return { TYPE_MAP, localDate, newWeights, newSessions, stepsOn, summary };
+  return { TYPE_MAP, PLAIN, localDate, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
 });

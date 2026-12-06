@@ -974,51 +974,14 @@ async function deleteExercise(id) {
   gymDerive(); gymRenderAll();
 }
 
-/* ================= Inicio ================= */
-function renderInicio() {
-  const sub = $('#ba-weight-sub');
-  if (sub) {
-    const last = entries[entries.length - 1];
-    sub.textContent = last ? `Último: ${fmtKg(last.kg)} kg · ${last.date === todayISO() ? 'hoy' : fmtD(F.dayMon, last.date)}` : 'Apunta tu peso de hoy';
-  }
-  const box = $('#home-quick');
-  if (!box) return;
-  let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
-  if (entries.length) {
-    const n = entries.length;
-    const lastT = D.trend[n - 1];
-    let k = -1;
-    for (let i = n - 1; i >= 0; i--) if (D.idx[i] <= D.idx[n - 1] - 30) { k = i; break; }
-    const d30 = k >= 0 ? lastT - D.trend[k] : null;
-    html += `<button class="card quick" data-goto="peso">
-      <div><div class="label">Peso · ${entries[n - 1].date === todayISO() ? 'hoy' : fmtD(F.dayMon, entries[n - 1].date)}</div><div class="quick-val">${fmtKg(entries[n - 1].kg)} kg</div><small class="sub">Media 7 días: ${fmt1(lastT)} kg</small></div>
-      <div class="quick-side">${d30 != null ? `<b class="${tone(d30)}">${fmtSigned(d30)}</b><small>30 días</small>` : ''}</div>${chevIcon}
-    </button>`;
-  }
-  const ws = weekStartMs(Date.now());
-  const week = G.workouts.filter(w => w.start >= ws);
-  if (G.workouts.length) {
-    const w = G.workouts[0];
-    html += `<button class="card quick" data-quick-w="${w.id}">
-      <div><div class="label">Último entreno</div><div class="quick-val">${esc(w.title)}</div><small class="sub">${fmtWDate(w.start)} · ${fmtDur(w.end - w.start)} · ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}</small></div>${chevIcon}
-    </button>
-    <div class="card quick">
-      <div><div class="label">Esta semana</div><div class="quick-val">${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</div><small class="sub">${GymUnits.formatWeight(week.reduce((a, w2) => a + wVolume(w2), 0))} ${GymUnits.unitFor('weight')} de volumen</small></div>
-    </div>`;
-  }
-  box.innerHTML = html;
-}
-$('#home-quick').addEventListener('click', e => {
-  const b = e.target.closest('[data-quick-w]');
-  if (b) openWorkoutDetail(b.dataset.quickW);
-});
+/* Inicio: home.js (renderInicio) */
 
 /* ================= Ajustes de entreno ================= */
 function renderGymSettings() {
   $('#set-rest').textContent = fmtRest(S.rest);
   $('#set-sound').checked = S.sound !== false;
   $('#set-bar').textContent = S.bar ? `${GymUnits.formatWeight(S.bar)} ${GymUnits.unitFor('weight')}` : 'Sin barra';
-  renderRestModeSetting(); GymUnits.updateControls();
+  renderRestModeSetting(); GymUnits.updateControls(); window.ExerciseBankPicker?.renderSetting();
 }
 $('#set-rest').addEventListener('click', async () => { const v = await pickRest(S.rest); if (v != null) { S.rest = v; saveSettings(); renderGymSettings(); } });
 $('#set-sound').addEventListener('change', e => { S.sound = e.target.checked; saveSettings(); if (S.sound) beep(); });

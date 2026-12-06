@@ -1,0 +1,41 @@
+// Tests de los pasos y el velocímetro (steps.js). Ejecutar con: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const St = createRequire(import.meta.url)('../steps.js');
+
+test('gauge: la aguja va de −120° a +120° y se para al cumplir el objetivo', () => {
+  assert.deepEqual(St.gauge(0, 10000), { count: 0, goal: 10000, frac: 0, pct: 0, angle: -120, done: false });
+  assert.equal(St.gauge(5000, 10000).angle, 0);
+  const over = St.gauge(15000, 10000);
+  assert.equal(over.angle, 120); assert.equal(over.pct, 150); assert.equal(over.done, true);
+  assert.equal(St.gauge(3000, null).goal, 10000);       // sin objetivo: 10.000
+  assert.equal(St.gauge(3000, 200).goal, 10000);        // objetivo absurdo: 10.000
+  assert.equal(St.gauge(-5, 8000).count, 0);
+});
+
+test('arcPath y polar: arco SVG correcto', () => {
+  assert.deepEqual(St.polar(100, 100, 50, 0), [100, 50]);
+  assert.deepEqual(St.polar(100, 100, 50, 90), [150, 100]);
+  assert.equal(St.arcPath(100, 100, 50, -90, 90), 'M50 100A50 50 0 0 1 150 100');
+  assert.match(St.arcPath(100, 100, 50, -120, 120), / 0 1 1 /);   // más de media vuelta
+  assert.equal(St.arcPath(100, 100, 50, 10, 10), '');
+});
+
+test('lastDays, racha y resumen', () => {
+  const log = { '2026-03-01': 12000, '2026-03-02': 11000, '2026-03-03': 4000, '2026-03-04': 10500, '2026-03-05': 10000, '2026-03-06': 2000 };
+  const days = St.lastDays(log, '2026-03-06', 3);
+  assert.deepEqual(days, [{ date: '2026-03-04', count: 10500 }, { date: '2026-03-05', count: 10000 }, { date: '2026-03-06', count: 2000 }]);
+  assert.equal(St.streak(log, '2026-03-06', 10000), 2);   // hoy aún no: cuenta ayer y anteayer
+  assert.equal(St.streak(log, '2026-03-05', 10000), 2);
+  assert.equal(St.streak({}, '2026-03-05', 10000), 0);
+  const s = St.stats(log, '2026-03-06', 10000);
+  assert.equal(s.avg7, Math.round((12000 + 11000 + 4000 + 10500 + 10000) / 5));
+  assert.deepEqual(s.best, { date: '2026-03-01', count: 12000 });
+  assert.equal(s.goalDays30, 4);
+  assert.equal(s.days, 6);
+  assert.equal(St.stats(null, '2026-03-06').avg30, 0);
+  assert.equal(St.addDays('2026-03-01', -1), '2026-02-28');
+  assert.equal(St.fmt(7342), '7.342'); assert.equal(St.fmt(1234567), '1.234.567'); assert.equal(St.fmt(950), '950'); assert.equal(St.fmt(null), '0');
+});

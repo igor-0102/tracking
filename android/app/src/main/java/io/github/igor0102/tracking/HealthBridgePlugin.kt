@@ -37,7 +37,10 @@ import java.time.ZoneId
 /**
  * Health Connect (decisión D2): solo lectura de peso, pasos, sesiones de ejercicio (con distancia, pulso,
  * calorías y recorrido si lo hay). Samsung Health llega a través de Health Connect.
- * Puente para la web: status, connect y read.
+ * Puente para la web: status, connect, connectHistory y read.
+ * Historial (v3.6.0): sin el permiso READ_HEALTH_DATA_HISTORY Android solo deja leer los 30 días anteriores a dar
+ * permiso. Se pide aparte (connectHistory) porque no todos los móviles lo tienen; se pide por su nombre para no
+ * depender de la versión de la librería. Las lecturas van por páginas para traer años de datos.
  */
 @CapacitorPlugin(name = "HealthBridge")
 class HealthBridgePlugin : Plugin() {
@@ -51,6 +54,8 @@ class HealthBridgePlugin : Plugin() {
         HealthPermission.getReadPermission(HeartRateRecord::class),
         HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
     )
+
+    private val history = "android.permission.health.READ_HEALTH_DATA_HISTORY"
 
     private fun sdkStatus(): Int =
         if (Build.VERSION.SDK_INT < 26) HealthConnectClient.SDK_UNAVAILABLE else HealthConnectClient.getSdkStatus(context)
@@ -67,7 +72,7 @@ class HealthBridgePlugin : Plugin() {
         scope.launch {
             try {
                 val granted = client().permissionController.getGrantedPermissions()
-                call.resolve(JSObject().put("available", true).put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)))
+                call.resolve(JSObject().put("available", true).put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted))
             } catch (e: Exception) {
                 call.reject("Health Connect no responde: ${e.message}")
             }
@@ -84,11 +89,27 @@ class HealthBridgePlugin : Plugin() {
         startActivityForResult(call, intent, "connectResult")
     }
 
+    @PluginMethod
+    fun connectHistory(call: PluginCall) {
+        if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) {
+            call.reject("Health Connect no está instalado o necesita actualizarse")
+            return
+        }
+        val intent = PermissionController.createRequestPermissionResultContract().createIntent(context, setOf(history))
+        startActivityForResult(call, intent, "connectResult")
+    }
+
     @ActivityCallback
     private fun connectResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
-        val granted = PermissionController.createRequestPermissionResultContract().parseResult(result.resultCode, result.data)
-        call.resolve(JSObject().put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)))
+        scope.launch {
+            try {
+                val granted = client().permissionController.getGrantedPermissions()
+                call.resolve(JSObject().put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted))
+            } catch (e: Exception) {
+                call.reject("Health Connect no responde: ${e.message}")
+            }
+        }
     }
 
     @PluginMethod
@@ -116,33 +137,53 @@ class HealthBridgePlugin : Plugin() {
 
     private suspend fun weights(c: HealthConnectClient, since: Instant): JSONArray {
         val arr = JSONArray()
-        c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.after(since))).records.forEach {
-            arr.put(JSONObject().put("time", it.time.toEpochMilli()).put("kg", it.weight.inKilograms))
-        }
+        var token: String? = null
+        do {
+            val page = c.readRecords(ReadRecordsRequest(WeightRecord::class, TimeRangeFilter.after(since), pageSize = 1000, pageToken = token))
+            page.records.forEach { arr.put(JSONObject().put("time", it.time.toEpochMilli()).put("kg", it.weight.inKilograms)) }
+            token = page.pageToken
+        } while (!token.isNullOrEmpty())
         return arr
     }
 
+    // Pasos por día, de año en año (como mucho desde 2010) para no pedir miles de días de golpe.
     private suspend fun steps(c: HealthConnectClient, since: Instant): JSONArray {
         val zone = ZoneId.systemDefault()
-        val from = LocalDateTime.ofInstant(since, zone).toLocalDate().atStartOfDay()
-        val to = LocalDateTime.now(zone).toLocalDate().plusDays(1).atStartOfDay()
+        val first = LocalDateTime.ofInstant(maxOf(since, Instant.parse("2010-01-01T00:00:00Z")), zone).toLocalDate().atStartOfDay()
+        val end = LocalDateTime.now(zone).toLocalDate().plusDays(1).atStartOfDay()
         val arr = JSONArray()
-        c.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from, to), Period.ofDays(1))).forEach {
-            val n = it.result[StepsRecord.COUNT_TOTAL] ?: return@forEach
-            arr.put(JSONObject().put("date", it.startTime.toLocalDate().toString()).put("count", n))
+        var from = first
+        while (from.isBefore(end)) {
+            val to = minOf(from.plusDays(366), end)
+            c.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from, to), Period.ofDays(1))).forEach {
+                val n = it.result[StepsRecord.COUNT_TOTAL] ?: return@forEach
+                if (n > 0) arr.put(JSONObject().put("date", it.startTime.toLocalDate().toString()).put("count", n))
+            }
+            from = to
         }
         return arr
     }
 
     private suspend fun sessions(c: HealthConnectClient, since: Instant): JSONArray {
         val arr = JSONArray()
-        for (s in c.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.after(since))).records) {
-            val agg = c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG, TotalCaloriesBurnedRecord.ENERGY_TOTAL), TimeRangeFilter.between(s.startTime, s.endTime)))
+        val list = mutableListOf<ExerciseSessionRecord>()
+        var token: String? = null
+        do {
+            val page = c.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.after(since), pageSize = 1000, pageToken = token))
+            list.addAll(page.records)
+            token = page.pageToken
+        } while (!token.isNullOrEmpty())
+        for (s in list) {
             val o = JSONObject().put("start", s.startTime.toEpochMilli()).put("end", s.endTime.toEpochMilli())
                 .put("type", s.exerciseType).put("title", s.title ?: "").put("app", s.metadata.dataOrigin.packageName)
-            agg[DistanceRecord.DISTANCE_TOTAL]?.let { o.put("distanceM", it.inMeters) }
-            agg[HeartRateRecord.BPM_AVG]?.let { o.put("avgHr", it) }
-            agg[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.let { o.put("kcal", it.inKilocalories) }
+            try {
+                val agg = c.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL, HeartRateRecord.BPM_AVG, TotalCaloriesBurnedRecord.ENERGY_TOTAL), TimeRangeFilter.between(s.startTime, s.endTime)))
+                agg[DistanceRecord.DISTANCE_TOTAL]?.let { o.put("distanceM", it.inMeters) }
+                agg[HeartRateRecord.BPM_AVG]?.let { o.put("avgHr", it) }
+                agg[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.let { o.put("kcal", it.inKilocalories) }
+            } catch (e: Exception) {
+                o.put("aggError", e.message ?: "sin detalle")   // sin distancia ni pulso, pero la sesión llega igual
+            }
             val route = s.exerciseRouteResult
             if (route is ExerciseRouteResult.Data) {
                 val pts = JSONArray()

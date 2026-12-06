@@ -6,6 +6,12 @@ const ASSETS = [
   './index.html',
   './styles.css',
   './weight-chart.js',
+  './exercise-bank.js',
+  './exercise-bank-match.js',
+  './exercise-bank-picker.js',
+  './steps.js',
+  './home.js',
+  './steps-page.js',
   './apk-notice.js',
   './apk-version.js',
   './health-ui.js',
@@ -109,13 +115,17 @@ const ASSETS = [
 // Fotos de ejercicios (exercise-images.js): caché aparte que no se borra al actualizar la app,
 // así solo se descargan las que falten. Si cambian las fotos, sube IMG_CACHE.
 const IMG_CACHE = 'trk-ex-img-1';
-importScripts('./exercise-images.js');
-async function cacheExerciseImages() {
+importScripts('./exercise-images.js', './exercise-bank.js');
+async function cacheFiles(files) {
   const c = await caches.open(IMG_CACHE);
   const missing = [];
-  for (const f of self.ExerciseImages.files()) if (!(await c.match('./' + f))) missing.push('./' + f);
-  await c.addAll(missing);
+  for (const f of files) if (!(await c.match('./' + f))) missing.push('./' + f);
+  // De 40 en 40: si el móvil corta a medias, lo ya bajado se queda y la próxima vez sigue por donde iba.
+  for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40));
 }
+const cacheExerciseImages = () => cacheFiles(self.ExerciseImages.files());
+// Banco de fotos (img/bank/, ~6 MB): se baja después de instalar, sin retrasar la actualización.
+const cacheBankImages = () => cacheFiles(self.ExerciseBank.files()).catch(error => console.warn('Banco de fotos:', error));
 
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([
@@ -129,6 +139,7 @@ self.addEventListener('activate', e => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && k !== IMG_CACHE)).map(k => caches.delete(k)));
     await self.clients.claim();
+    cacheBankImages();
   })());
 });
 
@@ -162,6 +173,9 @@ self.addEventListener('fetch', e => {
       return (await cache.match('./index.html')) || fetch(req);
     }
     const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE }));
-    return hit || fetch(req);
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok && new URL(req.url).pathname.includes('/img/bank/')) (await caches.open(IMG_CACHE)).put(req, res.clone());
+    return res;
   })());
 });
