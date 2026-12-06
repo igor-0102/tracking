@@ -957,8 +957,8 @@ function renderSettings() {
   $$('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.themeOpt === S.theme));
   $('#last-backup').textContent = S.lastBackup ? `Última copia: ${fmtD(F.dayMonYear, S.lastBackup)}` : 'Aún no has hecho ninguna copia.';
   $('#version').innerHTML = isNative()
-    ? `Tracking ${APP_VERSION} · app Android<br>Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.`
-    : `Tracking ${APP_VERSION}<br>Tus datos se guardan solo en este dispositivo.`;
+    ? `App Android.<br>Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.`
+    : `Tus datos se guardan solo en este dispositivo.`;
 }
 
 /* ================= Añadir / editar ================= */

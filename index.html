@@ -156,6 +156,14 @@
 
   <!-- AJUSTES -->
   <section class="tab" id="tab-ajustes" data-title="Ajustes" hidden>
+    <section class="card app-card" id="app-card">
+      <div class="card-head"><h2 id="app-version">Tracking</h2></div>
+      <button class="row-btn" id="open-changelog"><span>Novedades</span><small>Lo que trae cada versión</small></button>
+      <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small>Comprobar si hay una versión nueva</small></button>
+      <p class="fine center" id="update-check-status" aria-live="polite"></p>
+      <p class="fine center" id="update-check-time"></p>
+      <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
+    </section>
     <div class="settings-groups">
       <details class="settings-block" id="settings-profile">
         <summary><span>Perfil</span><small>Datos personales y actividad</small></summary>
@@ -241,14 +249,9 @@
       </details>
 
       <details class="settings-block" id="settings-about">
-        <summary><span>Acerca de</span><small>Versión y dónde se guardan tus datos</small></summary>
+        <summary><span>Acerca de</span><small>Dónde se guardan tus datos</small></summary>
         <div class="settings-content">
           <p class="fine center" id="version"></p>
-          <button class="row-btn" id="open-changelog"><span>Novedades</span><small>Lo que trae cada versión</small></button>
-          <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small>Comprobar si hay una versión nueva</small></button>
-          <p class="fine center" id="update-check-status" aria-live="polite"></p>
-          <p class="fine center" id="update-check-time"></p>
-          <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
         </div>
       </details>
     </div>
