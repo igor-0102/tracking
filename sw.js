@@ -1,10 +1,11 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.5.0';
+const VERSION = 'tracking-3.5.1';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './weight-chart.js',
   './apk-notice.js',
   './apk-version.js',
   './health-ui.js',
@@ -38,6 +39,7 @@ const ASSETS = [
   './changelog.js',
   './changelog-ui.js',
   './app.js',
+  './backup.js',
   './settings-blocks.js',
   './info-hints-data.js',
   './info-hints.js',
@@ -91,6 +93,8 @@ const ASSETS = [
   './foods-db.js',
   './foods-usda.js',
   './diet.js',
+  './diet-option-editor.js',
+  './diet-foods.js',
   './diet-adjustment.js',
   './diet-adjustment-ui.js',
   './activity-ui.js',

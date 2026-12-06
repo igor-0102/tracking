@@ -9,6 +9,10 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.5.1', date: '2026-12-06', items: [
+      'Mejoras internas: el código de la app está más ordenado (gráfico de peso, copias de seguridad y dieta en archivos propios). Todo funciona igual.',
+      'Más pruebas automáticas de las pantallas de Peso, Dieta y Entreno para que no se rompan al cambiar cosas.',
+    ] },
     { version: '3.5.0', date: '2026-12-06', items: [
       'Entreno: «Añadir calentamiento» en el menú de cada ejercicio, con los pesos ya calculados para tu barra y discos.',
       'Ejercicios → Récords: tu mejor peso para cada número de repeticiones y la historia de cada récord.',

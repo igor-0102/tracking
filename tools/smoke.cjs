@@ -213,6 +213,11 @@ async function run() {
     await step(page, 'buscar por músculo', () => muscleSearchFlow(page));
     await step(page, 'entreno', () => workoutFlow(page));
     await step(page, 'fotos y correr', () => photosAndRunFlow(page, gpxPath));
+    const screens = require('./smoke-screens.cjs')({ ok, fail, checkWidth });
+    await step(page, 'entreno: plantillas y calentamiento', () => screens.trainingExtrasFlow(page));
+    await step(page, 'peso', () => screens.weightFlow(page));
+    await step(page, 'dieta', () => screens.dietFlow(page));
+    await step(page, 'carpeta de fotos y Health Connect', () => screens.nativeSimFlow(page));
   } catch (e) {
     fail(e.message);
   } finally {

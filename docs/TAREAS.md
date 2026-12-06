@@ -319,9 +319,10 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
-- [ ] Deuda técnica: reducir `app.js` (≈1520 líneas) y `diet.js` (≈880) por debajo de 800, moviendo partes a archivos nuevos.
-- [ ] Deuda técnica: partir funciones de más de 50 líneas (dibujo del gráfico, importación de Hevy, editor de opciones…).
-- [ ] Deuda técnica: tests de interfaz (pantallas de peso, entreno y dieta) con el navegador de pruebas.
+- [ ] Propuesta (falta el OK del usuario): durante el descanso del entreno, la barra del descanso tapa el botón ＋ de
+  la pestaña Peso. Subir el botón mientras se ve la barra.
+- [ ] Deuda técnica pendiente: `gym.js` (≈1230 líneas) sigue por encima de 800 y tiene funciones largas; partirlo igual
+  que `app.js` y `diet.js` (no estaba en la lista de 3.5.1).
 - [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
 
 ## Decisiones del usuario
@@ -332,6 +333,18 @@ En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archi
   que se añaden desde la app también se guardan ahí (2026-12-04).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.5.1 (deuda técnica)
+- [x] `app.js` de 1519 a 741 líneas: el gráfico va a `weight-chart.js` (dibujo y gestos partidos en funciones cortas) y
+  las copias de seguridad, la importación y el puente nativo a `backup.js`. `renderHome` partida en cinco funciones.
+- [x] `diet.js` de 883 a 577 líneas: editor de una opción en `diet-option-editor.js` y alimentos en `diet-foods.js`;
+  `renderDietTab`, el manejador de la pestaña, `editOption`, `pickFood` y `editCustomFood` partidas (< 50 líneas).
+- [x] Comprobado que no cambia nada: capturas del gráfico (con gestos), del resumen de Peso y de la Dieta idénticas píxel a
+  píxel antes y después, y los mismos datos guardados.
+- [x] Tests de interfaz en la prueba de humo (`tools/smoke-screens.cjs`): Peso (añadir y gráfico en grande), Dieta
+  (dieta, opción, alimento buscado y propio, dieta cumplida), Entreno (rutinas de ejemplo y calentamiento) y carpeta de
+  fotos y Health Connect simulados.
+- [x] Quitados los últimos `catch (_) {}` vacíos de `app.js` y del código movido.
 
 ## Hecho en v3.5.0
 - [x] Claude, parte nativa (APK nuevo 3.5.0): `PhotoFolderPlugin` (carpeta de fotos, permiso que se mantiene), `GpsService` +

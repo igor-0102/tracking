@@ -205,16 +205,10 @@ function barHTML(label, val, target, unit, cls = '') {
   return `<div class="mbar ${cls}"><div class="mbar-top"><span>${label}</span><b>${unit === 'kcal' ? fK(val) : fM(val)}${target > 0 ? ` <small>/ ${unit === 'kcal' ? fK(target) : fK(target)} ${unit}</small>` : ` <small>${unit}</small>`}</b></div>${target > 0 ? `<div class="mbar-track"><div class="${over ? 'over' : ''}" style="width:${pct.toFixed(1)}%"></div></div>` : ''}</div>`;
 }
 
-function renderDietTab() {
-  const box = $('#diet-root');
-  if (!box) return;
-  const pc = profileCalc();
-  const d = curDiet();
-  let html = '';
-
-  // Cabecera: TMB, GET y objetivo
-  if (pc.bmr != null && pc.get != null) {
-    html += `<div class="card diet-head">
+// Cabecera: TMB, GET y objetivo, o aviso de completar el perfil.
+function dietHeadHTML(pc) {
+  if (pc.bmr == null || pc.get == null) return `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes:profile">Completar perfil</button></div>`;
+  return `<div class="card diet-head">
       <div class="stats stats-flat">
         <div class="stat"><div class="label">TMB</div><div class="val">${fK(pc.bmr)}</div></div>
         <div class="stat"><div class="label">GET${pc.realGet ? ' real' : ''}</div><div class="val">${fK(pc.get)}</div></div>
@@ -226,25 +220,13 @@ function renderDietTab() {
         <button data-day="rest" class="${S.dayType === 'rest' ? 'on' : ''}">Descanso</button>
       </div>
     </div>`;
-  } else {
-    html += `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes:profile">Completar perfil</button></div>`;
-  }
-
-  if (!d) {
-    html += `<div class="card welcome"><div class="welcome-icon">🥗</div><h2>Tu primera dieta</h2>
+}
+const dietWelcomeHTML = () => `<div class="card welcome"><div class="welcome-icon">🥗</div><h2>Tu primera dieta</h2>
       <p>Crea una dieta con sus comidas (desayuno, comida, cena…) y varias opciones para cada una. Luego eliges una opción por comida y ves las calorías y los macros del día.</p>
       <button class="btn btn-primary btn-block" data-dt="new-diet">Crear dieta</button></div>`;
-    box.innerHTML = html;
-    return;
-  }
-
-  html += doneCardHTML(d);
-  html += `<div class="diet-bar"><button class="diet-pick" data-dt="pick-diet"><span>${esc(d.name)}</span>${downIcon}</button><button class="icon-btn" data-dt="diet-menu" aria-label="Opciones de la dieta">${dotsIcon}</button></div>`;
-
-  // Total del día
-  const tot = Nutri.dayMacros(selectedOptions(d));
+function dayTotalHTML(tot, pc) {
   const tg = pc.target;
-  html += `<div class="card day-total">
+  return `<div class="card day-total">
     <div class="card-head"><h2>Total del día</h2>${tg ? `<span class="sub">${tot.kcal > tg.kcal ? `+${fK(tot.kcal - tg.kcal)} kcal` : `faltan ${fK(tg.kcal - tot.kcal)} kcal`}</span>` : ''}</div>
     ${barHTML('Calorías', tot.kcal, tg ? tg.kcal : 0, 'kcal', 'mbar-k')}
     <div class="mbar-grid">
@@ -254,25 +236,30 @@ function renderDietTab() {
     </div>
     ${gkgLine(tot, tg, pc.kg)}${tot.fiber || tot.sugar || tot.salt ? `<p class="fine" style="margin:10px 0 0">Fibra ${fM(tot.fiber)} g · Azúcar ${fM(tot.sugar)} g · Sal ${fM(tot.salt)} g</p>` : ''}
   </div>`;
-
-  html += theoryCardHTML(tot.kcal, pc) + adjustCardHTML(pc);
-
-  // Comidas
-  d.meals.forEach(m => {
-    const sel = m.options.find(o => o.id === d.sel[m.id]);
-    html += `<div class="card meal" data-meal="${m.id}">
+}
+function mealCardHTML(d, m) {
+  const sel = m.options.find(o => o.id === d.sel[m.id]);
+  return `<div class="card meal" data-meal="${m.id}">
       <div class="meal-head"><h3>${esc(m.name)}</h3>${sel ? `<span class="sub">${macroLine(Nutri.optionMacros(sel))}</span>` : ''}</div>
       <div class="chips">${m.options.map(o => `<button class="chip${sel && sel.id === o.id ? ' on' : ''}" data-dt="sel" data-opt="${o.id}">${esc(o.name)}</button>`).join('')}<button class="chip chip-add" data-dt="add-opt" aria-label="Añadir opción">＋</button></div>
       ${sel ? `<div class="meal-items">${sel.items.length ? sel.items.map(it => `<div><span>${esc(it.name)}</span><small>${esc(itemQtyText(it))}</small></div>`).join('') : '<p class="fine" style="margin:0">Esta opción aún no tiene ingredientes.</p>'}</div>
         <button class="btn btn-ghost btn-small btn-block" data-dt="edit-opt" data-opt="${sel.id}">${sel.items.length ? 'Editar opción' : 'Añadir ingredientes'}</button>`
       : `<p class="fine" style="margin:8px 0 0">${m.options.length ? 'Elige una opción para este día.' : 'Pulsa ＋ para crear la primera opción.'}</p>`}
     </div>`;
-  });
-
-  html += `<button class="btn btn-secondary btn-block" data-dt="shopping">🛒 Lista de la compra</button>
+}
+function renderDietTab() {
+  const box = $('#diet-root');
+  if (!box) return;
+  const pc = profileCalc(), d = curDiet();
+  if (!d) { box.innerHTML = dietHeadHTML(pc) + dietWelcomeHTML(); return; }
+  const tot = Nutri.dayMacros(selectedOptions(d));
+  box.innerHTML = dietHeadHTML(pc) + doneCardHTML(d)
+    + `<div class="diet-bar"><button class="diet-pick" data-dt="pick-diet"><span>${esc(d.name)}</span>${downIcon}</button><button class="icon-btn" data-dt="diet-menu" aria-label="Opciones de la dieta">${dotsIcon}</button></div>`
+    + dayTotalHTML(tot, pc) + theoryCardHTML(tot.kcal, pc) + adjustCardHTML(pc)
+    + d.meals.map(m => mealCardHTML(d, m)).join('')
+    + `<button class="btn btn-secondary btn-block" data-dt="shopping">🛒 Lista de la compra</button>
     <button class="btn btn-ghost btn-block" data-dt="edit-meals">Editar comidas</button>
     <p class="fine center">Datos nutricionales: USDA SR28 (dominio público) y tus alimentos.</p>`;
-  box.innerHTML = html;
 }
 /* ----- Dieta cumplida, peso teórico y gasto real ----- */
 let logDate = todayISO();
@@ -409,67 +396,58 @@ function cloneDiet(d, name) {
   return { id: uid(), name, order: Dt.diets.length, meals, sel };
 }
 
-$('#tab-dieta').addEventListener('click', async e => {
-  const ld = e.target.closest('[data-logday]');
-  if (ld) { logDate = ld.dataset.logday; renderDietTab(); return; }
-  const day = e.target.closest('#day-seg [data-day]');
-  if (day) { S.dayType = day.dataset.day; await saveSettings(); dietRenderAll(); return; }
-  const b = e.target.closest('[data-dt]');
-  if (!b) return;
-  const act = b.dataset.dt;
-  const d = curDiet();
-  const meal = d && d.meals.find(m => m.id === (b.closest('[data-meal]') || {}).dataset?.meal);
-
-  if (act === 'new-diet') {
-    const name = await promptText('Nombre de la dieta', Dt.diets.length ? '' : 'Mi dieta');
-    if (!name || !name.trim()) return;
-    const nd = newDiet(name.trim());
-    Dt.diets.push(nd); S.dietId = nd.id;
-    await saveDiet(nd); await saveSettings(); dietDerive(); dietRenderAll();
-  } else if (act === 'pick-diet') {
-    const v = await actionSheet('Mis dietas', [...Dt.diets.map(x => ({ label: x.name, sub: `${x.meals.length} comidas`, value: x.id, on: x.id === d.id })), { label: '＋ Nueva dieta', value: '__new' }]);
-    if (v === '__new') { const name = await promptText('Nombre de la dieta', ''); if (!name || !name.trim()) return; const nd = newDiet(name.trim()); Dt.diets.push(nd); S.dietId = nd.id; await saveDiet(nd); }
-    else if (v) S.dietId = v;
-    else return;
-    await saveSettings(); dietDerive(); dietRenderAll();
-  } else if (act === 'diet-menu') {
-    const v = await actionSheet(d.name, [{ label: 'Renombrar', value: 'ren' }, { label: 'Duplicar', value: 'dup' }, { label: 'Editar comidas', value: 'meals' }, { label: 'Borrar dieta', value: 'del', danger: true }]);
-    if (v === 'ren') {
-      const name = await promptText('Renombrar dieta', d.name);
-      if (name && name.trim()) { d.name = name.trim(); await saveDiet(d); dietRenderAll(); }
-    } else if (v === 'dup') {
-      const c = cloneDiet(d, d.name + ' (copia)');
-      Dt.diets.push(c); S.dietId = c.id;
-      await saveDiet(c); await saveSettings(); dietDerive(); dietRenderAll(); toast('Dieta duplicada');
-    } else if (v === 'meals') editMeals(d);
-    else if (v === 'del') {
-      const ok = await ask({ title: `¿Borrar «${d.name}»?`, message: 'Se borrarán sus comidas y opciones.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
-      if (!ok) return;
-      Dt.diets = Dt.diets.filter(x => x !== d);
-      await DB.del('diets', d.id);
-      S.dietId = Dt.diets[0] ? Dt.diets[0].id : null;
-      await saveSettings(); dietRenderAll();
-      toast('Dieta borrada', { action: 'Deshacer', ms: 6000, onAction: async () => { Dt.diets.push(d); S.dietId = d.id; await saveDiet(d); await saveSettings(); dietDerive(); dietRenderAll(); } });
-    }
-  } else if (act === 'edit-meals') editMeals(d);
-  else if (act === 'done-ok' || act === 'done-no' || act === 'done-extra' || act === 'cheat-meal') {
-    const cur = Dt.log[logDate];
-    const kcal = Math.round(dietKcalNow());
-    if (!kcal) return toast('Primero añade ingredientes a las opciones elegidas');
-    if (act === 'done-ok') return setLog(logDate, cur && cur.ok ? null : { ok: true, extra: 0, kcal });
-    if (act === 'done-no' && cur && !cur.ok) return setLog(logDate, null);
-    const initialExtra = act === 'cheat-meal' ? commonExtraCalories() : cur && !cur.ok ? cur.extra : 0;
-    const extra = await askExtra(initialExtra);
-    if (extra == null) return;
-    if (act === 'cheat-meal' && extra <= 0) return toast('La comida trampa debe tener calorías extra positivas');
-    setLog(logDate, { ok: false, extra, kcal: cur ? cur.kcal || kcal : kcal });
-  } else if (act === 'use-real') {
-    S.getOverride = +b.dataset.real; await saveSettings(); renderAll(); toast('Objetivo recalculado con tu gasto real');
-  } else if (act === 'formula') {
-    S.getOverride = null; await saveSettings(); renderAll(); toast('Vuelves a usar la fórmula');
-  } else if (act === 'shopping') openShopping(d);
-  else if (!meal) return;
-  else if (act === 'sel') {
+/* ----- Acciones de la pestaña Dieta ----- */
+async function dietCreate() {
+  const name = await promptText('Nombre de la dieta', Dt.diets.length ? '' : 'Mi dieta');
+  if (!name || !name.trim()) return;
+  const nd = newDiet(name.trim());
+  Dt.diets.push(nd); S.dietId = nd.id;
+  await saveDiet(nd); await saveSettings(); dietDerive(); dietRenderAll();
+}
+async function dietPick(d) {
+  const v = await actionSheet('Mis dietas', [...Dt.diets.map(x => ({ label: x.name, sub: `${x.meals.length} comidas`, value: x.id, on: x.id === d.id })), { label: '＋ Nueva dieta', value: '__new' }]);
+  if (v === '__new') { const name = await promptText('Nombre de la dieta', ''); if (!name || !name.trim()) return; const nd = newDiet(name.trim()); Dt.diets.push(nd); S.dietId = nd.id; await saveDiet(nd); }
+  else if (v) S.dietId = v;
+  else return;
+  await saveSettings(); dietDerive(); dietRenderAll();
+}
+async function dietRemove(d) {
+  const ok = await ask({ title: `¿Borrar «${d.name}»?`, message: 'Se borrarán sus comidas y opciones.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
+  if (!ok) return;
+  Dt.diets = Dt.diets.filter(x => x !== d);
+  await DB.del('diets', d.id);
+  S.dietId = Dt.diets[0] ? Dt.diets[0].id : null;
+  await saveSettings(); dietRenderAll();
+  toast('Dieta borrada', { action: 'Deshacer', ms: 6000, onAction: async () => { Dt.diets.push(d); S.dietId = d.id; await saveDiet(d); await saveSettings(); dietDerive(); dietRenderAll(); } });
+}
+async function dietMenu(d) {
+  const v = await actionSheet(d.name, [{ label: 'Renombrar', value: 'ren' }, { label: 'Duplicar', value: 'dup' }, { label: 'Editar comidas', value: 'meals' }, { label: 'Borrar dieta', value: 'del', danger: true }]);
+  if (v === 'ren') {
+    const name = await promptText('Renombrar dieta', d.name);
+    if (name && name.trim()) { d.name = name.trim(); await saveDiet(d); dietRenderAll(); }
+  } else if (v === 'dup') {
+    const c = cloneDiet(d, d.name + ' (copia)');
+    Dt.diets.push(c); S.dietId = c.id;
+    await saveDiet(c); await saveSettings(); dietDerive(); dietRenderAll(); toast('Dieta duplicada');
+  } else if (v === 'meals') editMeals(d);
+  else if (v === 'del') await dietRemove(d);
+}
+// «Dieta cumplida», «No cumplida», calorías extra y comida trampa del día elegido.
+async function dietDone(act) {
+  const cur = Dt.log[logDate];
+  const kcal = Math.round(dietKcalNow());
+  if (!kcal) return toast('Primero añade ingredientes a las opciones elegidas');
+  if (act === 'done-ok') return setLog(logDate, cur && cur.ok ? null : { ok: true, extra: 0, kcal });
+  if (act === 'done-no' && cur && !cur.ok) return setLog(logDate, null);
+  const initialExtra = act === 'cheat-meal' ? commonExtraCalories() : cur && !cur.ok ? cur.extra : 0;
+  const extra = await askExtra(initialExtra);
+  if (extra == null) return;
+  if (act === 'cheat-meal' && extra <= 0) return toast('La comida trampa debe tener calorías extra positivas');
+  setLog(logDate, { ok: false, extra, kcal: cur ? cur.kcal || kcal : kcal });
+}
+// Elegir, añadir o editar la opción de una comida.
+async function dietMealAction(act, b, d, meal) {
+  if (act === 'sel') {
     const id = b.dataset.opt;
     if (d.sel[meal.id] === id) delete d.sel[meal.id]; else d.sel[meal.id] = id;
     await saveDiet(d); dietRenderAll();
@@ -482,6 +460,26 @@ $('#tab-dieta').addEventListener('click', async e => {
     const o = meal.options.find(x => x.id === b.dataset.opt);
     if (o) editOption(d, meal, o);
   }
+}
+const DONE_ACTS = ['done-ok', 'done-no', 'done-extra', 'cheat-meal'];
+$('#tab-dieta').addEventListener('click', async e => {
+  const ld = e.target.closest('[data-logday]');
+  if (ld) { logDate = ld.dataset.logday; renderDietTab(); return; }
+  const day = e.target.closest('#day-seg [data-day]');
+  if (day) { S.dayType = day.dataset.day; await saveSettings(); dietRenderAll(); return; }
+  const b = e.target.closest('[data-dt]');
+  if (!b) return;
+  const act = b.dataset.dt, d = curDiet();
+  const meal = d && d.meals.find(m => m.id === (b.closest('[data-meal]') || {}).dataset?.meal);
+  if (act === 'new-diet') return dietCreate();
+  if (act === 'pick-diet') return dietPick(d);
+  if (act === 'diet-menu') return dietMenu(d);
+  if (act === 'edit-meals') return editMeals(d);
+  if (DONE_ACTS.includes(act)) return dietDone(act);
+  if (act === 'use-real') { S.getOverride = +b.dataset.real; await saveSettings(); renderAll(); return toast('Objetivo recalculado con tu gasto real'); }
+  if (act === 'formula') { S.getOverride = null; await saveSettings(); renderAll(); return toast('Vuelves a usar la fórmula'); }
+  if (act === 'shopping') return openShopping(d);
+  if (meal) return dietMealAction(act, b, d, meal);
 });
 
 /* ================= Editor de comidas ================= */
@@ -536,311 +534,7 @@ function editMeals(d) {
   });
 }
 
-/* ================= Editor de una opción ================= */
-function editOption(d, meal, opt) {
-  const pg = openPage();
-  pg.onClose = () => dietRenderAll();
-  const totals = () => {
-    const m = Nutri.optionMacros(opt);
-    const el = pg.el.querySelector('.opt-total');
-    if (el) el.innerHTML = `<div><b>${fK(m.kcal)}</b><small>kcal</small></div><div><b>${fM(m.p)}</b><small>Proteína</small></div><div><b>${fM(m.c)}</b><small>Carbos</small></div><div><b>${fM(m.f)}</b><small>Grasa</small></div>`;
-    const ex = pg.el.querySelector('.opt-extra');
-    if (ex) ex.textContent = m.fiber || m.sugar || m.salt ? `Fibra ${fM(m.fiber)} g · Azúcar ${fM(m.sugar)} g · Sal ${fM(m.salt)} g` : '';
-  };
-  const draw = () => {
-    pg.el.innerHTML = `
-      <div class="page-bar">
-        <button class="icon-btn" data-o="back">${backIcon}</button>
-        <div class="page-bar-title"><input class="wk-title" data-o="name" value="${esc(opt.name)}" aria-label="Nombre de la opción"><small>${esc(meal.name)} · ${esc(d.name)}</small></div>
-        <button class="icon-btn" data-o="menu">${dotsIcon}</button>
-      </div>
-      <div class="opt-total-wrap"><div class="opt-total"></div><p class="fine center opt-extra"></p></div>
-      <div class="page-body">
-        ${opt.items.map((it, i) => `<div class="card ing" data-i="${i}">
-          <div class="ing-top"><button class="ing-name" data-o="edit">${esc(it.name)}</button><button class="icon-btn icon-btn-sm danger" data-o="del" aria-label="Quitar">✕</button></div>
-          <div class="ing-row">
-            <span class="input-unit"><input class="ing-qty" inputmode="decimal" value="${fmtN(it.qty)}" aria-label="Cantidad"><em>${it.unit === 'portion' ? esc(it.portionName) : 'g'}</em></span>
-            <small class="sub ing-mac">${macroLine(Nutri.itemMacros(it))}</small>
-          </div>
-        </div>`).join('')}
-        ${!opt.items.length ? '<p class="fine center" style="margin:26px 0 8px">Añade alimentos o un plato preparado para calcular sus calorías y nutrientes.</p>' : ''}
-        <button class="btn btn-primary btn-block" data-o="add">＋ Añadir ingrediente</button>
-        <button class="btn btn-secondary btn-block" data-o="prepared">Añadir plato preparado</button>
-        ${Dt.templates.length ? '<button class="btn btn-ghost btn-block" data-o="tpl">Añadir desde plantilla</button>' : ''}
-        <div style="height:60px"></div>
-      </div>`;
-    totals();
-  };
-  draw();
-  pg.el.addEventListener('input', e => {
-    const t = e.target;
-    if (t.classList.contains('ing-qty')) {
-      const card = t.closest('[data-i]');
-      const it = opt.items[+card.dataset.i];
-      const v = parseFloat(t.value.replace(',', '.'));
-      it.qty = isNaN(v) || v < 0 ? 0 : v;
-      card.querySelector('.ing-mac').textContent = macroLine(Nutri.itemMacros(it));
-      totals();
-      saveDiet(d);
-    } else if (t.dataset.o === 'name') { opt.name = t.value.trim() || opt.name; saveDiet(d); }
-  });
-  pg.el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-o]');
-    if (!b || b.tagName === 'INPUT') return;
-    const a = b.dataset.o;
-    const i = +((b.closest('[data-i]') || {}).dataset?.i ?? -1);
-    if (a === 'back') return popLayer();
-    if (a === 'add') {
-      const food = await pickFood();
-      if (!food) return;
-      const item = await askQuantity(food);
-      if (!item) return;
-      opt.items.push(item);
-      rememberFood(food);
-    } else if (a === 'prepared') {
-      if (!(await addPreparedMeal(opt))) return;      // prepared-foods.js
-    } else if (a === 'edit') {
-      const it = opt.items[i];
-      const item = await askQuantity({ key: it.key, name: it.name, per100: it.per100, portions: it.portions || (it.portionG ? [{ name: it.portionName, g: it.portionG }] : []) }, it);
-      if (!item) return;
-      opt.items[i] = { ...item, id: it.id };
-    } else if (a === 'del') {
-      const it = opt.items.splice(i, 1)[0];
-      toast(`Quitado: ${it.name}`, { action: 'Deshacer', ms: 5000, onAction: () => { opt.items.splice(i, 0, it); saveDiet(d); draw(); } });
-    } else if (a === 'tpl') {
-      const t = await actionSheet('Plantillas', Dt.templates.map(x => ({ label: x.name, sub: `${x.items.length} ingredientes · ${fK(Nutri.optionMacros(x).kcal)} kcal`, value: x.id })));
-      const tpl = Dt.templates.find(x => x.id === t);
-      if (!tpl) return;
-      const v = await actionSheet(tpl.name, [{ label: 'Añadir sus ingredientes a esta opción', value: 'add' }, { label: 'Borrar plantilla', value: 'del', danger: true }]);
-      if (v === 'add') opt.items.push(...cloneOption(tpl).items);
-      else if (v === 'del') { Dt.templates = Dt.templates.filter(x => x !== tpl); await DB.del('templates', tpl.id); toast('Plantilla borrada'); }
-      else return;
-    } else if (a === 'menu') {
-      const v = await actionSheet(`${meal.name} · ${opt.name}`, [
-        { label: 'Guardar como plantilla', sub: 'Para reutilizarla en otras comidas o dietas', value: 'save' },
-        { label: 'Duplicar opción', value: 'dup' },
-        { label: 'Borrar opción', value: 'del', danger: true },
-      ]);
-      if (v === 'save') {
-        if (!opt.items.length) return toast('Añade ingredientes antes de guardarla');
-        const name = await promptText('Nombre de la plantilla', `${meal.name} ${opt.name}`);
-        if (!name || !name.trim()) return;
-        const tpl = { ...cloneOption(opt), name: name.trim() };
-        Dt.templates.push(tpl); await DB.put('templates', tpl); dietDerive();
-        toast('Plantilla guardada');
-      } else if (v === 'dup') {
-        const c = cloneOption(opt); c.name = nextOptionName(meal);
-        meal.options.push(c); await saveDiet(d);
-        toast(`Creada la opción ${c.name}`);
-        return;
-      } else if (v === 'del') {
-        const ok = await ask({ title: `¿Borrar la opción ${opt.name}?`, message: `${meal.name} · ${opt.items.length} ingredientes`, ok: 'Borrar', cancel: 'Cancelar', danger: true });
-        if (!ok) return;
-        meal.options = meal.options.filter(o => o !== opt);
-        if (d.sel[meal.id] === opt.id) { if (meal.options[0]) d.sel[meal.id] = meal.options[0].id; else delete d.sel[meal.id]; }
-        await saveDiet(d);
-        return popLayer();
-      } else return;
-    } else return;
-    await saveDiet(d);
-    draw();
-  });
-}
-
-/* ================= Alimentos: buscar, recientes, favoritos, personalizados ================= */
-const isFav = key => (S.favFoods || []).some(f => f.key === key);
-const slimFood = f => ({ key: f.key, name: f.name, per100: f.per100, portions: f.portions || [] });
-function rememberFood(food) {
-  S.recentFoods = [slimFood(food), ...(S.recentFoods || []).filter(f => f.key !== food.key)].slice(0, 25);
-  saveSettings();
-}
-function toggleFav(food) {
-  S.favFoods = isFav(food.key) ? S.favFoods.filter(f => f.key !== food.key) : [slimFood(food), ...(S.favFoods || [])];
-  saveSettings();
-}
-const foodRow = f => `<div class="food-row" data-key="${esc(f.key)}">
-  <button class="food-main"><span>${esc(f.name)}</span><small>${fK(f.per100.kcal)} kcal · P ${fM(f.per100.p)} · C ${fM(f.per100.c)} · G ${fM(f.per100.f)} <i>por 100 g</i></small></button>
-  ${f.key.startsWith('c:') ? '<button class="food-side" data-fa="edit" aria-label="Editar">✎</button>' : ''}
-  <button class="food-side fav${isFav(f.key) ? ' on' : ''}" data-fa="fav" aria-label="Favorito">${starIcon}</button>
-</div>`;
-
-function pickFood() {
-  return new Promise(res => {
-    let result = null, shown = new Map(), timer = 0;
-    genSheet.innerHTML = `<div class="grabber"></div><h2>Añadir ingrediente</h2>
-      <div class="search"><input type="search" id="fd-q" placeholder="Buscar alimento: pollo, arroz, huevo…" autocomplete="off"></div>
-      <label class="usda-toggle"><input type="checkbox" class="switch" id="fd-usda" ${S.usdaSearch ? 'checked' : ''}><span>Buscar también en la base completa <small>8.789 alimentos, en inglés («chicken», «rice»)</small></span></label>
-      <div class="pick-list" id="fd-list"></div>
-      <button class="btn btn-ghost btn-block" id="fd-new">＋ Crear alimento a mano</button>`;
-    const q = $('#fd-q', genSheet), list = $('#fd-list', genSheet), usda = $('#fd-usda', genSheet);
-    const section = (title, foods) => (foods.length ? `<div class="pick-title">${title}</div>${foods.map(foodRow).join('')}` : '');
-    const draw = () => {
-      shown = new Map();
-      const txt = q.value.trim();
-      let html;
-      if (!txt) {
-        const favs = S.favFoods || [], rec = (S.recentFoods || []).filter(f => !isFav(f.key));
-        const mine = Dt.foods.map(Foods.customToFood).filter(f => !isFav(f.key));
-        [...favs, ...rec, ...mine].forEach(f => shown.set(f.key, f));
-        html = section('Favoritos', favs) + section('Recientes', rec) + section('Mis alimentos', mine)
-          || '<p class="fine center" style="margin:18px 0">Escribe para buscar. Aquí aparecerán tus alimentos recientes y favoritos.</p>';
-      } else {
-        const r = Foods.search(txt, { usda: usda.checked });
-        r.forEach(f => shown.set(f.key, f));
-        html = r.length ? r.map(foodRow).join('')
-          : `<p class="fine center" style="margin:18px 0">Sin resultados para «${esc(txt)}».${usda.checked ? '' : ' Prueba a activar la base completa (en inglés) o'} ${usda.checked ? 'Puedes' : ''} crea${usda.checked ? 'r' : ''} el alimento a mano.</p>`;
-      }
-      list.innerHTML = html;
-    };
-    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 120); });
-    usda.addEventListener('change', async () => {
-      S.usdaSearch = usda.checked; saveSettings();
-      if (usda.checked && !Foods.usdaReady()) {
-        list.innerHTML = '<p class="fine center" style="margin:18px 0">Cargando la base completa…</p>';
-        const ok = await Foods.loadUsda();
-        if (!ok) { toast('No se pudo cargar la base completa'); usda.checked = false; S.usdaSearch = false; saveSettings(); }
-      }
-      draw();
-    });
-    genSheet.onclick = async e => {
-      if (e.target.closest('#fd-new')) { result = { __new: q.value.trim() }; closeSheet(); return; }
-      const row = e.target.closest('.food-row');
-      if (!row) return;
-      const f = shown.get(row.dataset.key);
-      if (!f) return;
-      const side = e.target.closest('[data-fa]');
-      if (side && side.dataset.fa === 'fav') { toggleFav(f); side.classList.toggle('on', isFav(f.key)); return; }
-      if (side && side.dataset.fa === 'edit') { result = { __edit: f.key.slice(2) }; closeSheet(); return; }
-      result = f; closeSheet();
-    };
-    if (S.usdaSearch && !Foods.usdaReady()) Foods.loadUsda().then(draw);
-    draw();
-    openSheet(genSheet, async () => {
-      genSheet.onclick = null;
-      if (result && (result.__new != null || result.__edit)) {
-        const created = await editCustomFood(result.__edit ? Dt.foods.find(x => x.id === result.__edit) : null, result.__new || '');
-        res(created || (await pickFood()));
-      } else res(result);
-    });
-    setTimeout(() => q.focus(), 280);
-  });
-}
-
-// Cantidad: gramos o una de las porciones del alimento. Devuelve el ingrediente listo, o null.
-function askQuantity(food, current = null) {
-  return new Promise(res => {
-    let result = null;
-    const portions = food.portions || [];
-    let unit = current ? (current.unit === 'portion' ? portions.findIndex(p => p.name === current.portionName && p.g === current.portionG) : -1) : -1;
-    if (current && current.unit === 'portion' && unit < 0) unit = -1;
-    let qty = current ? current.qty : 100;
-    if (current && current.unit === 'portion' && unit < 0) qty = Nutri.itemGrams(current);
-    const build = () => {
-      const p = portions[unit];
-      return { id: uid(), key: food.key, name: food.name, qty, unit: p ? 'portion' : 'g', portionName: p ? p.name : null, portionG: p ? p.g : null, per100: { ...food.per100 }, portions };
-    };
-    const preview = () => {
-      const m = Nutri.itemMacros(build());
-      $('#qt-prev', genSheet).innerHTML = `<div><b>${fK(m.kcal)}</b><small>kcal</small></div><div><b>${fM(m.p)}</b><small>Proteína</small></div><div><b>${fM(m.c)}</b><small>Carbos</small></div><div><b>${fM(m.f)}</b><small>Grasa</small></div>`;
-      $('#qt-unit', genSheet).textContent = portions[unit] ? portions[unit].name : 'g';
-      $('#qt-g', genSheet).textContent = portions[unit] ? `= ${Nutri.fmtGrams(Nutri.itemGrams(build()))}` : '';
-    };
-    genSheet.innerHTML = `<div class="grabber"></div><h2>${esc(food.name)}</h2>
-      <p class="fine center">Por 100 g: ${fK(food.per100.kcal)} kcal · P ${fM(food.per100.p)} · C ${fM(food.per100.c)} · G ${fM(food.per100.f)}</p>
-      ${portions.length ? `<div class="chips chips-center" id="qt-units"><button class="chip${unit < 0 ? ' on' : ''}" data-u="-1">Gramos</button>${portions.map((p, i) => `<button class="chip${unit === i ? ' on' : ''}" data-u="${i}">${esc(p.name)} (${fmtN(p.g)} g)</button>`).join('')}</div>` : ''}
-      <div class="weight-input"><input id="qt-in" type="text" inputmode="decimal" value="${fmtN(qty)}" aria-label="Cantidad"><span id="qt-unit">g</span></div>
-      <p class="fine center" id="qt-g"></p>
-      <div class="opt-total" id="qt-prev"></div>
-      <button class="btn btn-primary btn-block btn-big" id="qt-ok" style="margin-top:14px">${current ? 'Guardar' : 'Añadir'}</button>`;
-    const inp = $('#qt-in', genSheet);
-    inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); qty = isNaN(v) || v < 0 ? 0 : v; preview(); });
-    genSheet.onclick = e => {
-      const u = e.target.closest('[data-u]');
-      if (u) {
-        const nu = +u.dataset.u;
-        if (nu !== unit) { unit = nu; qty = unit < 0 ? 100 : 1; inp.value = fmtN(qty); }
-        $$('#qt-units .chip', genSheet).forEach(c => c.classList.toggle('on', c === u));
-        preview();
-        return;
-      }
-      if (e.target.closest('#qt-ok')) {
-        if (!(qty > 0)) return toast('Escribe una cantidad');
-        result = build(); closeSheet();
-      }
-    };
-    preview();
-    openSheet(genSheet, () => { genSheet.onclick = null; res(result); });
-    setTimeout(() => { inp.focus(); inp.select(); }, 280);
-  });
-}
-
-// Crear o editar un alimento personalizado. Devuelve el alimento (formato de Foods) o null.
-function editCustomFood(existing, name = '') {
-  return new Promise(res => {
-    let result = null;
-    const c = existing || { id: uid(), name, per100: {}, portions: [] };
-    const v = k => (c.per100[k] != null && c.per100[k] !== 0 ? fmtN(c.per100[k]) : (existing && ['kcal', 'p', 'c', 'f'].includes(k) ? '0' : ''));
-    const p0 = (c.portions || [])[0];
-    const row = (k, label, unit, req) => `<label class="field"><span>${label}${req ? '' : ' <small class="sub">(opcional)</small>'}</span><span class="input-unit"><input data-cf="${k}" type="text" inputmode="decimal" value="${v(k)}" placeholder="${req ? '0' : '—'}"><em>${unit}</em></span></label>`;
-    genSheet.innerHTML = `<div class="grabber"></div><h2>${existing ? 'Editar alimento' : 'Crear alimento'}</h2>
-      <input class="big-name" id="cf-name" placeholder="Nombre del alimento" value="${esc(c.name)}">
-      <p class="fine">Valores por 100 g (los de la etiqueta del producto).</p>
-      <div class="card form-card">
-        ${row('kcal', 'Calorías', 'kcal', true)}${row('p', 'Proteínas', 'g', true)}${row('c', 'Carbohidratos', 'g', true)}${row('f', 'Grasas', 'g', true)}
-        ${row('fiber', 'Fibra', 'g')}${row('sugar', 'Azúcares', 'g')}${row('salt', 'Sal', 'g')}
-      </div>
-      <p class="fine">Porción habitual (opcional), por ejemplo «unidad» = 125 g.</p>
-      <div class="card form-card">
-        <label class="field"><span>Nombre de la porción</span><span class="input-unit"><input id="cf-pn" type="text" value="${p0 ? esc(p0.name) : ''}" placeholder="unidad" style="width:120px"></span></label>
-        <label class="field"><span>Peso de la porción</span><span class="input-unit"><input id="cf-pg" type="text" inputmode="decimal" value="${p0 ? fmtN(p0.g) : ''}" placeholder="—"><em>g</em></span></label>
-      </div>
-      <button class="btn btn-primary btn-block btn-big" id="cf-ok" style="margin-top:14px">Guardar alimento</button>
-      ${existing ? '<button class="btn btn-danger-ghost btn-block" id="cf-del">Borrar alimento</button>' : ''}`;
-    genSheet.onclick = async e => {
-      if (e.target.closest('#cf-del')) {
-        Dt.foods = Dt.foods.filter(x => x.id !== c.id);
-        await DB.del('foods', c.id);
-        S.favFoods = (S.favFoods || []).filter(f => f.key !== 'c:' + c.id);
-        S.recentFoods = (S.recentFoods || []).filter(f => f.key !== 'c:' + c.id);
-        saveSettings(); dietDerive();
-        toast('Alimento borrado. Las opciones que ya lo usaban lo conservan.');
-        closeSheet();
-        return;
-      }
-      if (!e.target.closest('#cf-ok')) return;
-      const nm = $('#cf-name', genSheet).value.trim();
-      if (!nm) return toast('Ponle un nombre al alimento');
-      const per100 = {};
-      for (const inp of $$('[data-cf]', genSheet)) {
-        const k = inp.dataset.cf, raw = inp.value.trim();
-        const n = raw === '' ? 0 : parseFloat(raw.replace(',', '.'));
-        if (isNaN(n) || n < 0) return toast('Hay un valor que no es un número válido');
-        per100[k] = n;
-      }
-      if (per100.kcal > 900) return toast('Las calorías por 100 g no pueden pasar de 900');
-      if (per100.p + per100.c + per100.f > 100.5) return toast('Proteínas + carbohidratos + grasas no pueden sumar más de 100 g');
-      if (!per100.kcal && !per100.p && !per100.c && !per100.f) return toast('Rellena al menos las calorías o algún macro');
-      const pn = $('#cf-pn', genSheet).value.trim(), pg = parseFloat($('#cf-pg', genSheet).value.replace(',', '.'));
-      c.name = nm; c.per100 = per100;
-      c.portions = pg > 0 ? [{ name: pn || 'porción', g: pg }] : [];
-      if (!existing) Dt.foods.push(c);
-      await DB.put('foods', c);
-      dietDerive();
-      result = Foods.customToFood(c);
-      const up = l => (l || []).map(f => (f.key === result.key ? slimFood(result) : f));
-      S.favFoods = up(S.favFoods); S.recentFoods = up(S.recentFoods); saveSettings();
-      toast(existing ? 'Alimento actualizado' : 'Alimento creado');
-      closeSheet();
-    };
-    openSheet(genSheet, async () => {
-      genSheet.onclick = null;
-      if (result && !existing) res(await askQuantityThenFood(result)); else res(null);
-    });
-    if (!existing) setTimeout(() => $('#cf-name', genSheet).focus(), 280);
-  });
-}
-// Tras crear un alimento se sigue el flujo normal: devolverlo para pedir la cantidad.
-const askQuantityThenFood = food => Promise.resolve(food);
+/* ================= Editor de una opción: diet-option-editor.js · Alimentos: diet-foods.js ================= */
 
 /* ================= Lista de la compra ================= */
 function openShopping(d) {
