@@ -3,6 +3,10 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.5.1 · 2026-12-06
+- Mejoras internas: el código de la app está más ordenado (gráfico de peso, copias de seguridad y dieta en archivos propios). Todo funciona igual.
+- Más pruebas automáticas de las pantallas de Peso, Dieta y Entreno para que no se rompan al cambiar cosas.
+
 ## 3.5.0 · 2026-12-06
 - Entreno: «Añadir calentamiento» en el menú de cada ejercicio, con los pesos ya calculados para tu barra y discos.
 - Ejercicios → Récords: tu mejor peso para cada número de repeticiones y la historia de cada récord.

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.5.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.5.0** para la carpeta de fotos, Health Connect y el GPS con la pantalla apagada (la app avisa en Inicio). Tests: `npm test` → 223/223 en verde.
+Versión actual: **3.5.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.5.0** para la carpeta de fotos, Health Connect y el GPS con la pantalla apagada (la app avisa en Inicio). Tests: `npm test` → 223/223 en verde; `npm run smoke` también prueba las pantallas de Peso, Dieta y Entreno.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -80,6 +80,10 @@ Versión actual: **3.5.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   `runIntervals` (van en la copia), `photoFolder`, `health`, `apkDismissed`, `plateauHidden`, `shoeWarned` (no van: son del
   móvil). Rutas en `tracking-tracks` con `kind: 'route'`. Pendiente: deuda técnica (PR aparte) y pruebas en móvil real.
 
+- 3.5.1 Deuda técnica: `app.js` (741 líneas) y `diet.js` (577) por debajo de 800 con archivos nuevos `weight-chart.js`,
+  `backup.js`, `diet-option-editor.js` y `diet-foods.js`; funciones largas partidas; pruebas de pantallas en
+  `tools/smoke-screens.cjs`. Sin cambios visibles (capturas idénticas). Queda `gym.js` (≈1230 líneas).
+
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
 ## Decisiones
@@ -91,4 +95,5 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos
+- Durante el descanso del entreno, la barra del descanso tapa el botón ＋ de Peso (propuesta en `docs/TAREAS.md`).
 - Ninguno abierto (el de «1S» se arregló en 3.2.0).
