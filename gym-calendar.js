@@ -75,7 +75,7 @@
       <button class="icon-btn icon-btn-sm" data-cal-year-nav="-1" aria-label="Año anterior" ${pos === 0 ? 'disabled' : ''}>‹</button>
       <h2>${yearCursor}</h2>
       <button class="icon-btn icon-btn-sm" data-cal-year-nav="1" aria-label="Año siguiente" ${pos === years.length - 1 ? 'disabled' : ''}>›</button>
-      ${big ? '<button class="btn btn-small btn-ghost" data-cal-close>Cerrar</button>' : '<button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver calendario en grande">⤢</button>'}
+      ${big ? '' : '<button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver calendario en grande">⤢</button>'}
     </div><div class="cal-year-grid">${yearMonths(yearCursor, big)}</div><p class="fine center cal-year-stats">${label}</p></div>`;
   }
   function renderHTML() {
@@ -93,7 +93,7 @@
     yearCursor = calMonth.getFullYear();
     const page = openPage('fs-page');
     const draw = () => {
-      page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-cal-close aria-label="Cerrar">‹</button><div class="page-bar-title"><b>Calendario de entrenos</b><small>Elige un mes para ver sus días</small></div></div><div class="page-body cal-year-page">${yearHTML(true)}</div>`;
+      page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-cal-close aria-label="Cerrar">${backIcon}</button><div class="page-bar-title"><b>Calendario de entrenos</b><small>Elige un mes para ver sus días</small></div></div><div class="page-body cal-year-page">${yearHTML(true)}</div>`;
     };
     draw();
     page.el.addEventListener('click', event => {

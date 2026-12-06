@@ -147,9 +147,9 @@ function openPage(cls = '') {
   });
   return page;
 }
-const backIcon = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const backIcon = '<span class="sr-only">Volver</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const downIcon = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const dotsIcon = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+const dotsIcon = '<span class="sr-only">Más opciones</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
 const checkIcon = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const chevIcon = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -665,7 +665,7 @@ function editRoutine(r) {
               <button class="icon-btn icon-btn-sm" data-r="down" aria-label="Bajar ejercicio" ${i < data.exercises.length - 1 ? '' : 'disabled'}>↓</button>
               <button class="icon-btn icon-btn-sm danger" data-r="del" aria-label="Quitar ejercicio">✕</button>
             </span></div>
-          <div class="r-row"><span>Series</span><span class="stepper"><button data-r="minus">−</button><b>${e.sets.length}</b><button data-r="plus">＋</button></span></div>
+          <div class="r-row"><span>Series</span><span class="stepper"><button data-r="minus" aria-label="Una serie menos">−</button><b>${e.sets.length}</b><button data-r="plus" aria-label="Una serie más">＋</button></span></div>
           <div class="r-row"><span>Descanso</span><button class="pill-btn" data-r="rest">${fmtRest(e.rest ?? (exById.get(e.exId) || {}).rest ?? S.rest)}</button></div>
         </div>`).join('')}
         <button class="btn btn-secondary btn-block" data-r="add">＋ Añadir ejercicios</button>

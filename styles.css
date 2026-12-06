@@ -1018,3 +1018,12 @@ button.pr-row:last-child { border-bottom: 0; }
 .ex-img img { width: 100%; height: 100%; object-fit: cover; }
 .ex-tabs { width: 100%; }
 .ex-tabs button { min-width: 0; padding-left: 2px; padding-right: 2px; }
+
+/* Accesibilidad y tamaños (C28): botones de al menos 44 px de alto y más contraste en el modo oscuro */
+.seg button, .seg-small button { min-height: 44px; }
+.btn-small, .pill-btn, .cal-month-title { min-height: 44px; }
+.icon-btn-sm { width: 44px; height: 44px; }
+.info-hint { position: relative; opacity: 1; }
+.info-hint::after { content: ''; position: absolute; inset: -14px; }
+.cal-d:disabled { opacity: .7; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

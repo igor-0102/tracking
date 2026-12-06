@@ -494,7 +494,7 @@ function editMeals(d) {
       <div class="page-body">
         ${d.meals.map((m, i) => `<div class="card r-ex" data-i="${i}"><div class="ex-head">
           <input class="meal-name" value="${esc(m.name)}" aria-label="Nombre de la comida">
-          <span class="r-tools"><button class="icon-btn icon-btn-sm" data-m="up" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn icon-btn-sm" data-m="down" ${i < d.meals.length - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn icon-btn-sm danger" data-m="del">✕</button></span>
+          <span class="r-tools"><button class="icon-btn icon-btn-sm" data-m="up" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn icon-btn-sm" data-m="down" aria-label="Bajar" ${i < d.meals.length - 1 ? '' : 'disabled'}>↓</button><button class="icon-btn icon-btn-sm danger" data-m="del" aria-label="Borrar comida">✕</button></span>
         </div><small class="sub">${m.options.length} ${m.options.length === 1 ? 'opción' : 'opciones'}</small></div>`).join('')}
         <button class="btn btn-secondary btn-block" data-m="add">＋ Añadir comida</button>
         <div style="height:60px"></div>
@@ -858,7 +858,7 @@ function openShopping(d) {
     pg.el.innerHTML = `
       <div class="page-bar"><button class="icon-btn" data-s="back">${backIcon}</button><div class="page-bar-title"><b>Lista de la compra</b><small>${esc(d.name)}</small></div><span></span></div>
       <div class="page-body">
-        <div class="card"><div class="r-row" style="margin:0"><span>Días</span><span class="stepper"><button data-s="minus">−</button><b>${days}</b><button data-s="plus">＋</button></span></div>
+        <div class="card"><div class="r-row" style="margin:0"><span>Días</span><span class="stepper"><button data-s="minus" aria-label="Un día menos">−</button><b>${days}</b><button data-s="plus" aria-label="Un día más">＋</button></span></div>
         <p class="fine" style="margin:10px 0 0">Con las opciones elegidas ahora: ${d.meals.map((m, i) => (sel[i] ? `${esc(m.name)} ${esc(sel[i].name)}` : null)).filter(Boolean).join(' · ') || 'ninguna'}.</p></div>
         ${ls.length ? `<div class="card list-wrap">${ls.map(l => `<div class="pr-row"><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div>
         <button class="btn btn-secondary btn-block" data-s="copy">Copiar lista</button>` : '<p class="fine center" style="margin-top:30px">No hay ingredientes en las opciones elegidas.</p>'}

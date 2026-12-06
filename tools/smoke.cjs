@@ -59,11 +59,21 @@ async function importHevy(page, csvPath) {
   else ok(`importar Hevy: ${await page.evaluate(() => G.workouts.length)} entrenos`);
 }
 
+// Accesibilidad (C28): todo botón visible debe tener nombre (texto, aria-label o title).
+async function unnamedButtons(page, where) {
+  const bad = await page.evaluate(() => [...document.querySelectorAll('button, [role="button"]')].filter(b => {
+    const r = b.getBoundingClientRect();
+    return r.width && r.height && !(b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim();
+  }).map(b => b.id || b.className || b.outerHTML.slice(0, 40)));
+  if (bad.length) fail(`${where}: ${bad.length} botón(es) sin nombre: ${bad.slice(0, 3).join(', ')}`);
+}
+
 async function visitTabs(page) {
   for (const tab of ['peso', 'entreno', 'dieta', 'ajustes']) {
     await page.click(`[data-tab="${tab}"]`, { timeout: 5000 });
     await page.waitForTimeout(300);
     await checkWidth(page, `pestaña ${tab}`);
+    await unnamedButtons(page, `pestaña ${tab}`);
   }
   await page.evaluate(() => document.querySelectorAll('#tab-ajustes details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(300);
@@ -82,6 +92,7 @@ async function workoutFlow(page) {
   await page.click('.wk-item >> nth=0', { timeout: 5000 });
   await page.waitForTimeout(500);
   await checkWidth(page, 'detalle de un entreno');
+  await unnamedButtons(page, 'detalle de un entreno');
   await page.click('.page.open [data-d="back"]', { timeout: 5000 });
   await page.click('#gym-seg [data-view="rutinas"]', { timeout: 5000 });
   await page.click('.routine [data-g="start"] >> nth=0', { timeout: 5000 });
@@ -92,6 +103,7 @@ async function workoutFlow(page) {
   if (done < 1) fail('entreno: no se pudo marcar la primera serie');
   else ok('entreno: rutina empezada y primera serie marcada');
   await checkWidth(page, 'entreno en curso');
+  await unnamedButtons(page, 'entreno en curso');
 }
 
 async function routinePageFlow(page) {
@@ -164,6 +176,7 @@ async function photosAndRunFlow(page, gpxPath) {
   await page.waitForSelector('.page.open .run-route', { timeout: 8000 });
   ok('correr: GPX importado y pantalla de la actividad abierta');
   await checkWidth(page, 'actividad con recorrido');
+  await unnamedButtons(page, 'actividad con recorrido');
   await page.click('.page.open [data-ra="back"]');
   await page.waitForTimeout(400);
   await checkWidth(page, 'Entreno → Correr');
