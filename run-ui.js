@@ -88,7 +88,7 @@ window.RunUI = (() => {
     const el = box();
     if (!el) return;
     const type = S.runType || 'run', all = activities(), acts = all.filter(a => a.type === type);
-    el.innerHTML = `<div class="run-actions"><button class="btn btn-primary" data-run-record>▶ Grabar</button><button class="btn btn-secondary" data-run-import>Importar GPX/TCX</button></div>
+    el.innerHTML = `<div class="run-actions"><button class="btn btn-primary" data-run-record>▶ Grabar</button><button class="btn btn-secondary" data-run-import>Importar GPX/TCX</button></div>${window.RunRoutes?.buttonHTML() || ''}
       <div class="seg seg-small seg-block" id="run-type">${Gpx.TYPES.map(t => `<button data-run-type="${t.id}" class="${t.id === type ? 'on' : ''}">${t.label}</button>`).join('')}</div>
       ${acts.length ? summaryHTML(all, type) + listHTML(acts) : `<p class="fine center run-empty">Aún no hay actividades de ${typeOf(type).label.toLowerCase()}. Grábala con el GPS del móvil o importa un archivo .gpx o .tcx (Strava, Garmin, relojes…).</p>`}
       <p class="fine center">Tus recorridos se guardan solo en este móvil.</p>`;

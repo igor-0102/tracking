@@ -51,7 +51,7 @@ window.RunRecord = (() => {
     if (!accept(p, prev, st.type)) return paint();
     const speed = prev ? Geo.distanceMeters(prev, p) / Math.max(1, (p.t - prev.t) / 1000) : 0;
     autoPause(speed, p);
-    if (!st.autoPaused) { delete p.acc; seg.push(p); announceKm(km()); }
+    if (!st.autoPaused) { delete p.acc; seg.push(p); announceKm(km()); window.RunRoutes?.check(st, p); }
     save(); paint();
   }
   function autoPause(speed, p) {
@@ -93,7 +93,7 @@ window.RunRecord = (() => {
     const avg = total > 0.01 ? elapsed() / 1000 / shown : null, cur = currentPaceSec();
     const pts = st.segments.flat(), gain = pts.length > 1 ? Math.round(Geo.elevationChanges(pts).gainM || 0) : 0;
     const state = !st.started ? 'Listo para empezar' : st.autoPaused ? 'Pausa automática (parado)' : st.running ? 'Grabando' : 'En pausa';
-    return `${window.RunIntervals?.boxHTML(st) || ''}<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
+    return `${window.RunIntervals?.boxHTML(st) || ''}${window.RunRoutes?.liveHTML(st) || ''}<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
       ${st.gpsError ? `<p class="fine center bad">${esc(st.gpsError)}</p>` : ''}
       <div class="rec-grid">${big('Tiempo', RunStats.fmtTime(elapsed()))}${big('Distancia', `${GymUnits.formatDistance(total) || '0'} ${u}`)}
         ${big('Ritmo actual', cur ? RunUI.fmtPace(u === 'mi' ? cur * 1.609344 : cur) : '—')}${big('Ritmo medio', RunUI.fmtPace(avg))}${big('Desnivel', `↑ ${gain} m`)}</div>
@@ -149,8 +149,8 @@ window.RunRecord = (() => {
     if (st && st.started) { if (st.running && !st.autoPaused) st.elapsedMs += now() - st.resumedAt; st.running = false; save(); }
     stopGps(); st = null; popLayer();
   }
-  function open(type = 'run', resumed = null) {
-    st = resumed || { type, segments: [[]], elapsedMs: 0, running: false, started: false, autoPause: true, voice: false, lastKm: 0 };
+  function open(type = 'run', resumed = null, routeId = null) {
+    st = resumed || { type, segments: [[]], elapsedMs: 0, running: false, started: false, autoPause: true, voice: false, lastKm: 0, routeId };
     page = openPage('rec-page');
     page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-rec="close" aria-label="Salir">${backIcon}</button><div class="page-bar-title"><b>Grabar actividad</b><small>Con el GPS del móvil</small></div><span></span></div><div class="page-body rec-body"></div>`;
     page.onClose = () => { stopGps(); page = null; };

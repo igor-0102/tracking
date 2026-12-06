@@ -5,8 +5,9 @@
 window.RunActivity = (() => {
   const W = 320, H = 220;
   // Proyección sencilla (equirrectangular) del recorrido dentro de un rectángulo con margen.
-  function routeSVG(points) {
-    const pts = Geo.simplify(points, 4), b = Geo.bounds(pts);
+  // me: tu posición durante una carrera con ruta (punto aparte, sin marcas de salida y llegada).
+  function routeSVG(points, me = null) {
+    const pts = Geo.simplify(points, 4), b = Geo.bounds(me ? [...pts, me] : pts);
     const cos = Math.cos(((b.minLat + b.maxLat) / 2) * Math.PI / 180);
     const w = Math.max(1e-9, (b.maxLon - b.minLon) * cos), h = Math.max(1e-9, b.maxLat - b.minLat);
     const k = Math.min((W - 24) / w, (H - 24) / h), ox = (W - w * k) / 2, oy = (H - h * k) / 2;
@@ -14,7 +15,7 @@ window.RunActivity = (() => {
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${xy(p).join(' ')}`).join('');
     const [sx, sy] = xy(pts[0]), [ex, ey] = xy(pts[pts.length - 1]);
     return `<svg class="run-route" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dibujo del recorrido"><path d="${d}" class="run-line"/>
-      <circle cx="${sx}" cy="${sy}" r="6" class="run-start"><title>Salida</title></circle><circle cx="${ex}" cy="${ey}" r="6" class="run-end"><title>Llegada</title></circle></svg>`;
+      <circle cx="${sx}" cy="${sy}" r="6" class="run-start"><title>Salida</title></circle>${me ? `<circle cx="${xy(me)[0]}" cy="${xy(me)[1]}" r="8" class="run-me"><title>Estás aquí</title></circle>` : `<circle cx="${ex}" cy="${ey}" r="6" class="run-end"><title>Llegada</title></circle>`}</svg>`;
   }
   // Línea sencilla x → y (perfil de altitud o ritmo por tramo).
   function lineSVG(rows, label, fmtY, invert = false) {

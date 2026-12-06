@@ -1079,3 +1079,16 @@ button.pr-row:last-child { border-bottom: 0; }
 .ex-img.has-cat { width: 200px; height: 200px; background: #fff; }
 .ex-big { max-width: 412px; margin: 0 auto; }
 #sheet-gen .ex-anim { max-width: 240px; margin: 8px auto; }
+/* Mapa y rutas (D1, C21) */
+.route-page .page-body, .route-page { display: flex; flex-direction: column; }
+.route-map { width: 100%; height: 55vh; min-height: 260px; border-radius: 0; background: var(--surface-2); }
+.route-map.small { height: 280px; border-radius: 16px; overflow: hidden; }
+.route-map.small .run-route { width: 100%; height: 100%; }
+.route-tools { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.route-info { margin: 8px 0; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.map-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; color: #fff; font-size: 11px; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.route-live { display: grid; gap: 4px; text-align: center; }
+.route-live .run-route { max-height: 190px; }
+.route-live.off small { color: #f4a23b; font-weight: 700; }
+.run-me { fill: #f4a23b; stroke: #fff; stroke-width: 3; }
+.leaflet-container { font: inherit; }

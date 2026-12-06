@@ -5,6 +5,11 @@ const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/leaflet.css',
+  './run-routes-ui.js',
+  './route-plan.js',
+  './map-view.js',
   './exercise-thumbs.js',
   './exercise-image-match.js',
   './run-shoes-ui.js',
@@ -121,8 +126,25 @@ self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
+// Teselas del mapa de OpenStreetMap (D1): las ya vistas se guardan para verlas otra vez sin conexión.
+// Solo las que el usuario mira (nada de descargas masivas, como pide su política de uso); máximo 2000.
+const TILE_CACHE = 'trk-tiles', TILE_MAX = 2000;
+async function tile(req) {
+  const c = await caches.open(TILE_CACHE);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) {
+    await c.put(req, res.clone());
+    const keys = await c.keys();
+    if (keys.length > TILE_MAX) await Promise.all(keys.slice(0, keys.length - TILE_MAX).map(k => c.delete(k)));
+  }
+  return res;
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.method === 'GET' && new URL(req.url).hostname === 'tile.openstreetmap.org') { e.respondWith(tile(req)); return; }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
