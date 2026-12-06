@@ -9,6 +9,24 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.5.0', date: '2026-12-06', items: [
+      'Entreno: «Añadir calentamiento» en el menú de cada ejercicio, con los pesos ya calculados para tu barra y discos.',
+      'Ejercicios → Récords: tu mejor peso para cada número de repeticiones y la historia de cada récord.',
+      'Ejercicios: aviso cuando un ejercicio lleva varias sesiones sin mejorar, con ideas para salir del estancamiento.',
+      'Rutinas: «Ver rutinas de ejemplo» con 6 plantillas listas (cuerpo completo, torso/pierna, casa, mancuernas…).',
+      'Ejercicios: foto de cada ejercicio en las listas, en el entreno y en grande en su ficha (también sin conexión).',
+      'Correr: entrenos por intervalos (5×400 m, 6×1 min, 4×1 km o los tuyos) con aviso por voz en cada cambio.',
+      'Correr: tarjeta «Tus ritmos» con la marca que podrías hacer en 5 km, 10 km, media y maratón, y a qué ritmo entrenar.',
+      'Correr: «Comparar con…» otra actividad parecida, con ritmo superpuesto y parciales.',
+      'Correr: «Mis zapatillas» con los km de cada par y aviso cuando toca cambiarlas.',
+      'Correr: mapa de OpenStreetMap y «Mis rutas»: crea rutas tocando el mapa, córrelas y te avisa si te sales.',
+      'Peso → Fotos: vincula una carpeta del móvil (por ejemplo, la de la cámara) y ve sus fotos aquí; las nuevas se guardan también allí.',
+      'Fotos: «Añadir foto» deja hacerla con la cámara directamente; al borrar, eliges si solo de la app o también del móvil.',
+      'Ajustes → Health Connect: trae tus pesos, pasos y actividades de otras apps (báscula, reloj…), sin duplicar.',
+      'Inicio: tus pasos de hoy, si tienes Health Connect activado.',
+      'Correr: en la app de Android ya puedes grabar con la pantalla apagada.',
+      'Inicio: aviso cuando hay una app de Android nueva que instalar (esta versión la necesita).',
+    ] },
     { version: '3.4.0', date: '2026-12-06', items: [
       'Peso: las tarjetas del resumen ya no se tocan entre sí, y «IMC» no sale pegado a «Añadir estatura».',
       'Perfil → Actividad semanal: nueva opción «Personalizada» con días de entreno (0 a 7), minutos por sesión y tipo de trabajo; calcula tu gasto exacto.',

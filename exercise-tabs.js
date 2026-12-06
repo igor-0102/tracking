@@ -46,7 +46,8 @@ window.ExerciseTabs = (() => {
   }
   function headHTML(ex) {
     const color = COLORS[ex.muscle] || COLORS.Otro, initial = esc((ex.name || '?').trim().charAt(0).toUpperCase());
-    return `<div class="ex-hero"><button class="ex-img" data-exi="menu" aria-label="Imagen del ejercicio" style="--mc:${color}"><span>${initial}</span></button>
+    const big = window.ExerciseThumb?.bigFor(ex.id) || '';
+    return `<div class="ex-hero"><button class="ex-img${big ? ' has-cat' : ''}" data-exi="menu" aria-label="Imagen del ejercicio" style="--mc:${color}">${big || `<span>${initial}</span>`}</button>
       <div class="seg seg-small seg-block ex-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-ext="${k}">${l}</button>`).join('')}</div></div>`;
   }
   function show(pg) {
@@ -69,6 +70,7 @@ window.ExerciseTabs = (() => {
     const ex = exById.get(id), body = pg.el.querySelector('.page-body');
     if (!ex || !body) return;
     [...body.children].forEach(el => { el.dataset.exSec = sectionOf(el); });
+    window.ExerciseInsights?.extend(body, id);
     body.insertAdjacentHTML('afterbegin', headHTML(ex));
     if (!chosen.has(pg)) chosen.set(pg, (exHist.get(id) || []).length ? 'historial' : 'guia');
     show(pg);
@@ -79,14 +81,14 @@ window.ExerciseTabs = (() => {
   }
 
   async function imageMenu(pg, id) {
-    const has = !!pg.el.querySelector('.ex-img[data-has]');
+    const has = !!pg.el.querySelector('.ex-img[data-has]'), cat = !!pg.el.querySelector('.ex-img.has-cat');
     const v = await actionSheet('Imagen del ejercicio', [
-      ...(has ? [{ label: 'Ver en grande', value: 'big' }] : []),
+      ...(has || cat ? [{ label: 'Ver en grande', value: 'big' }] : []),
       { label: has ? 'Cambiar imagen' : 'Poner una imagen', sub: 'De la galería o con la cámara', value: 'pick' },
       ...(has ? [{ label: 'Volver a la imagen original', value: 'del', danger: true }] : []),
     ]);
     if (v === 'pick') return pickImage(pg, id);
-    if (v === 'big') return openBig(urls.get(pg));
+    if (v === 'big') return has ? openBig(urls.get(pg)) : openBig(null, window.ExerciseThumb.bigFor(id));
     if (v === 'del') return removeImage(pg, id);
   }
   async function removeImage(pg, id) {
@@ -94,7 +96,7 @@ window.ExerciseTabs = (() => {
     const btn = pg.el.querySelector('.ex-img'), ex = exById.get(id);
     if (urls.get(pg)) { URL.revokeObjectURL(urls.get(pg)); urls.delete(pg); }
     btn.removeAttribute('data-has');
-    btn.innerHTML = `<span>${esc((ex.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+    btn.innerHTML = window.ExerciseThumb?.bigFor(id) || `<span>${esc((ex.name || '?').trim().charAt(0).toUpperCase())}</span>`;
     toast('Imagen quitada');
   }
   function pickImage(pg, id) {
@@ -111,10 +113,10 @@ window.ExerciseTabs = (() => {
     });
     input.click();
   }
-  function openBig(url) {
-    if (!url) return;
+  function openBig(url, html = '') {
+    if (!url && !html) return;
     const page = openPage('fs-page');
-    page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-big-back aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>Imagen</b></div><span></span></div><div class="page-body"><img class="photo-detail-image" src="${url}" alt=""></div>`;
+    page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-big-back aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>Imagen</b></div><span></span></div><div class="page-body">${url ? `<img class="photo-detail-image" src="${url}" alt="">` : `<div class="ex-big">${html}</div>`}</div>`;
     page.el.addEventListener('click', e => { if (e.target.closest('[data-big-back]')) popLayer(); });
   }
   function onClick(e, pg, id) {

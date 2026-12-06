@@ -1,10 +1,37 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.4.0';
+const VERSION = 'tracking-3.5.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './apk-notice.js',
+  './apk-version.js',
+  './health-ui.js',
+  './health-import.js',
+  './run-native-gps.js',
+  './photo-folder.js',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/leaflet.css',
+  './run-routes-ui.js',
+  './route-plan.js',
+  './map-view.js',
+  './exercise-thumbs.js',
+  './exercise-image-match.js',
+  './run-shoes-ui.js',
+  './shoes.js',
+  './run-insights.js',
+  './run-compare.js',
+  './run-predict.js',
+  './run-intervals-ui.js',
+  './intervals.js',
+  './routine-templates-ui.js',
+  './routine-templates.js',
+  './exercise-insights.js',
+  './plateau.js',
+  './exercise-records.js',
+  './warmup-ui.js',
+  './warmup.js',
   './gym-motivation.js',
   './tracks-store.js',
   './app-update.js',
@@ -75,14 +102,28 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
 ];
 
+// Fotos de ejercicios (exercise-images.js): caché aparte que no se borra al actualizar la app,
+// así solo se descargan las que falten. Si cambian las fotos, sube IMG_CACHE.
+const IMG_CACHE = 'trk-ex-img-1';
+importScripts('./exercise-images.js');
+async function cacheExerciseImages() {
+  const c = await caches.open(IMG_CACHE);
+  const missing = [];
+  for (const f of self.ExerciseImages.files()) if (!(await c.match('./' + f))) missing.push('./' + f);
+  await c.addAll(missing);
+}
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
+  e.waitUntil(Promise.all([
+    caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))),
+    cacheExerciseImages(),
+  ]));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('tracking-') && k !== VERSION).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && k !== IMG_CACHE)).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -91,15 +132,32 @@ self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
+// Teselas del mapa de OpenStreetMap (D1): las ya vistas se guardan para verlas otra vez sin conexión.
+// Solo las que el usuario mira (nada de descargas masivas, como pide su política de uso); máximo 2000.
+const TILE_CACHE = 'trk-tiles', TILE_MAX = 2000;
+async function tile(req) {
+  const c = await caches.open(TILE_CACHE);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) {
+    await c.put(req, res.clone());
+    const keys = await c.keys();
+    if (keys.length > TILE_MAX) await Promise.all(keys.slice(0, keys.length - TILE_MAX).map(k => c.delete(k)));
+  }
+  return res;
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (req.method === 'GET' && new URL(req.url).hostname === 'tile.openstreetmap.org') { e.respondWith(tile(req)); return; }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     if (req.mode === 'navigate') {
       return (await cache.match('./index.html')) || fetch(req);
     }
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE }));
     return hit || fetch(req);
   })());
 });

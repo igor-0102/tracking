@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.5.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1135,7 +1135,7 @@ function backupData() {
   return {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
-    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal },
+    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal, shoes: S.shoes, runIntervals: S.runIntervals },
     ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}), ...(window.TracksStore?.backupData() ?? {}),
   };
 }
@@ -1344,7 +1344,7 @@ async function importJSON(text, intro = '') {
   if (S.goal == null && st.goal != null) S.goal = st.goal;
   if (S.height == null && st.height != null) S.height = st.height;
   if (st.rest) S.rest = st.rest;
-  if (st.bar) S.bar = st.bar;
+  if (st.bar) S.bar = st.bar; if (Array.isArray(st.shoes) && !(S.shoes || []).length) S.shoes = st.shoes; if (Array.isArray(st.runIntervals) && !(S.runIntervals || []).length) S.runIntervals = st.runIntervals;
   await saveSettings();
   if (typeof gymImportBackup === 'function') { await gymImportBackup(d); await window.GymActiveBackup?.restore(d.activeWorkout); }
   if (typeof dietImportBackup === 'function') await dietImportBackup(d);

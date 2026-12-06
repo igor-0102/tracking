@@ -51,17 +51,17 @@ window.RunRecord = (() => {
     if (!accept(p, prev, st.type)) return paint();
     const speed = prev ? Geo.distanceMeters(prev, p) / Math.max(1, (p.t - prev.t) / 1000) : 0;
     autoPause(speed, p);
-    if (!st.autoPaused) { delete p.acc; seg.push(p); announceKm(km()); }
+    if (!st.autoPaused) { delete p.acc; seg.push(p); announceKm(km()); window.RunRoutes?.check(st, p); }
     save(); paint();
   }
   function autoPause(speed, p) {
     if (!st.autoPause) return;
     if (speed < STILL_MPS) {
       st.stillSince = st.stillSince || p.t;
-      if (!st.autoPaused && p.t - st.stillSince >= AUTO_PAUSE_MS) { st.elapsedMs += now() - st.resumedAt; st.autoPaused = true; st.segments.push([]); }
+      if (!st.autoPaused && p.t - st.stillSince >= AUTO_PAUSE_MS) { st.elapsedMs += Math.max(0, Math.min(now(), p.t) - st.resumedAt); st.autoPaused = true; st.segments.push([]); }
     } else {
       st.stillSince = null;
-      if (st.autoPaused) { st.autoPaused = false; st.resumedAt = now(); }
+      if (st.autoPaused) { st.autoPaused = false; st.resumedAt = Math.min(now(), p.t); }
     }
   }
   function onError(err) {
@@ -76,15 +76,15 @@ window.RunRecord = (() => {
   function startGps() {
     if (!('geolocation' in navigator)) { st.gpsError = 'Este móvil o navegador no da la ubicación.'; return; }
     watchId = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-    lockScreen();
+    lockScreen(); window.RunNativeGps?.start();
     clearInterval(tick); tick = setInterval(paint, 1000);
   }
   function stopGps() {
     if (watchId != null) navigator.geolocation.clearWatch(watchId);
-    watchId = null; clearInterval(tick); tick = 0;
+    watchId = null; clearInterval(tick); tick = 0; window.RunNativeGps?.stop();
     wake?.release?.().catch(error => console.warn('wakeLock:', error)); wake = null;
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st && st.running) lockScreen(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st && st.running) { lockScreen(); window.RunNativeGps?.catchUp(st, onPosition); } });
 
   /* ---------- Pantalla ---------- */
   const big = (label, val) => `<div class="rec-cell"><span class="label">${label}</span><b>${String(val).replace(/ (min\/\w+)$/, '<small> $1</small>')}</b></div>`;
@@ -93,20 +93,22 @@ window.RunRecord = (() => {
     const avg = total > 0.01 ? elapsed() / 1000 / shown : null, cur = currentPaceSec();
     const pts = st.segments.flat(), gain = pts.length > 1 ? Math.round(Geo.elevationChanges(pts).gainM || 0) : 0;
     const state = !st.started ? 'Listo para empezar' : st.autoPaused ? 'Pausa automática (parado)' : st.running ? 'Grabando' : 'En pausa';
-    return `<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
+    return `${window.RunIntervals?.boxHTML(st) || ''}${window.RunRoutes?.liveHTML(st) || ''}<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
       ${st.gpsError ? `<p class="fine center bad">${esc(st.gpsError)}</p>` : ''}
       <div class="rec-grid">${big('Tiempo', RunStats.fmtTime(elapsed()))}${big('Distancia', `${GymUnits.formatDistance(total) || '0'} ${u}`)}
         ${big('Ritmo actual', cur ? RunUI.fmtPace(u === 'mi' ? cur * 1.609344 : cur) : '—')}${big('Ritmo medio', RunUI.fmtPace(avg))}${big('Desnivel', `↑ ${gain} m`)}</div>
       ${!st.started ? `<div class="seg seg-small seg-block">${Gpx.TYPES.map(t => `<button data-rec-type="${t.id}" class="${t.id === st.type ? 'on' : ''}">${t.label}</button>`).join('')}</div>` : ''}
+      ${window.RunIntervals?.chooserHTML(st) || ''}
       <label class="field"><span>Pausa automática al pararte</span><input type="checkbox" data-rec-opt="autoPause" ${st.autoPause ? 'checked' : ''}></label>
       <label class="field"><span>Aviso por voz cada ${u}</span><input type="checkbox" data-rec-opt="voice" ${st.voice ? 'checked' : ''}></label>
       <div class="rec-actions">${!st.started ? '<button class="btn btn-primary btn-big" data-rec="start">▶ Empezar</button>'
         : `<button class="btn btn-secondary btn-big" data-rec="pause">${st.running ? 'Ⅱ Pausar' : '▶ Seguir'}</button><button class="btn btn-primary btn-big" data-rec="finish">Terminar</button>`}</div>
-      <p class="fine center">Deja la pantalla encendida: con la pantalla apagada el navegador deja de recibir el GPS. Grabar con la pantalla apagada necesitará la app nativa.</p>`;
+      <p class="fine center">${window.RunNativeGps?.notice() || ''}</p>`;
   }
   function paint() {
     if (!page || !st) return;
     const body = page.el.querySelector('.rec-body');
+    window.RunIntervals?.update(st, elapsed() / 1000, km() * 1000);
     if (body) body.innerHTML = bodyHTML();
   }
   function toggle() {
@@ -124,7 +126,7 @@ window.RunRecord = (() => {
       return;
     }
     try {
-      const id = await RunUI.saveActivity({ type: st.type, points });
+      const id = await RunUI.saveActivity({ type: st.type, points, intervals: window.RunIntervals?.forSave(st) });
       done(); popLayer();
       if (id) setTimeout(() => RunActivity.open(id), 260);
     } catch (error) { toast(error.message || 'No se pudo guardar la actividad'); }
@@ -137,6 +139,7 @@ window.RunRecord = (() => {
     if (b.dataset.recType) { st.type = b.dataset.recType; return paint(); }
     const a = b.dataset.rec;
     if (a === 'close') return close();
+    if (a === 'intervals') return RunIntervals.choose(st).then(() => { save(); paint(); });
     if (a === 'start') { st.started = true; st.running = true; st.resumedAt = now(); startGps(); save(); paint(); }
     else if (a === 'pause') toggle();
     else if (a === 'finish') finish();
@@ -146,8 +149,8 @@ window.RunRecord = (() => {
     if (st && st.started) { if (st.running && !st.autoPaused) st.elapsedMs += now() - st.resumedAt; st.running = false; save(); }
     stopGps(); st = null; popLayer();
   }
-  function open(type = 'run', resumed = null) {
-    st = resumed || { type, segments: [[]], elapsedMs: 0, running: false, started: false, autoPause: true, voice: false, lastKm: 0 };
+  function open(type = 'run', resumed = null, routeId = null) {
+    st = resumed || { type, segments: [[]], elapsedMs: 0, running: false, started: false, autoPause: true, voice: false, lastKm: 0, routeId };
     page = openPage('rec-page');
     page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-rec="close" aria-label="Salir">${backIcon}</button><div class="page-bar-title"><b>Grabar actividad</b><small>Con el GPS del móvil</small></div><span></span></div><div class="page-body rec-body"></div>`;
     page.onClose = () => { stopGps(); page = null; };

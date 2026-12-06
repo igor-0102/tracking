@@ -12,7 +12,7 @@
     const info = [row.muscle, row.equipment, row.times ? `${row.times} ${row.times === 1 ? 'vez' : 'veces'}` : ''].filter(Boolean).join(' · ');
     const favorite = row.exercise ? enhancements.favoriteButton(row.exercise) : '';
     return `<div class="pick-row"><button class="pick-item${selected ? ' on' : ''}" data-pick-id="${esc(row.key)}" aria-pressed="${selected}">
-      <span>${esc(row.name)}<small>${esc(info)}</small></span><i>${checkIcon}</i></button>${favorite}</div>`;
+      ${window.ExerciseThumb?.forRow(row) || ''}<span>${esc(row.name)}<small>${esc(info)}</small></span><i>${checkIcon}</i></button>${favorite}</div>`;
   }
 
   function listHTML(text, selected, muscle) {

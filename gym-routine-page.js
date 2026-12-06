@@ -47,7 +47,7 @@
     const muscle = exById.get(routineExercise.exId)?.muscle || '';
     const sets = done ? done.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(done, i)}</span><span>${esc(fmtSet(s))}</span><small></small></div>`).join('')
       : `<p class="sub">${last ? 'No lo hiciste la última vez' : 'Aún sin hacer'} · ${routineExercise.sets.length} ${routineExercise.sets.length === 1 ? 'serie' : 'series'} previstas</p>`;
-    return `<div class="card ex-detail"><button class="ex-name" data-rp="ex" data-ex="${esc(routineExercise.exId)}">${esc(exName(routineExercise.exId))}${prSet.has(routineExercise.exId) ? ' 🏆' : ''}<small class="sub">${esc(muscle)}</small></button>${sets}</div>`;
+    return `<div class="card ex-detail"><button class="ex-name" data-rp="ex" data-ex="${esc(routineExercise.exId)}">${window.ExerciseThumb?.byId(routineExercise.exId) || ''}${esc(exName(routineExercise.exId))}${prSet.has(routineExercise.exId) ? ' 🏆' : ''}${window.ExerciseInsights?.dot(routineExercise.exId) || ''}<small class="sub">${esc(muscle)}</small></button>${sets}</div>`;
   }
 
   function pageHTML(routine, last) {

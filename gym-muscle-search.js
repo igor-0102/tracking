@@ -39,7 +39,7 @@
   function rowHTML(row) {
     const own = row.exercise ? `<small>${row.times ? `Lo has hecho ${row.times} ${row.times === 1 ? 'vez' : 'veces'}` : 'En tus ejercicios'}</small>` : '';
     const attrs = row.exercise ? `data-own-id="${esc(row.exercise.id)}"` : `data-catalog-id="${esc(row.item.id)}"`;
-    return `<button class="muscle-exercise-row" ${attrs}><b>${esc(row.name)}</b><small>Material: ${esc(row.equipment || 'No indicado')}</small>${own}</button>`;
+    return `<button class="muscle-exercise-row has-thumb" ${attrs}>${window.ExerciseThumb?.forRow(row) || ''}<span><b>${esc(row.name)}</b><small>Material: ${esc(row.equipment || 'No indicado')}</small>${own}</span></button>`;
   }
 
   function resultsHTML(rows, kind, title) {
@@ -65,7 +65,7 @@
 
   function showCatalog(item) {
     const exercise = GymExercisePicker.catalogExercise(item);
-    genSheet.innerHTML = `<div class="grabber"></div><h2>${esc(item.name)}</h2><p class="fine">Material: ${esc(item.equipment)}</p>
+    genSheet.innerHTML = `<div class="grabber"></div><h2>${esc(item.name)}</h2>${window.ExerciseThumb?.bigHTML(item.id) || ''}<p class="fine">Material: ${esc(item.equipment)}</p>
       ${exerciseGuideHTML(exercise)}<button class="btn btn-primary btn-block" id="muscle-add-catalog">Añadir a mis ejercicios</button>`;
     openSheet(genSheet);
     genSheet.querySelector('#muscle-add-catalog').addEventListener('click', async event => {

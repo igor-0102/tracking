@@ -4,7 +4,7 @@
 
   const pane = $('#peso-fotos'), gallery = $('#photos-gallery'), fileInput = $('#photo-file');
   let photos = [], galleryUrls = [], renderId = 0;
-  const postureName = value => ({ frente: 'Frente', perfil: 'Perfil', espalda: 'Espalda' }[value] || value);
+  const postureName = value => ({ frente: 'Frente', perfil: 'Perfil', espalda: 'Espalda', sin: 'Sin postura' }[value] || value);
   const weightText = date => {
     const weight = Photos.weightForDate(entries, date);
     if (!weight) return 'Sin peso registrado cerca de esta fecha';
@@ -14,15 +14,17 @@
   async function renderPhotos() {
     const id = ++renderId;
     try {
-      const all = await PhotosStore.all();
+      const own = await PhotosStore.all();
+      const all = own.concat(await (window.PhotoFolderUI?.photos(own) || []));
       if (id !== renderId) return;
+      window.PhotoFolderUI?.renderCard();
       clearGalleryUrls();
       photos = Photos.groupByDate(all);
       window.PhotosCalendar?.render(all);
       gallery.innerHTML = photos.length ? photos.map(group => {
         const thumbs = group.photos.map(photo => {
           const url = URL.createObjectURL(photo.blob); galleryUrls.push(url);
-          return `<button class="photo-thumb" data-photo-id="${esc(photo.id)}" aria-label="Ver foto de ${postureName(photo.posture)} del ${fmtD(F.dayMonYear, photo.date)}"><img src="${url}" alt="${postureName(photo.posture)} · ${fmtD(F.dayMonYear, photo.date)}"><span>${postureName(photo.posture)}</span></button>`;
+          return `<button class="photo-thumb" data-photo-id="${esc(photo.id)}" aria-label="Ver foto de ${postureName(photo.posture)} del ${fmtD(F.dayMonYear, photo.date)}"><img src="${url}" alt="${postureName(photo.posture)} · ${fmtD(F.dayMonYear, photo.date)}"><span>${photo.folder ? '📁 ' : ''}${postureName(photo.posture)}</span></button>`;
         }).join('');
         return `<div class="photos-day"><h3>${cap(fmtD(F.wdDayMon, group.date))} ${group.date.slice(0, 4)}</h3><div class="photos-grid">${thumbs}</div><p class="fine photos-day-summary">${weightText(group.date)}</p></div>`;
       }).join('') : '<p class="fine center">Tus fotos aparecerán aquí, ordenadas por fecha.</p>';
@@ -75,6 +77,7 @@
         }
         await PhotosStore.put({ ...(photo || {}), id, date, posture, blob: blob || photo?.blob, thumb: blob ? await thumbOf(blob) : photo?.thumb, createdAt: photo?.createdAt || Date.now() });
         if (photo && photo.id !== id) await PhotosStore.del(photo.id);
+        if (blob) window.PhotoFolderUI?.saveCopy(blob, date, posture);
         closeSheet(); await renderPhotos(); toast(photo ? 'Foto actualizada' : 'Foto guardada'); onSaved?.();
       } catch (error) { toast('No se pudo guardar la foto'); console.warn('No se pudo guardar la foto:', error); }
     };
@@ -85,7 +88,10 @@
     catch (error) { console.warn('Sin miniatura (se creará al pintar el calendario):', error); return null; }
   }
   async function addPhoto() {
+    const v = await actionSheet('Añadir foto', [{ label: '📷 Hacer foto con la cámara', value: 'camera' }, { label: '🖼️ Elegir de la galería', value: 'file' }]);
+    if (!v) return;
     fileInput.value = '';
+    if (v === 'camera') fileInput.setAttribute('capture', 'environment'); else fileInput.removeAttribute('capture');
     fileInput.click();
   }
   async function selectedFile() {
@@ -94,21 +100,41 @@
     try { photoForm({ blob: await resizeImage(file) }); }
     catch (error) { toast(error.message || 'No se pudo leer la foto'); }
   }
+  async function folderPosture(photo) {
+    const v = await actionSheet('Postura', Photos.POSTURES.map(p => ({ label: postureName(p), value: p, on: p === photo.posture })));
+    if (!v) return;
+    window.PhotoFolderUI.setPosture(photo.uri, v); popLayer(); await renderPhotos(); toast('Postura guardada');
+  }
+  async function removePhoto(photo) {
+    let where = 'app';
+    if (window.PhotoFolderUI?.available()) {
+      try { where = await window.PhotoFolderUI.deleteChoice(photo); }
+      catch (error) { toast('No se pudo borrar del móvil'); console.warn('No se pudo borrar del móvil:', error); return; }
+      if (!where) return;
+    }
+    if (!photo.folder) {
+      if (where === 'app' && !(await ask({ title: '¿Borrar esta foto?', message: 'No se puede recuperar después.', ok: 'Borrar', cancel: 'Cancelar', danger: true }))) return;
+      try { await PhotosStore.del(photo.id); }
+      catch (error) { toast('No se pudo borrar la foto'); console.warn('No se pudo borrar la foto:', error); return; }
+    } else if (where === 'app') window.PhotoFolderUI.hide(photo.uri);
+    popLayer(); await renderPhotos(); toast('Foto borrada');
+  }
+  async function detailUrl(photo, img) {
+    if (!photo.folder) return;
+    try { const full = await window.PhotoFolderUI.fullBlob(photo); img.src = URL.createObjectURL(full); }
+    catch (error) { console.warn('Se ve la miniatura: no se pudo leer la foto entera', error); }
+  }
   function openPhoto(photo) {
     const page = openPage(), url = URL.createObjectURL(photo.blob), weight = Photos.weightForDate(entries, photo.date);
-    page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-photo-back>${backIcon}</button><div class="page-bar-title"><b>${postureName(photo.posture)}</b><small>${fmtD(F.dayMonYear, photo.date)}</small></div><span></span></div>
-      <div class="page-body"><img class="photo-detail-image" src="${url}" alt="${postureName(photo.posture)}"><p class="fine photo-detail-info">${weight ? `${fmtKg(weight.kg)} kg${weight.exact ? '' : ` · peso del ${fmtD(F.dayMon, weight.date)}`}` : 'Sin peso registrado cerca de esta fecha'}</p><div class="photo-actions"><button class="btn btn-secondary" data-photo-edit>Cambiar fecha o postura</button><button class="btn btn-danger" data-photo-delete>Borrar foto</button></div></div>`;
+    page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-photo-back>${backIcon}</button><div class="page-bar-title"><b>${photo.folder ? '📁 ' : ''}${postureName(photo.posture)}</b><small>${fmtD(F.dayMonYear, photo.date)}</small></div><span></span></div>
+      <div class="page-body"><img class="photo-detail-image" src="${url}" alt="${postureName(photo.posture)}"><p class="fine photo-detail-info">${weight ? `${fmtKg(weight.kg)} kg${weight.exact ? '' : ` · peso del ${fmtD(F.dayMon, weight.date)}`}` : 'Sin peso registrado cerca de esta fecha'}</p><div class="photo-actions"><button class="btn btn-secondary" data-photo-edit>${photo.folder ? 'Elegir postura' : 'Cambiar fecha o postura'}</button><button class="btn btn-danger" data-photo-delete>Borrar foto</button></div></div>`;
     page.onClose = () => setTimeout(() => URL.revokeObjectURL(url), 500);
     page.el.addEventListener('click', async event => {
       if (event.target.closest('[data-photo-back]')) { popLayer(); return; }
-      if (event.target.closest('[data-photo-edit]')) return photoForm({ photo, onSaved: () => popLayer() });
-      if (!event.target.closest('[data-photo-delete]')) return;
-      const ok = await ask({ title: '¿Borrar esta foto?', message: 'No se puede recuperar después.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
-      if (!ok) return;
-      try { await PhotosStore.del(photo.id); }
-      catch (error) { toast('No se pudo borrar la foto'); console.warn('No se pudo borrar la foto:', error); return; }
-      popLayer(); await renderPhotos(); toast('Foto borrada');
+      if (event.target.closest('[data-photo-edit]')) return photo.folder ? folderPosture(photo) : photoForm({ photo, onSaved: () => popLayer() });
+      if (event.target.closest('[data-photo-delete]')) removePhoto(photo);
     });
+    detailUrl(photo, page.el.querySelector('.photo-detail-image'));
   }
 
   $('#photos-section').addEventListener('click', event => {

@@ -53,8 +53,10 @@
         <span class="ba-text"><b id="ba-gym-title">Empezar entrenamiento</b><small id="ba-gym-sub">Elige una rutina o empieza vacío</small></span>
       </button>
     </div>
+    <div id="home-apk"></div>
     <div id="home-quick"></div>
     <div id="home-diet"></div>
+    <div id="home-steps"></div>
   </section>
 
   <!-- PESO -->
@@ -116,6 +118,7 @@
         <input id="photo-file" type="file" accept="image/*" hidden>
         <div class="photos-actions"><button class="btn btn-primary" data-photos-add>＋ Añadir foto</button><button class="btn btn-secondary" data-photos-compare>Comparar</button></div>
         <p class="fine center">Las fotos se guardan solo en este móvil. No van en la copia completa: guárdalas con Ajustes → Copias de seguridad → «Exportar fotos (ZIP)».</p>
+        <div id="photos-folder" class="photos-folder"></div>
         <div id="photos-calendar" class="cal-card"></div>
         <div id="photos-gallery"></div>
       </section>
@@ -238,6 +241,11 @@
             <button data-theme-opt="auto">Automático</button>
           </div>
         </div>
+      </details>
+
+      <details class="settings-block" id="settings-health">
+        <summary><span>Health Connect</span><small>Pesos, pasos y actividades de otras apps</small></summary>
+        <div class="settings-content card list-card" id="health-box"></div>
       </details>
 
       <details class="settings-block" id="settings-backup">
@@ -400,6 +408,10 @@
 <script src="weight-extras.js"></script>
 <script src="chart-ranges.js"></script>
 <script src="gymcalc.js"></script>
+<script src="warmup.js"></script>
+<script src="warmup-ui.js"></script>
+<script src="exercise-records.js"></script>
+<script src="plateau.js"></script>
 <script src="gym.js"></script>
 <script src="gym-rest-state.js"></script>
 <script src="gym-active-backup.js"></script>
@@ -411,7 +423,11 @@
 <script src="muscle-pop.js"></script>
 <script src="exercise-guide.js"></script>
 <script src="exercise-tabs.js"></script>
+<script src="exercise-insights.js"></script>
 <script src="exercise-catalog.js"></script>
+<script src="exercise-images.js"></script>
+<script src="exercise-image-match.js"></script>
+<script src="exercise-thumbs.js"></script>
 <script src="exercise-regions.js"></script>
 <script src="exercise-picker-search.js"></script>
 <script src="exercise-picker-filters.js"></script>
@@ -423,19 +439,36 @@
 <script src="geo.js"></script>
 <script src="gpx.js"></script>
 <script src="run-stats.js"></script>
+<script src="intervals.js"></script>
+<script src="run-predict.js"></script>
+<script src="run-compare.js"></script>
+<script src="shoes.js"></script>
+<script src="route-plan.js"></script>
 <script src="routine-history.js"></script>
 <script src="gym-routine-page.js"></script>
+<script src="routine-templates.js"></script>
+<script src="routine-templates-ui.js"></script>
 <script src="gym-exercise-picker.js"></script>
 <script src="gym-muscle-search.js"></script>
 <script src="run-ui.js"></script>
 <script src="run-activity.js"></script>
 <script src="run-record.js"></script>
+<script src="run-native-gps.js"></script>
+<script src="run-intervals-ui.js"></script>
+<script src="run-insights.js"></script>
+<script src="run-shoes-ui.js"></script>
+<script src="map-view.js"></script>
+<script src="run-routes-ui.js"></script>
 <script src="foods.js"></script>
 <script src="prepared-foods.js"></script>
 <script src="diet.js"></script>
 <script src="diet-adjustment.js"></script>
 <script src="diet-adjustment-ui.js"></script>
 <script src="activity-ui.js"></script>
+<script src="health-import.js"></script>
+<script src="health-ui.js"></script>
+<script src="apk-version.js"></script>
+<script src="apk-notice.js"></script>
 <script src="body.js"></script>
 <script src="photos-store.js"></script>
 <script src="photos.js"></script>
@@ -444,6 +477,7 @@
 <script src="photos-compare.js"></script>
 <script src="photos-zip.js"></script>
 <script src="photos-backup.js"></script>
+<script src="photo-folder.js"></script>
 <script src="native.js"></script>
 <script src="info-hints-data.js"></script>
 <script src="info-hints.js"></script>

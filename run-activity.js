@@ -5,8 +5,9 @@
 window.RunActivity = (() => {
   const W = 320, H = 220;
   // Proyección sencilla (equirrectangular) del recorrido dentro de un rectángulo con margen.
-  function routeSVG(points) {
-    const pts = Geo.simplify(points, 4), b = Geo.bounds(pts);
+  // me: tu posición durante una carrera con ruta (punto aparte, sin marcas de salida y llegada).
+  function routeSVG(points, me = null) {
+    const pts = Geo.simplify(points, 4), b = Geo.bounds(me ? [...pts, me] : pts);
     const cos = Math.cos(((b.minLat + b.maxLat) / 2) * Math.PI / 180);
     const w = Math.max(1e-9, (b.maxLon - b.minLon) * cos), h = Math.max(1e-9, b.maxLat - b.minLat);
     const k = Math.min((W - 24) / w, (H - 24) / h), ox = (W - w * k) / 2, oy = (H - h * k) / 2;
@@ -14,7 +15,7 @@ window.RunActivity = (() => {
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${xy(p).join(' ')}`).join('');
     const [sx, sy] = xy(pts[0]), [ex, ey] = xy(pts[pts.length - 1]);
     return `<svg class="run-route" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dibujo del recorrido"><path d="${d}" class="run-line"/>
-      <circle cx="${sx}" cy="${sy}" r="6" class="run-start"><title>Salida</title></circle><circle cx="${ex}" cy="${ey}" r="6" class="run-end"><title>Llegada</title></circle></svg>`;
+      <circle cx="${sx}" cy="${sy}" r="6" class="run-start"><title>Salida</title></circle>${me ? `<circle cx="${xy(me)[0]}" cy="${xy(me)[1]}" r="8" class="run-me"><title>Estás aquí</title></circle>` : `<circle cx="${ex}" cy="${ey}" r="6" class="run-end"><title>Llegada</title></circle>`}</svg>`;
   }
   // Línea sencilla x → y (perfil de altitud o ritmo por tramo).
   function lineSVG(rows, label, fmtY, invert = false) {
@@ -56,7 +57,7 @@ window.RunActivity = (() => {
     return `<div class="page-bar"><button class="icon-btn" data-ra="back" aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>${esc(w.title)}</b><small>${RunUI.typeOf(t.type).label}</small></div><button class="icon-btn" data-ra="menu" aria-label="Más opciones">${dotsIcon}</button></div>
       <div class="page-body run-page">${routeSVG(pts)}${summaryHTML(t, a, w)}
       ${lineSVG(alt, 'Altitud', v => `${Math.round(v)} m`)}${pace.length > 1 ? lineSVG(pace, 'Ritmo por ' + kmUnit(), v => RunUI.fmtPace(v).replace(/ min.*/, ''), true) : ''}
-      ${splitsHTML(a)}${effortsHTML(t)}
+      ${window.RunIntervals?.tableHTML(t, pts) || ''}${splitsHTML(a)}${effortsHTML(t)}
       <button class="btn btn-secondary btn-block" data-ra="share">Compartir resumen</button></div>`;
   }
 
@@ -103,8 +104,10 @@ window.RunActivity = (() => {
       if (a === 'back') popLayer();
       else if (a === 'share') share(t, w);
       else if (a === 'menu') {
-        const v = await actionSheet(w.title, [{ label: 'Exportar GPX', sub: 'Para subirlo a Strava u otra app', value: 'gpx' }, { label: 'Ver como entreno', value: 'wk' }, { label: 'Borrar actividad', value: 'del', danger: true }]);
-        if (v === 'gpx') exportGpx(t);
+        const v = await actionSheet(w.title, [{ label: 'Comparar con…', sub: 'Otra actividad de distancia parecida', value: 'cmp' }, ...(window.RunShoes?.menuItems(t) || []), { label: 'Exportar GPX', sub: 'Para subirlo a Strava u otra app', value: 'gpx' }, { label: 'Ver como entreno', value: 'wk' }, { label: 'Borrar actividad', value: 'del', danger: true }]);
+        if (v === 'cmp') RunInsights.compare(t.id);
+        else if (v === 'shoe') RunShoes.choose(t);
+        else if (v === 'gpx') exportGpx(t);
         else if (v === 'wk') openWorkoutDetail(w.id);
         else if (v === 'del') remove(t, w);
       }

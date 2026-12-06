@@ -9,6 +9,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(TrackingNativePlugin.class);
+        registerPlugin(PhotoFolderPlugin.class);
+        registerPlugin(GpsBridgePlugin.class);
+        registerPlugin(HealthBridgePlugin.class);
         super.onCreate(savedInstanceState);
         handleAction(getIntent());
     }

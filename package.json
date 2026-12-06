@@ -1,6 +1,6 @@
 {
   "name": "tracking",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "private": true,
   "description": "Tracking: registro de peso, entrenamientos y dieta (app Android con Capacitor)",
   "scripts": {
