@@ -7,6 +7,7 @@
   'use strict';
 
   const POSTURES = ['frente', 'perfil', 'espalda'];
+  const ORDER = [...POSTURES, 'sin'];      // 'sin': foto de la carpeta del móvil aún sin postura (C18d)
   const dayIndex = iso => {
     if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return NaN;
     const idx = Math.floor(Date.parse(`${iso}T00:00:00Z`) / 864e5);
@@ -15,12 +16,12 @@
   function groupByDate(photos) {
     const groups = new Map();
     for (const photo of photos) {
-      if (!Number.isFinite(dayIndex(photo.date)) || !POSTURES.includes(photo.posture)) continue;
+      if (!Number.isFinite(dayIndex(photo.date)) || !ORDER.includes(photo.posture)) continue;
       if (!groups.has(photo.date)) groups.set(photo.date, []);
       groups.get(photo.date).push(photo);
     }
     return [...groups].sort(([a], [b]) => b.localeCompare(a)).map(([date, items]) => ({
-      date, photos: items.sort((a, b) => POSTURES.indexOf(a.posture) - POSTURES.indexOf(b.posture)),
+      date, photos: items.sort((a, b) => ORDER.indexOf(a.posture) - ORDER.indexOf(b.posture)),
     }));
   }
   function weightForDate(weights, date) {
@@ -68,5 +69,16 @@
   const photoId = (date, posture) => `${date}_${posture}`;
   const filename = (date, posture) => `${photoId(date, posture)}.jpg`;
 
-  return { POSTURES, groupByDate, weightForDate, photoId, filename, coverByDate, countIn, datesFor, defaultComparison, differences };
+  /* Fotos de la carpeta del móvil (C18d) que no están ya en la app: mismo nombre de archivo, o misma fecha y tamaño.
+     folder: [{ uri, name, date, size }]; meta: { uri: { posture, hidden } } elegido por el usuario. */
+  function folderPhotos(appPhotos, folder, meta = {}) {
+    const names = new Set(appPhotos.map(p => filename(p.date, p.posture)));
+    const sizes = new Set(appPhotos.filter(p => p.blob && p.blob.size).map(p => `${p.date}|${p.blob.size}`));
+    return (folder || []).filter(f => f && Number.isFinite(dayIndex(f.date)) && !(meta[f.uri] && meta[f.uri].hidden))
+      .filter(f => !names.has(f.name) && !sizes.has(`${f.date}|${f.size}`))
+      .map(f => ({ id: `folder:${f.uri}`, folder: true, uri: f.uri, name: f.name, size: f.size, date: f.date,
+        posture: (meta[f.uri] && POSTURES.includes(meta[f.uri].posture)) ? meta[f.uri].posture : 'sin' }));
+  }
+
+  return { POSTURES, folderPhotos, groupByDate, weightForDate, photoId, filename, coverByDate, countIn, datesFor, defaultComparison, differences };
 });

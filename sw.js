@@ -5,6 +5,7 @@ const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './photo-folder.js',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './run-routes-ui.js',

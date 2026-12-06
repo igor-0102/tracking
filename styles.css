@@ -1092,3 +1092,6 @@ button.pr-row:last-child { border-bottom: 0; }
 .route-live.off small { color: #f4a23b; font-weight: 700; }
 .run-me { fill: #f4a23b; stroke: #fff; stroke-width: 3; }
 .leaflet-container { font: inherit; }
+.photos-folder { margin: 10px 0; }
+.folder-row { display: flex; align-items: center; gap: 8px; }
+.folder-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

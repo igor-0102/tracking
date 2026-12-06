@@ -63,3 +63,28 @@ test('diferencias de peso y medidas entre dos fechas', () => {
   assert.deepEqual(d.measures, [{ key: 'cintura', cm: -2.5 }, { key: 'brazo', cm: 0 }]);
   assert.equal(Photos.differences([], [], '2026-01-01', '2026-02-01').kg, null);
 });
+
+test('folderPhotos: quita las que ya están en la app y marca sin postura', () => {
+  const app = [{ date: '2026-03-01', posture: 'frente', blob: { size: 500 } }];
+  const folder = [
+    { uri: 'u1', name: '2026-03-01_frente.jpg', date: '2026-03-01', size: 999 },   // mismo nombre
+    { uri: 'u2', name: 'IMG_1.jpg', date: '2026-03-01', size: 500 },                // misma fecha y tamaño
+    { uri: 'u3', name: 'IMG_2.jpg', date: '2026-03-02', size: 700 },
+    { uri: 'u4', name: 'IMG_3.jpg', date: 'mal', size: 1 },
+  ];
+  const out = Photos.folderPhotos(app, folder);
+  assert.deepEqual(out.map(p => [p.uri, p.posture, p.folder]), [['u3', 'sin', true]]);
+});
+
+test('folderPhotos: respeta la postura elegida y las ocultas', () => {
+  const folder = [{ uri: 'a', name: 'a.jpg', date: '2026-03-02', size: 1 }, { uri: 'b', name: 'b.jpg', date: '2026-03-03', size: 2 }];
+  const out = Photos.folderPhotos([], folder, { a: { posture: 'perfil' }, b: { hidden: true } });
+  assert.deepEqual(out.map(p => [p.uri, p.posture]), [['a', 'perfil']]);
+  const groups = Photos.groupByDate(out);
+  assert.equal(groups.length, 1);
+});
+
+test('groupByDate acepta fotos sin postura y las pone al final', () => {
+  const g = Photos.groupByDate([{ id: 'x', date: '2026-01-01', posture: 'sin' }, { id: 'y', date: '2026-01-01', posture: 'frente' }]);
+  assert.deepEqual(g[0].photos.map(p => p.id), ['y', 'x']);
+});
