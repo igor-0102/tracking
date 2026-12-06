@@ -947,3 +947,8 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 /* Actividad personalizada (activity-ui.js) */
 .act-q { display: block; margin: 14px 0 6px; }
 .act-seg button { min-width: 0; padding-left: 2px; padding-right: 2px; }
+
+/* Mapa de músculos del buscador (C25): elegidas más vivas y con brillo; chips debajo */
+.muscle-map-pane .body-map .mu.on { fill: #ff3b30; filter: drop-shadow(0 0 2.5px rgba(255, 59, 48, .75)); }
+.muscle-chips { justify-content: center; align-items: center; margin: 0; }
+.muscle-chips .link { padding: 0 6px; min-height: 34px; }

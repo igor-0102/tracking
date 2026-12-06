@@ -23,8 +23,9 @@
       pane.innerHTML = BodyMap.svg(view, { primary: [...selected], tappable: true, label: view === 'front' ? 'Frente' : 'Espalda' });
     });
     root.querySelectorAll('[data-muscle-side]').forEach(button => button.classList.toggle('on', button.dataset.muscleSide === side));
-    root.querySelector('#muscle-selected').textContent = selected.size
-      ? `Zonas elegidas: ${[...selected].map(region => BodyMap.REGIONS[region]).join(', ')}` : 'Aún no has elegido ninguna zona.';
+    root.querySelector('#muscle-selected').innerHTML = selected.size
+      ? `<div class="chips muscle-chips">${[...selected].map(region => `<button class="chip chip-s" data-chip-region="${region}" aria-label="Quitar ${esc(BodyMap.REGIONS[region])}">${esc(BodyMap.REGIONS[region])} ✕</button>`).join('')}${selected.size > 1 ? '<button class="link" data-chip-clear>Borrar todo</button>' : ''}</div>`
+      : 'Aún no has elegido ninguna zona.';
   }
 
   function exerciseRows(query) {
@@ -59,6 +60,7 @@
     if (!Object.hasOwn(BodyMap.REGIONS, region)) return;
     selected.has(region) ? selected.delete(region) : selected.add(region);
     drawMaps(); renderResults();
+    window.MusclePop?.pop(root, region);
   }
 
   function showCatalog(item) {
@@ -84,6 +86,9 @@
     if (sideButton) { side = sideButton.dataset.muscleSide; drawMaps(); return; }
     const zone = event.target.closest('[data-region]');
     if (zone) { toggleRegion(zone.dataset.region); return; }
+    const chip = event.target.closest('[data-chip-region]');
+    if (chip) { toggleRegion(chip.dataset.chipRegion); return; }
+    if (event.target.closest('[data-chip-clear]')) { selected.clear(); drawMaps(); renderResults(); return; }
     const own = event.target.closest('[data-own-id]');
     if (own) { openExercise(own.dataset.ownId); return; }
     const item = catalog.exercises.find(exercise => exercise.id === event.target.closest('[data-catalog-id]')?.dataset.catalogId);

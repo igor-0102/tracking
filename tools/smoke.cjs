@@ -140,6 +140,8 @@ async function muscleSearchFlow(page) {
   const rows = await page.locator('#muscle-search-results .muscle-exercise-row').count();
   if (rows < 2) fail(`buscar por músculo: al tocar una zona solo salen ${rows} ejercicios`);
   else ok(`buscar por músculo: al tocar una zona salen ${rows} ejercicios`);
+  if (!(await page.locator('#muscle-selected [data-chip-region]').count())) fail('buscar por músculo: la zona elegida no sale como chip');
+  else ok('buscar por músculo: la zona elegida sale como chip');
   await checkWidth(page, 'buscar por músculo');
 }
 
