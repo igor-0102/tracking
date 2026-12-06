@@ -250,296 +250,7 @@ async function gymStartMenu() {
   if (v) startWorkout(v);
 }
 
-/* ================= Entreno en curso / edición ================= */
-let wkPage = null;          // página abierta del entreno
-let wkMode = 'active';      // 'active' | 'edit'
-let wkData = null;          // G.active o copia de un entreno para editar
-
-function openActive() {
-  if (!G.active) return;
-  openWorkoutEditor(G.active, 'active');
-}
-function openWorkoutEditor(data, mode) {
-  wkMode = mode;
-  wkData = data;
-  wkPage = openPage('wk-page');
-  wkPage.onClose = () => { wkPage = null; renderActiveBar(); };
-  renderWk();
-  wkPage.el.addEventListener('click', wkClick);
-  wkPage.el.addEventListener('input', wkInput);
-  wkPage.el.addEventListener('change', wkChange);
-  wkPage.el.addEventListener('keydown', wkKey);
-  renderActiveBar();
-}
-
-function setLabel(ex, i) {
-  const s = ex.sets[i];
-  if (s.type !== 'normal') return SET_TYPES[s.type].short;
-  let n = 0;
-  for (let k = 0; k <= i; k++) if (ex.sets[k].type === 'normal') n++;
-  return String(n);
-}
-function exCardHTML(ex, idx) {
-  const prev = prevSetsFor(ex.exId, wkMode === 'edit' ? wkData.id : null) || [];
-  const rows = ex.sets.map((s, i) => {
-    const p = prev[i];
-    return `<div class="set-row${s.done ? ' done' : ''}${s.pr ? ' pr' : ''}" data-ex="${idx}" data-set="${i}">
-      <button class="set-lbl t-${s.type}" data-act="set-menu">${setLabel(ex, i)}</button>
-      <button class="set-prev" data-act="use-prev">${p ? esc(fmtSet(p)) : '—'}</button>
-      ${GymUnits.setInputs(ex, s, p)}
-      <button class="set-chk" data-act="check" aria-label="Serie hecha">${checkIcon}</button>
-    </div>`;
-  }).join('');
-  return `<div class="card ex-card${ex.sup ? ' sup' : ''}" data-ex="${idx}"${supAttr(ex)}>
-    <div class="ex-head">
-      <button class="ex-name" data-act="ex-open">${window.ExerciseThumb?.byId(ex.exId) || ''}${esc(exName(ex.exId))}</button>
-      <button class="icon-btn icon-btn-sm" data-act="ex-menu" aria-label="Opciones">${dotsIcon}</button>
-    </div>
-    ${ex.showNotes || ex.notes ? `<textarea class="ex-notes" data-act="notes" rows="1" placeholder="Notas del ejercicio">${esc(ex.notes || '')}</textarea>` : ''}
-    ${exExtrasHTML(ex)}
-    <div class="set-head">${GymUnits.setHeadings(ex.exId)}</div>
-    ${rows}
-    <button class="btn btn-ghost btn-block btn-small add-set" data-act="add-set">＋ Añadir serie</button>
-  </div>`;
-}
-function renderWk() {
-  if (!wkPage) return;
-  const d = wkData;
-  const isActive = wkMode === 'active';
-  const done = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
-  const vol = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done && s.type !== 'warmup').reduce((b, s) => b + setVol(s), 0), 0);
-  const scroll = wkPage.el.querySelector('.page-body') ? wkPage.el.querySelector('.page-body').scrollTop : 0;
-  wkPage.el.innerHTML = `
-    <div class="page-bar">
-      <button class="icon-btn" data-act="wk-min" aria-label="${isActive ? 'Minimizar' : 'Cancelar'}">${isActive ? downIcon : backIcon}</button>
-      <div class="page-bar-title">
-        <input class="wk-title" data-act="title" value="${esc(d.title)}" aria-label="Nombre del entreno">
-        <small>${isActive ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatWeight(vol)} ${GymUnits.unitFor('weight')} · ${done} series</small>
-      </div>
-      <button class="btn btn-small btn-primary" data-act="wk-finish">${isActive ? 'Terminar' : 'Guardar'}</button>
-    </div>
-    <div class="page-body">
-      ${d.exercises.map(exCardHTML).join('')}
-      <button class="btn btn-secondary btn-block" data-act="add-ex">＋ Añadir ${d.exercises.length ? 'ejercicio' : 'primer ejercicio'}</button>
-      ${isActive ? '<button class="btn btn-danger-ghost btn-block" data-act="wk-discard">Descartar entreno</button>' : ''}
-      <div style="height:120px"></div>
-    </div>`;
-  wkPage.el.querySelector('.page-body').scrollTop = scroll;
-}
-function updateWkHeader() {
-  if (!wkPage) return;
-  const small = wkPage.el.querySelector('.page-bar-title small');
-  const d = wkData;
-  const done = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
-  const vol = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done && s.type !== 'warmup').reduce((b, s) => b + setVol(s), 0), 0);
-  if (small) small.innerHTML = `${wkMode === 'active' ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatWeight(vol)} ${GymUnits.unitFor('weight')} · ${done} series`;
-}
-const wkChanged = () => { if (wkMode === 'active') saveActive(); };
-
-function wkInput(e) {
-  const t = e.target;
-  if (t.matches('.set-in')) {
-    const row = t.closest('.set-row');
-    const s = wkData.exercises[+row.dataset.ex].sets[+row.dataset.set];
-    GymUnits.updateSet(s, t.dataset.f, t.value);
-    if (s.done) updateWkHeader();
-    wkChanged();
-  } else if (t.dataset.act === 'notes') {
-    wkData.exercises[+t.closest('.ex-card').dataset.ex].notes = t.value;
-    wkChanged();
-  } else if (t.dataset.act === 'title') {
-    wkData.title = t.value;
-    wkChanged();
-  }
-}
-function wkChange(e) {
-  if (e.target.dataset.act === 'title') { wkData.title = e.target.value.trim() || 'Entreno'; wkChanged(); renderActiveBar(); }
-}
-
-async function wkClick(e) {
-  const b = e.target.closest('[data-act]');
-  if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
-  const act = b.dataset.act;
-  const card = b.closest('[data-ex]');
-  const ex = card ? wkData.exercises[+card.dataset.ex] : null;
-  const row = b.closest('.set-row');
-  const si = row ? +row.dataset.set : -1;
-
-  if (act === 'wk-min') { popLayer(); return; }
-  if (act === 'wk-finish') { wkMode === 'active' ? finishWorkout() : saveEditedWorkout(); return; }
-  if (act === 'wk-discard') {
-    const ok = await ask({ title: '¿Descartar el entreno?', message: 'Se perderá todo lo apuntado en este entreno.', ok: 'Descartar', cancel: 'Seguir', danger: true });
-    if (!ok) return;
-    G.active = null; saveActive(true); stopRest(); popLayer(); renderActiveBar(); gymRenderAll();
-    toast('Entreno descartado');
-    return;
-  }
-  if (act === 'add-ex') {
-    const ids = await pickExercises();
-    if (ids && ids.length) { ids.forEach(id => wkData.exercises.push(newActiveEx(id))); wkChanged(); renderWk(); }
-    return;
-  }
-  if (!ex) return;
-  if (act === 'ex-open') { openExercise(ex.exId); return; }
-  if (act === 'add-set') {
-    const last = ex.sets[ex.sets.length - 1];
-    const prev = prevSetsFor(ex.exId) || [];
-    const p = prev[ex.sets.length];
-    ex.sets.push({ type: 'normal', kg: null, reps: null, done: wkMode === 'edit', ph: { kg: last ? (last.kg ?? last.ph?.kg ?? null) : p?.kg ?? null, reps: last ? (last.reps ?? last.ph?.reps ?? null) : p?.reps ?? null, km: last ? (last.km ?? last.ph?.km ?? null) : p?.km ?? null, sec: last ? (last.sec ?? last.ph?.sec ?? null) : p?.sec ?? null } });
-    wkChanged(); renderWk();
-    return;
-  }
-  if (act === 'ex-rest') {
-    const v = await pickRest(ex.rest ?? S.rest);
-    if (v == null) return;
-    ex.rest = v;
-    const e2 = exById.get(ex.exId); if (e2) { e2.rest = v; DB.put('exercises', e2); }
-    wkChanged(); renderWk();
-    return;
-  }
-  if (act === 'ex-menu') {
-    const i = +card.dataset.ex;
-    const lastKg = [...ex.sets].reverse().find(s => s.kg || s.ph?.kg);
-    const v = await actionSheet(exName(ex.exId), [
-      { label: ex.showNotes || ex.notes ? 'Ocultar notas' : 'Añadir nota', value: 'notes' },
-      { label: 'Calculadora de discos', value: 'plates' }, ...(window.GymWarmup?.menuItem(ex) || []),
-      ...(i > 0 ? [{ label: 'Subir', value: 'up' }] : []),
-      ...(i < wkData.exercises.length - 1 ? [{ label: 'Bajar', value: 'down' }] : []),
-      ...supMenuItems(i), { label: 'Reemplazar ejercicio', value: 'replace' },
-      { label: 'Quitar ejercicio', value: 'remove', danger: true },
-    ]);
-    if (v === 'notes') { ex.showNotes = !(ex.showNotes || ex.notes); if (!ex.showNotes) ex.notes = ''; }
-    else if (v === 'plates') { plateCalc(lastKg ? (lastKg.kg || lastKg.ph.kg) : null); return; } else if (v === 'warmup') return GymWarmup.add(ex);
-    else if (v === 'up' || v === 'down') { const j = v === 'up' ? i - 1 : i + 1; [wkData.exercises[i], wkData.exercises[j]] = [wkData.exercises[j], wkData.exercises[i]]; }
-    else if (v === 'replace') {
-      const ids = await pickExercises({ multi: false, title: 'Reemplazar por' });
-      if (!ids) return;
-      const n = newActiveEx(ids[0]);
-      n.sets = ex.sets.map((s, k) => ({ ...n.sets[k] || n.sets[n.sets.length - 1] || { type: 'normal', ph: {} }, type: s.type, done: false, kg: null, reps: null }));
-      wkData.exercises[i] = n;
-    } else if (v === 'remove') {
-      const ok = await ask({ title: 'Quitar ejercicio', message: `¿Quitar «${exName(ex.exId)}» de este entreno?`, ok: 'Quitar', cancel: 'Cancelar', danger: true });
-      if (!ok) return;
-      wkData.exercises.splice(i, 1);
-    } else if (v === 'sup-link' || v === 'sup-unlink') toggleSup(i, v);
-    else return;
-    wkChanged(); renderWk();
-    return;
-  }
-  if (act === 'sug') return applySug(ex, b);
-  if (si < 0) return;
-  const s = ex.sets[si];
-  if (act === 'set-menu') {
-    const v = await actionSheet(`Serie ${setLabel(ex, si)}`, [
-      ...Object.entries(SET_TYPES).map(([k, t]) => ({ label: t.label, value: k, on: s.type === k })),
-      { label: 'Borrar serie', value: 'del', danger: true },
-    ]);
-    if (!v) return;
-    if (v === 'del') ex.sets.splice(si, 1); else s.type = v;
-    wkChanged(); renderWk(); updateWkHeader();
-    return;
-  }
-  if (act === 'use-prev') {
-    const p = (prevSetsFor(ex.exId, wkMode === 'edit' ? wkData.id : null) || [])[si];
-    if (!p) return;
-    s.kg = p.kg ?? null; s.reps = p.reps ?? null; s.km = p.km ?? null; s.sec = p.sec ?? null;
-    wkChanged(); renderWk();
-    return;
-  }
-  if (act === 'check') checkSet(ex, +card.dataset.ex, si, row, false);
-}
-
-async function finishWorkout() {
-  const a = G.active;
-  const done = a.exercises.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0);
-  if (!done) {
-    const ok = await ask({ title: 'No has completado ninguna serie', message: 'Marca con ✓ las series que hayas hecho. ¿Quieres descartar el entreno?', ok: 'Descartar', cancel: 'Seguir', danger: true });
-    if (ok) { G.active = null; saveActive(true); stopRest(); popLayer(); renderActiveBar(); gymRenderAll(); }
-    return;
-  }
-  const pending = a.exercises.reduce((n, e) => n + e.sets.filter(s => !s.done).length, 0);
-  if (pending) {
-    const ok = await ask({ title: 'Terminar entreno', message: `Hay ${pending} ${pending === 1 ? 'serie sin marcar que se descartará' : 'series sin marcar que se descartarán'}.`, ok: 'Terminar', cancel: 'Seguir' });
-    if (!ok) return;
-  } else {
-    const ok = await ask({ title: '¿Terminar el entreno?', message: `Duración: ${fmtDur(Date.now() - a.start)}.`, ok: 'Terminar', cancel: 'Seguir' });
-    if (!ok) return;
-  }
-  const w = {
-    id: a.id, title: (a.title || '').trim() || 'Entreno', routineId: a.routineId || null, start: a.start, end: Date.now(), notes: a.notes || '',
-    exercises: a.exercises.map(e => ({ exId: e.exId, notes: e.notes || '', ...(e.sup ? { sup: e.sup } : {}), sets: e.sets.filter(s => s.done).map(s => ({ type: s.type, kg: s.kg || 0, reps: s.reps || 0, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) })).filter(e => e.sets.length),
-  };
-  const prs = workoutPRs(w);
-  await DB.put('workouts', w);
-  G.workouts.push(w);
-  gymDerive();
-  const restByEx = new Map(a.exercises.map(e => [e.exId, e.rest]));
-  G.active = null;
-  await saveActive(true);
-  stopRest();
-  popLayer();
-  renderActiveBar();
-  gymRenderAll();
-  setTimeout(() => showSummary(w, prs, restByEx), 280);
-}
-
-async function showSummary(w, prs, restByEx) {
-  const pg = openPage();
-  pg.el.innerHTML = `
-    <div class="page-bar"><span></span><div class="page-bar-title center"><b>¡Entreno completado!</b></div><button class="btn btn-small btn-primary" data-x>Hecho</button></div>
-    <div class="page-body">
-      <div class="summary-hero">
-        <div class="trophy">${prs.length ? '🏆' : '💪'}</div>
-        <h2>${esc(w.title)}</h2>
-        <p class="sub">${fmtWDate(w.start)}</p>
-      </div>
-      <div class="stats">
-        <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}</div><div class="sub">${GymUnits.unitFor('weight')}</div></div>
-        <div class="card stat"><div class="label">Series</div><div class="val">${wSetCount(w)}</div></div>
-      </div>${window.GymPortability?.buttonHTML(w.id) || ''}
-      ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}
-      <h3 class="section-title">Ejercicios</h3>
-      <div class="card list-wrap">${w.exercises.map(e => `<div class="pr-row"><span>${esc(exName(e.exId))}<small>${workSets(e.sets).length} series · mejor ${esc(fmtSet(bestSet(e.sets)))}</small></span></div>`).join('')}</div>
-    </div>`;
-  pg.el.querySelector('[data-x]').onclick = () => popLayer();
-  // ¿Actualizar la rutina?
-  const r = w.routineId && G.routines.find(x => x.id === w.routineId);
-  if (r) {
-    const sig = list => list.map(e => `${e.exId}:${e.sets.length}`).join('|');
-    if (sig(r.exercises) !== sig(w.exercises)) {
-      const ok = await ask({ title: `¿Actualizar «${r.name}»?`, message: 'Has cambiado ejercicios o series respecto a la rutina. ¿Guardo estos cambios en la rutina?', ok: 'Actualizar', cancel: 'No' });
-      if (ok) {
-        r.exercises = w.exercises.map(e => ({ exId: e.exId, rest: restByEx.get(e.exId) ?? null, ...(e.sup ? { sup: e.sup } : {}), sets: e.sets.map(s => ({ type: s.type, kg: s.kg, reps: s.reps, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) }));
-        await DB.put('routines', r);
-        gymRenderAll();
-        toast('Rutina actualizada');
-      }
-    }
-  }
-}
-function bestSet(sets) {
-  let b = sets[0];
-  for (const s of workSets(sets)) if (e1rm(s.kg, s.reps) > e1rm(b.kg, b.reps) || (b.type === 'warmup')) b = s;
-  return b || { kg: 0, reps: 0 };
-}
-
-async function saveEditedWorkout() {
-  const d = wkData;
-  const w = {
-    id: d.id, title: (d.title || '').trim() || 'Entreno', routineId: d.routineId || null, start: d.start, end: d.end, notes: d.notes || '',
-    exercises: d.exercises.map(e => ({ exId: e.exId, notes: e.notes || '', ...(e.sup ? { sup: e.sup } : {}), sets: e.sets.filter(s => s.done !== false).map(s => ({ type: s.type, kg: s.kg ?? s.ph?.kg ?? 0, reps: s.reps ?? s.ph?.reps ?? 0, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) })).filter(e => e.sets.length),
-  };
-  if (!w.exercises.length) return toast('El entreno no tiene ninguna serie');
-  await DB.put('workouts', w);
-  G.workouts = G.workouts.filter(x => x.id !== w.id);
-  G.workouts.push(w);
-  gymDerive();
-  popLayer();
-  gymRenderAll();
-  toast('Entreno guardado');
-  if (curDetail) setTimeout(() => { if (curDetail) renderDetail(w.id); }, 50);
-}
+/* Entreno en curso / edición: gym-workout.js */
 
 /* ================= Descanso ================= */
 let audioCtx = null;
@@ -646,6 +357,49 @@ $('#gym-rutinas').addEventListener('click', async e => {
 });
 
 /* --- Editor de rutinas --- */
+function routineExHTML(e, i, n) {
+  return `<div class="card r-ex" data-i="${i}">
+    <div class="ex-head"><b>${esc(exName(e.exId))}</b>
+      <span class="r-tools">
+        <button class="icon-btn icon-btn-sm" data-r="up" aria-label="Subir ejercicio" ${i ? '' : 'disabled'}>↑</button>
+        <button class="icon-btn icon-btn-sm" data-r="down" aria-label="Bajar ejercicio" ${i < n - 1 ? '' : 'disabled'}>↓</button>
+        <button class="icon-btn icon-btn-sm danger" data-r="del" aria-label="Quitar ejercicio">✕</button>
+      </span></div>
+    <div class="r-row"><span>Series</span><span class="stepper"><button data-r="minus" aria-label="Una serie menos">−</button><b>${e.sets.length}</b><button data-r="plus" aria-label="Una serie más">＋</button></span></div>
+    <div class="r-row"><span>Descanso</span><button class="pill-btn" data-r="rest">${fmtRest(e.rest ?? (exById.get(e.exId) || {}).rest ?? S.rest)}</button></div>
+  </div>`;
+}
+async function routineSave(data) {
+  data.name = data.name.trim();
+  if (!data.name) return toast('Ponle un nombre a la rutina');
+  if (!data.exercises.length) return toast('Añade al menos un ejercicio');
+  G.routines = G.routines.filter(x => x.id !== data.id);
+  G.routines.push(data);
+  await DB.put('routines', data);
+  gymDerive(); gymRenderAll(); popLayer(); toast('Rutina guardada');
+}
+async function routineAddExercises(data) {
+  const ids = await pickExercises();
+  if (!ids) return false;
+  const blank = () => ({ type: 'normal', kg: null, reps: null });
+  ids.forEach(id => {
+    const prev = prevSetsFor(id);
+    data.exercises.push({ exId: id, rest: null, sets: prev ? prev.map(s => ({ type: s.type, kg: s.kg, reps: s.reps })) : [blank(), blank(), blank()] });
+  });
+  return true;
+}
+// Botones de un ejercicio de la rutina; devuelve true si hay que redibujar.
+async function routineExAction(a, data, i) {
+  const ex = data.exercises[i];
+  if (!ex) return false;
+  if (a === 'up' || a === 'down') { const j = a === 'up' ? i - 1 : i + 1; [data.exercises[i], data.exercises[j]] = [data.exercises[j], data.exercises[i]]; }
+  else if (a === 'del') data.exercises.splice(i, 1);
+  else if (a === 'plus') ex.sets.push({ ...(ex.sets[ex.sets.length - 1] || { type: 'normal', kg: null, reps: null }) });
+  else if (a === 'minus') { if (ex.sets.length > 1) ex.sets.pop(); }
+  else if (a === 'rest') { const v = await pickRest(ex.rest ?? S.rest); if (v == null) return false; ex.rest = v; }
+  else return false;
+  return true;
+}
 function editRoutine(r) {
   const data = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', order: G.routines.length, exercises: [] };
   const pg = openPage();
@@ -658,16 +412,7 @@ function editRoutine(r) {
       </div>
       <div class="page-body">
         <input class="big-name" id="r-name" placeholder="Nombre de la rutina" value="${esc(data.name)}">
-        ${data.exercises.map((e, i) => `<div class="card r-ex" data-i="${i}">
-          <div class="ex-head"><b>${esc(exName(e.exId))}</b>
-            <span class="r-tools">
-              <button class="icon-btn icon-btn-sm" data-r="up" aria-label="Subir ejercicio" ${i ? '' : 'disabled'}>↑</button>
-              <button class="icon-btn icon-btn-sm" data-r="down" aria-label="Bajar ejercicio" ${i < data.exercises.length - 1 ? '' : 'disabled'}>↓</button>
-              <button class="icon-btn icon-btn-sm danger" data-r="del" aria-label="Quitar ejercicio">✕</button>
-            </span></div>
-          <div class="r-row"><span>Series</span><span class="stepper"><button data-r="minus" aria-label="Una serie menos">−</button><b>${e.sets.length}</b><button data-r="plus" aria-label="Una serie más">＋</button></span></div>
-          <div class="r-row"><span>Descanso</span><button class="pill-btn" data-r="rest">${fmtRest(e.rest ?? (exById.get(e.exId) || {}).rest ?? S.rest)}</button></div>
-        </div>`).join('')}
+        ${data.exercises.map((e, i) => routineExHTML(e, i, data.exercises.length)).join('')}
         <button class="btn btn-secondary btn-block" data-r="add">＋ Añadir ejercicios</button>
         <div style="height:60px"></div>
       </div>`;
@@ -677,32 +422,10 @@ function editRoutine(r) {
   pg.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
-    const a = b.dataset.r;
-    const i = +((b.closest('[data-i]') || {}).dataset?.i ?? -1);
-    const ex = data.exercises[i];
-    if (a === 'cancel') popLayer();
-    else if (a === 'save') {
-      data.name = data.name.trim();
-      if (!data.name) return toast('Ponle un nombre a la rutina');
-      if (!data.exercises.length) return toast('Añade al menos un ejercicio');
-      G.routines = G.routines.filter(x => x.id !== data.id);
-      G.routines.push(data);
-      await DB.put('routines', data);
-      gymDerive(); gymRenderAll(); popLayer(); toast('Rutina guardada');
-    } else if (a === 'add') {
-      const ids = await pickExercises();
-      if (!ids) return;
-      ids.forEach(id => {
-        const prev = prevSetsFor(id);
-        data.exercises.push({ exId: id, rest: null, sets: prev ? prev.map(s => ({ type: s.type, kg: s.kg, reps: s.reps })) : [{ type: 'normal', kg: null, reps: null }, { type: 'normal', kg: null, reps: null }, { type: 'normal', kg: null, reps: null }] });
-      });
-      draw();
-    } else if (!ex) return;
-    else if (a === 'up' || a === 'down') { const j = a === 'up' ? i - 1 : i + 1; [data.exercises[i], data.exercises[j]] = [data.exercises[j], data.exercises[i]]; draw(); }
-    else if (a === 'del') { data.exercises.splice(i, 1); draw(); }
-    else if (a === 'plus') { ex.sets.push({ ...(ex.sets[ex.sets.length - 1] || { type: 'normal', kg: null, reps: null }) }); draw(); }
-    else if (a === 'minus') { if (ex.sets.length > 1) ex.sets.pop(); draw(); }
-    else if (a === 'rest') { const v = await pickRest(ex.rest ?? S.rest); if (v != null) { ex.rest = v; draw(); } }
+    const a = b.dataset.r, i = +((b.closest('[data-i]') || {}).dataset?.i ?? -1);
+    if (a === 'cancel') return popLayer();
+    if (a === 'save') return routineSave(data);
+    if (a === 'add' ? await routineAddExercises(data) : await routineExAction(a, data, i)) draw();
   });
 }
 
@@ -842,90 +565,7 @@ $('#ex-list').addEventListener('click', async e => {
   if (b) openExercise(b.dataset.exid);
 });
 
-function openExercise(id) {
-  const ex = exById.get(id);
-  if (!ex) return;
-  const pg = openPage();
-  let metric = 'e1', range = 'all';
-  const sessions = () => (exHist.get(id) || []);
-  const draw = () => {
-    const ss = sessions();
-    const b = bests(id);
-    let maxRepsSet = null;
-    for (const { ex: e } of ss) for (const s of workSets(e.sets)) if (!maxRepsSet || (s.reps || 0) > maxRepsSet.reps) maxRepsSet = s;
-    const bestE1Set = (() => { let r = null; for (const { ex: e } of ss) for (const s of workSets(e.sets)) if (!r || e1rm(s.kg, s.reps) > e1rm(r.kg, r.reps)) r = s; return r; })();
-    pg.el.innerHTML = `
-      <div class="page-bar">
-        <button class="icon-btn" data-x="back">${backIcon}</button>
-        <div class="page-bar-title"><b>${esc(ex.name)}</b><small>${ex.muscle || ''} · ${ss.length} ${ss.length === 1 ? 'sesión' : 'sesiones'}</small></div>
-        <button class="icon-btn" data-x="menu">${dotsIcon}</button>
-      </div>
-      <div class="page-body">
-        ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}${window.GymRoutinePage?.exerciseAnalysisHTML(id) || ''}
-        ${ss.length ? `
-        <div class="stats stats-2">
-          <div class="card stat"><div class="label">Peso máximo</div><div class="val">${GymUnits.formatWeight(b.kg)} ${GymUnits.unitFor('weight')}</div></div>
-          <div class="card stat"><div class="label">1RM estimado</div><div class="val">${GymUnits.formatWeight(Math.round(b.e1 * 10) / 10)} ${GymUnits.unitFor('weight')}</div><div class="sub">${bestE1Set ? esc(fmtSet(bestE1Set)) : ''}</div></div>
-          <div class="card stat"><div class="label">Mejor serie</div><div class="val">${GymUnits.formatWeight(b.vol)} ${GymUnits.unitFor('weight')}</div><div class="sub">volumen (${GymUnits.unitFor('weight')} × reps)</div></div>
-          <div class="card stat"><div class="label">Máx. reps</div><div class="val">${b.reps}</div><div class="sub">${maxRepsSet ? esc(fmtSet(maxRepsSet)) : ''}</div></div>
-        </div>
-        ${exChartHTML(metric, range)}
-        <h3 class="section-title">Historial</h3>
-        ${ss.slice(0, 40).map(({ w, ex: e }) => `<div class="card ex-detail">
-          <div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>
-          ${e.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span><small class="sub">${s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${GymUnits.unitFor('weight')}` : ''}</small></div>`).join('')}
-        </div>`).join('')}
-        ${ss.length > 40 ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="40">Ver más sesiones (${ss.length - 40})</button>` : ''}
-        ` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
-        <div style="height:40px"></div>
-      </div>`;
-    exChartMount(pg.el, ss, metric, range, ex.name); window.ExerciseTabs?.apply(pg, id);
-  };
-  draw();
-  pg.el.addEventListener('click', async e => {
-    const m = e.target.closest('[data-m]'), xr = e.target.closest('[data-xr]');
-    if (m || xr) { if (m) metric = m.dataset.m; else range = xr.dataset.xr; draw(); return; }
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    if (b.dataset.x === 'back') popLayer();
-    else if (b.dataset.x === 'menu') {
-      const v = await actionSheet(ex.name, [
-        { label: 'Renombrar', value: 'rename' },
-        { label: `Grupo muscular: ${ex.muscle || 'Otro'}`, value: 'muscle' },
-        { label: `Descanso: ${fmtRest(ex.rest ?? S.rest)}`, value: 'rest' },
-        { label: 'Fusionar con otro ejercicio', sub: 'Une sus historiales (para nombres duplicados)', value: 'merge' },
-        { label: 'Borrar ejercicio', value: 'del', danger: true },
-      ]);
-      if (v === 'rename') {
-        const name = await promptText('Renombrar ejercicio', ex.name);
-        if (name && name.trim()) { ex.name = name.trim(); await DB.put('exercises', ex); gymDerive(); gymRenderAll(); draw(); }
-      } else if (v === 'muscle') {
-        const mm = await actionSheet('Grupo muscular', MUSCLES.map(x => ({ label: x, value: x, on: x === ex.muscle })));
-        if (mm) { ex.muscle = mm; await DB.put('exercises', ex); gymRenderAll(); draw(); }
-      } else if (v === 'rest') {
-        const r = await pickRest(ex.rest ?? S.rest);
-        if (r != null) { ex.rest = r; await DB.put('exercises', ex); draw(); }
-      } else if (v === 'merge') {
-        const ids = await pickExercises({ multi: false, title: `Fusionar «${ex.name}» con…` });
-        if (!ids || ids[0] === ex.id) return;
-        const target = exById.get(ids[0]);
-        const ok = await ask({ title: 'Fusionar ejercicios', message: `Todo el historial de «${ex.name}» pasará a «${target.name}» y «${ex.name}» desaparecerá.`, ok: 'Fusionar', cancel: 'Cancelar' });
-        if (!ok) return;
-        await mergeExercises(ex.id, target.id);
-        popLayer();
-        setTimeout(() => openExercise(target.id), 260);
-        toast('Ejercicios fusionados');
-      } else if (v === 'del') {
-        const used = sessions().length;
-        const ok = await ask({ title: `¿Borrar «${ex.name}»?`, message: used ? `Se quitará de ${used} entrenos y de tus rutinas. Si es un duplicado, mejor usa «Fusionar».` : 'Se quitará también de tus rutinas.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
-        if (!ok) return;
-        await deleteExercise(ex.id);
-        popLayer();
-        toast('Ejercicio borrado');
-      }
-    }
-  });
-}
+// Ficha de un ejercicio (openExercise): gym-exercise-page.js
 
 function promptText(title, value = '') {
   return new Promise(res => {
@@ -974,51 +614,14 @@ async function deleteExercise(id) {
   gymDerive(); gymRenderAll();
 }
 
-/* ================= Inicio ================= */
-function renderInicio() {
-  const sub = $('#ba-weight-sub');
-  if (sub) {
-    const last = entries[entries.length - 1];
-    sub.textContent = last ? `Último: ${fmtKg(last.kg)} kg · ${last.date === todayISO() ? 'hoy' : fmtD(F.dayMon, last.date)}` : 'Apunta tu peso de hoy';
-  }
-  const box = $('#home-quick');
-  if (!box) return;
-  let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
-  if (entries.length) {
-    const n = entries.length;
-    const lastT = D.trend[n - 1];
-    let k = -1;
-    for (let i = n - 1; i >= 0; i--) if (D.idx[i] <= D.idx[n - 1] - 30) { k = i; break; }
-    const d30 = k >= 0 ? lastT - D.trend[k] : null;
-    html += `<button class="card quick" data-goto="peso">
-      <div><div class="label">Peso · ${entries[n - 1].date === todayISO() ? 'hoy' : fmtD(F.dayMon, entries[n - 1].date)}</div><div class="quick-val">${fmtKg(entries[n - 1].kg)} kg</div><small class="sub">Media 7 días: ${fmt1(lastT)} kg</small></div>
-      <div class="quick-side">${d30 != null ? `<b class="${tone(d30)}">${fmtSigned(d30)}</b><small>30 días</small>` : ''}</div>${chevIcon}
-    </button>`;
-  }
-  const ws = weekStartMs(Date.now());
-  const week = G.workouts.filter(w => w.start >= ws);
-  if (G.workouts.length) {
-    const w = G.workouts[0];
-    html += `<button class="card quick" data-quick-w="${w.id}">
-      <div><div class="label">Último entreno</div><div class="quick-val">${esc(w.title)}</div><small class="sub">${fmtWDate(w.start)} · ${fmtDur(w.end - w.start)} · ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}</small></div>${chevIcon}
-    </button>
-    <div class="card quick">
-      <div><div class="label">Esta semana</div><div class="quick-val">${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</div><small class="sub">${GymUnits.formatWeight(week.reduce((a, w2) => a + wVolume(w2), 0))} ${GymUnits.unitFor('weight')} de volumen</small></div>
-    </div>`;
-  }
-  box.innerHTML = html;
-}
-$('#home-quick').addEventListener('click', e => {
-  const b = e.target.closest('[data-quick-w]');
-  if (b) openWorkoutDetail(b.dataset.quickW);
-});
+/* Inicio: home.js (renderInicio) */
 
 /* ================= Ajustes de entreno ================= */
 function renderGymSettings() {
   $('#set-rest').textContent = fmtRest(S.rest);
   $('#set-sound').checked = S.sound !== false;
   $('#set-bar').textContent = S.bar ? `${GymUnits.formatWeight(S.bar)} ${GymUnits.unitFor('weight')}` : 'Sin barra';
-  renderRestModeSetting(); GymUnits.updateControls();
+  renderRestModeSetting(); GymUnits.updateControls(); window.ExerciseBankPicker?.renderSetting();
 }
 $('#set-rest').addEventListener('click', async () => { const v = await pickRest(S.rest); if (v != null) { S.rest = v; saveSettings(); renderGymSettings(); } });
 $('#set-sound').addEventListener('change', e => { S.sound = e.target.checked; saveSettings(); if (S.sound) beep(); });
@@ -1052,181 +655,4 @@ async function gymWipe() {
   gymDerive();
 }
 
-/* ================= Importar CSV de Hevy ================= */
-function parseCSV(text) {
-  const rows = [];
-  let row = [], f = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
-      else f += c;
-    } else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(f); f = '';
-      if (row.length > 1 || row[0] !== '') rows.push(row);
-      row = [];
-    } else f += c;
-  }
-  if (f !== '' || row.length) { row.push(f); rows.push(row); }
-  return rows;
-}
-const MONTHS = { ene: 0, jan: 0, feb: 1, mar: 2, abr: 3, apr: 3, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, sep: 8, set: 8, oct: 9, nov: 10, dic: 11, dec: 11 };
-function parseHevyDate(s) {
-  s = String(s || '').trim().replace(/\sde\s/gi, ' ');
-  let m = s.match(/^(\d{1,2})\s+([^\s\d,]+)\s+(\d{4}),?\s+(\d{1,2}):(\d{2})/);
-  if (m) {
-    const mo = MONTHS[norm(m[2]).replace(/\./g, '').slice(0, 3)];
-    if (mo == null) return NaN;
-    return new Date(+m[3], mo, +m[1], +m[4], +m[5]).getTime();
-  }
-  m = s.match(/^([^\s\d,]+)\s+(\d{1,2}),?\s+(\d{4}),?\s+(\d{1,2}):(\d{2})/);
-  if (m) {
-    const mo = MONTHS[norm(m[1]).replace(/\./g, '').slice(0, 3)];
-    if (mo == null) return NaN;
-    return new Date(+m[3], mo, +m[2], +m[4], +m[5]).getTime();
-  }
-  m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-  if (m) return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]).getTime();
-  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2})/);
-  if (m) return new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]).getTime();
-  return Date.parse(s);
-}
-const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? 0 : n; };
-function nameKey(name) {
-  return norm(name).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean)
-    .map(w => (w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
-    .filter(w => !['de', 'con', 'en', 'la', 'el', 'a', 'al'].includes(w)).join(' ');
-}
-function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-
-function gymHevyImport(text) {
-  const rows = parseCSV(text.replace(/^﻿/, ''));
-  if (rows.length < 2) return toast('El CSV está vacío');
-  const head = rows[0].map(h => h.trim().toLowerCase());
-  const col = k => head.indexOf(k);
-  const C = { title: col('title'), start: col('start_time'), end: col('end_time'), desc: col('description'), ex: col('exercise_title'), notes: col('exercise_notes'), idx: col('set_index'), type: col('set_type'), kg: col('weight_kg'), lbs: col('weight_lbs'), reps: col('reps'), km: col('distance_km'), sec: col('duration_seconds'), sup: col('superset_id') };
-  if (C.start < 0 || C.ex < 0) return toast('Este CSV no parece de Hevy');
-  const sessions = new Map();
-  const nameCount = new Map();
-  let bad = 0;
-  for (const r of rows.slice(1)) {
-    const title = (r[C.title] || 'Entreno').trim();
-    const st = parseHevyDate(r[C.start]);
-    const exn = (r[C.ex] || '').trim();
-    if (isNaN(st) || !exn) { bad++; continue; }
-    const key = `${title}|${r[C.start]}`;
-    if (!sessions.has(key)) {
-      let en = parseHevyDate(r[C.end]);
-      if (isNaN(en) || en < st) en = st + 60 * 60000;
-      sessions.set(key, { title, start: st, end: en, notes: C.desc >= 0 ? (r[C.desc] || '') : '', ex: new Map() });
-    }
-    const s = sessions.get(key);
-    if (!s.ex.has(exn)) s.ex.set(exn, { name: exn, notes: C.notes >= 0 ? (r[C.notes] || '') : '', sup: C.sup >= 0 ? (r[C.sup] || '').trim() : '', sets: [] });
-    let kg = C.kg >= 0 ? num(r[C.kg]) : 0;
-    if (!kg && C.lbs >= 0 && num(r[C.lbs])) kg = Math.round(num(r[C.lbs]) * 0.45359237 * 100) / 100;
-    const type = (r[C.type] || 'normal').trim().toLowerCase().replace(/[^a-z]/g, '');
-    const set = { i: num(r[C.idx]), type: SET_TYPES[type] ? type : type === 'drop' ? 'dropset' : 'normal', kg, reps: Math.round(num(r[C.reps])) };
-    if (C.km >= 0 && num(r[C.km])) set.km = num(r[C.km]);
-    if (C.sec >= 0 && num(r[C.sec])) set.sec = num(r[C.sec]);
-    s.ex.get(exn).sets.push(set);
-    nameCount.set(exn, (nameCount.get(exn) || 0) + 1);
-  }
-  if (!sessions.size) return toast('No he encontrado entrenos en el CSV');
-  // Grupos de nombres parecidos
-  const groups = new Map();
-  for (const [n, c] of nameCount) { const k = nameKey(n); if (!groups.has(k)) groups.set(k, []); groups.get(k).push({ n, c }); }
-  const accents = n => (n.match(/[áéíóúñü]/gi) || []).length;
-  const merges = [...groups.values()].filter(g => g.length > 1).map(g => { g.sort((a, b) => b.c - a.c || accents(b.n) - accents(a.n)); return { names: g, target: g[0].n, on: true }; });
-  // Rutinas por título
-  const titles = new Map();
-  for (const s of sessions.values()) { const t = titles.get(s.title) || { n: 0, last: null }; t.n++; if (!t.last || s.start > t.last.start) t.last = s; titles.set(s.title, t); }
-  const routineOpts = [...titles].sort((a, b) => b[1].n - a[1].n).map(([t, v]) => ({ title: t, n: v.n, last: v.last, on: !G.routines.some(r => norm(r.name) === norm(t)) }));
-  const already = new Set(G.workouts.map(w => w.id));
-  const list = [...sessions.values()];
-  const newCount = list.filter(s => !already.has('hevy-' + hash(s.title + '|' + s.start))).length;
-  const totalSets = list.reduce((a, s) => a + [...s.ex.values()].reduce((b, e) => b + e.sets.length, 0), 0);
-  const dates = list.map(s => s.start).sort((a, b) => a - b);
-
-  const pg = openPage();
-  const draw = () => {
-    pg.el.innerHTML = `
-      <div class="page-bar">
-        <button class="icon-btn" data-h="back">${backIcon}</button>
-        <div class="page-bar-title"><b>Importar de Hevy</b><small>Se guarda solo en este móvil</small></div>
-        <span></span>
-      </div>
-      <div class="page-body">
-        <div class="card">
-          <div class="quick-val">${list.length} entrenos</div>
-          <p class="sub" style="margin:4px 0 0">${totalSets} series · ${nameCount.size} ejercicios · ${fmtWDate(dates[0])} → ${fmtWDate(dates[dates.length - 1])}</p>
-          ${newCount < list.length ? `<p class="sub">${list.length - newCount} ya estaban importados y se saltarán.</p>` : ''}
-          ${bad ? `<p class="sub bad">${bad} filas no se han entendido y se ignorarán.</p>` : ''}
-        </div>
-        ${merges.length ? `<h3 class="section-title">Unificar nombres duplicados</h3>
-        <p class="fine">Estos nombres parecen el mismo ejercicio. Marca los que quieras unir; se usará el nombre más usado.</p>
-        <div class="card list-wrap">${merges.map((m, i) => `<label class="check-row"><input type="checkbox" class="switch" data-merge="${i}" ${m.on ? 'checked' : ''}>
-          <span>${m.names.map(x => `${esc(x.n)} <small class="sub">(${x.c})</small>`).join('<br>')}<small class="accent">→ ${esc(m.target)}</small></span></label>`).join('')}</div>` : ''}
-        <h3 class="section-title">Crear rutinas</h3>
-        <p class="fine">A partir del último entreno de cada tipo. Desmarca las que no quieras.</p>
-        <div class="card list-wrap">${routineOpts.map((r, i) => `<label class="check-row"><input type="checkbox" class="switch" data-rt="${i}" ${r.on ? 'checked' : ''}>
-          <span>${esc(r.title)}<small class="sub">${r.n} entrenos · último ${fmtWDate(r.last.start)}</small></span></label>`).join('')}</div>
-        <button class="btn btn-primary btn-block btn-big" data-h="go" style="margin-top:18px">Importar ${newCount} entrenos</button>
-        <div style="height:40px"></div>
-      </div>`;
-  };
-  draw();
-  pg.el.addEventListener('change', e => {
-    const t = e.target;
-    if (t.dataset.merge != null) merges[+t.dataset.merge].on = t.checked;
-    if (t.dataset.rt != null) routineOpts[+t.dataset.rt].on = t.checked;
-  });
-  pg.el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-h]');
-    if (!b) return;
-    if (b.dataset.h === 'back') { popLayer(); return; }
-    b.disabled = true; b.textContent = 'Importando…';
-    const rename = new Map();
-    merges.filter(m => m.on).forEach(m => m.names.forEach(x => rename.set(x.n, m.target)));
-    const idFor = n => findOrCreateExercise(rename.get(n) || n).id;
-    const toWorkout = s => {
-      const exs = [];
-      for (const e2 of s.ex.values()) {
-        const id = idFor(e2.name);
-        const sets = e2.sets.sort((a, b2) => a.i - b2.i).map(({ i, ...rest }) => rest);
-        const prev = exs.find(x => x.exId === id);
-        if (prev) prev.sets.push(...sets); else exs.push({ exId: id, notes: e2.notes, ...(e2.sup ? { sup: 'h' + hash(s.title + s.start + e2.sup) } : {}), sets });
-      }
-      return { id: 'hevy-' + hash(s.title + '|' + s.start), title: s.title, routineId: null, start: s.start, end: s.end, notes: s.notes, exercises: exs };
-    };
-    // Rutinas
-    const newRoutines = [];
-    const routineByTitle = new Map(G.routines.map(r => [norm(r.name), r]));
-    for (const r of routineOpts) {
-      if (!r.on) continue;
-      const w = toWorkout(r.last);
-      const ro = { id: uid(), name: r.title, order: G.routines.length + newRoutines.length, exercises: w.exercises.map(e2 => ({ exId: e2.exId, rest: null, sets: e2.sets.map(s => ({ type: s.type, kg: s.kg, reps: s.reps, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) })) };
-      newRoutines.push(ro);
-      routineByTitle.set(norm(r.title), ro);
-    }
-    const ws = list.filter(s => !already.has('hevy-' + hash(s.title + '|' + s.start))).map(s => {
-      const w = toWorkout(s);
-      const ro = routineByTitle.get(norm(s.title));
-      if (ro) w.routineId = ro.id;
-      return w;
-    });
-    await DB.putMany('exercises', G.exercises);
-    await DB.putMany('workouts', ws);
-    await DB.putMany('routines', newRoutines);
-    G.workouts.push(...ws);
-    G.routines.push(...newRoutines);
-    gymDerive();
-    gymRenderAll();
-    popLayer();
-    showTab('entreno');
-    showGymView('rutinas');
-    toast(`Importados ${ws.length} entrenos${newRoutines.length ? ` y ${newRoutines.length} rutinas` : ''}`, { ms: 4000 });
-  });
-}
+/* Importar CSV de Hevy: gym-hevy.js */

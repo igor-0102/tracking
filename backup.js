@@ -49,7 +49,7 @@ function backupData() {
   return {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
-    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal, shoes: S.shoes, runIntervals: S.runIntervals },
+    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal, shoes: S.shoes, runIntervals: S.runIntervals, exImgPick: S.exImgPick, stepsGoal: S.stepsGoal, stepsLog: S.stepsLog },
     ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}), ...(window.TracksStore?.backupData() ?? {}),
   };
 }
@@ -259,6 +259,7 @@ async function importJSON(text, intro = '') {
   if (S.height == null && st.height != null) S.height = st.height;
   if (st.rest) S.rest = st.rest;
   if (st.bar) S.bar = st.bar; if (Array.isArray(st.shoes) && !(S.shoes || []).length) S.shoes = st.shoes; if (Array.isArray(st.runIntervals) && !(S.runIntervals || []).length) S.runIntervals = st.runIntervals;
+  if (st.exImgPick) S.exImgPick = { ...st.exImgPick, ...(S.exImgPick || {}) }; if (st.stepsLog) S.stepsLog = { ...st.stepsLog, ...(S.stepsLog || {}) }; if (st.stepsGoal && !S.stepsGoal) S.stepsGoal = st.stepsGoal;
   await saveSettings();
   if (typeof gymImportBackup === 'function') { await gymImportBackup(d); await window.GymActiveBackup?.restore(d.activeWorkout); }
   if (typeof dietImportBackup === 'function') await dietImportBackup(d);

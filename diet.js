@@ -196,7 +196,6 @@ const selectedOptions = d => d.meals.map(m => m.options.find(o => o.id === d.sel
 function dietRenderAll() {
   renderProfileSettings();
   renderDietTab();
-  renderDietHome();
 }
 
 function barHTML(label, val, target, unit, cls = '') {
@@ -360,18 +359,6 @@ document.addEventListener('click', async e => {
 });
 
 const dayTypeAuto = () => { const keep = S.dayType; S.dayType = 'auto'; const t = dayType(); S.dayType = keep; return t; };
-
-function renderDietHome() {
-  const box = $('#home-diet');
-  if (!box) return;
-  const d = curDiet();
-  if (!d) { box.innerHTML = ''; return; }
-  const tot = Nutri.dayMacros(selectedOptions(d));
-  const tg = profileCalc().target;
-  box.innerHTML = `<button class="card quick" data-goto="dieta">
-    <div><div class="label">Dieta · ${esc(d.name)}</div><div class="quick-val">${fK(tot.kcal)}${tg ? ` <small class="sub">/ ${fK(tg.kcal)}</small>` : ''} kcal</div>
-    <small class="sub">P ${fM(tot.p)} · C ${fM(tot.c)} · G ${fM(tot.f)} g</small></div>${chevIcon}</button>`;
-}
 
 function newDiet(name) {
   const meals = DEFAULT_MEALS.map(n => ({ id: uid(), name: n, options: [{ id: uid(), name: 'A', items: [] }] }));

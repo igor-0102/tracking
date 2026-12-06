@@ -85,11 +85,19 @@ window.ExerciseTabs = (() => {
     const v = await actionSheet('Imagen del ejercicio', [
       ...(has || cat ? [{ label: 'Ver en grande', value: 'big' }] : []),
       { label: has ? 'Cambiar imagen' : 'Poner una imagen', sub: 'De la galería o con la cámara', value: 'pick' },
+      { label: 'Elegir del banco de fotos', sub: 'Más de 600 ejercicios con foto', value: 'bank' },
       ...(has ? [{ label: 'Volver a la imagen original', value: 'del', danger: true }] : []),
     ]);
     if (v === 'pick') return pickImage(pg, id);
+    if (v === 'bank') return window.ExerciseBankPicker?.open(id, () => repaintCatalog(pg, id));
     if (v === 'big') return has ? openBig(urls.get(pg)) : openBig(null, window.ExerciseThumb.bigFor(id));
     if (v === 'del') return removeImage(pg, id);
+  }
+  function repaintCatalog(pg, id) {
+    const btn = pg.el.querySelector('.ex-img'), big = window.ExerciseThumb?.bigFor(id);
+    if (!btn || btn.dataset.has || !big) return;
+    btn.classList.add('has-cat');
+    btn.innerHTML = big;
   }
   async function removeImage(pg, id) {
     await tx('readwrite', s => s.delete(id));

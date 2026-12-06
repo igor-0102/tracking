@@ -102,10 +102,15 @@
     'cuerda-saltar': 'Rope_Jumping',
   });
 
+  // Sin pareja exacta en el banco: la foto más parecida del banco de fotos (img/bank/, exercise-bank.js).
+  const NEAR = Object.freeze({ 'elevacion-lateral-maquina': 'seated-side-lateral-raise', 'prensa-unilateral': 'narrow-stance-leg-press' });
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
   /* Fotos de un ejercicio del catálogo: ['img/ex/<id>-0.webp', 'img/ex/<id>-1.webp'] o null. */
-  const get = id => (Object.prototype.hasOwnProperty.call(SOURCE, id) ? [`img/ex/${id}-0.webp`, `img/ex/${id}-1.webp`] : null);
+  const get = id => (own(SOURCE, id) ? [`img/ex/${id}-0.webp`, `img/ex/${id}-1.webp`]
+    : own(NEAR, id) ? [`img/bank/${NEAR[id]}-0.webp`, `img/bank/${NEAR[id]}-1.webp`] : null);
   const ids = () => Object.keys(SOURCE);
   const files = () => ids().flatMap(get);
 
-  return { SOURCE, get, ids, files };
+  return { SOURCE, NEAR, get, ids, files };
 });

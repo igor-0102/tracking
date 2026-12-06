@@ -9,6 +9,17 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.6.0', date: '2026-12-06', items: [
+      'Inicio nuevo y más bonito: saludo con la fecha, tus pasos de hoy en un velocímetro y tarjetas de peso (con mini gráfico de 30 días) y de entreno (los días que entrenaste esta semana).',
+      'Inicio: ya no sale la dieta.',
+      'Pasos: toca el velocímetro para ver tus pasos de la semana o del mes, tu media, tu racha y tu mejor día. Objetivo diario de 10.000 pasos que puedes cambiar.',
+      'Health Connect: «Traer todo el historial» trae tus pesos, pasos y actividades de todos los años (necesita el APK 3.6.0 y aceptar el permiso de historial).',
+      'Health Connect: también llegan las actividades sin GPS (gimnasio, cinta, natación, bici estática…) como entrenos de cardio con su tiempo y distancia.',
+      'Fotos de ejercicios: más de 600 ejercicios nuevos con foto, también los importados de Hevy en inglés o en español.',
+      'Fotos de ejercicios: «Elegir del banco de fotos» en la imagen de la ficha de cada ejercicio, y en Ajustes → Entreno → «Fotos de los ejercicios» la lista de los que aún no tienen.',
+      'Arreglo: durante el descanso del entreno, el botón ＋ de Peso ya no queda tapado por la barra del descanso.',
+      'Mejoras internas: el código del entreno está más ordenado (entreno en curso, importar de Hevy y ficha del ejercicio en archivos propios). Todo funciona igual.',
+    ] },
     { version: '3.5.1', date: '2026-12-06', items: [
       'Mejoras internas: el código de la app está más ordenado (gráfico de peso, copias de seguridad y dieta en archivos propios). Todo funciona igual.',
       'Más pruebas automáticas de las pantallas de Peso, Dieta y Entreno para que no se rompan al cambiar cosas.',

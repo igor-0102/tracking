@@ -37,7 +37,11 @@
 
   // Convierte lo elegido en el id de un ejercicio guardado (crea el ejercicio si hace falta).
   async function storeSelection(key) {
-    if (key.startsWith('custom:')) return findOrCreateExercise(key.slice(7).slice(0, 100)).id;
+    if (key.startsWith('custom:')) {
+      const before = G.exercises.length, ex = findOrCreateExercise(key.slice(7).slice(0, 100));
+      if (G.exercises.length > before) { ex.custom = true; DB.put('exercises', ex); }    // creado a mano: puede ir sin foto
+      return ex.id;
+    }
     if (!key.startsWith('catalog:')) return key;
     const item = catalog.exercises.find(ex => ex.id === key.slice(8));
     if (!item) throw new Error('Ese ejercicio ya no está en el catálogo.');

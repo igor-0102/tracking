@@ -43,6 +43,9 @@
 
   <!-- INICIO -->
   <section class="tab" id="tab-inicio" data-title="Inicio">
+    <div id="home-hello"></div>
+    <div id="home-apk"></div>
+    <div id="home-steps"></div>
     <div class="big-actions">
       <button class="big-action" data-action="add-weight">
         <span class="ba-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9.5a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 10l1.5-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
@@ -53,10 +56,7 @@
         <span class="ba-text"><b id="ba-gym-title">Empezar entrenamiento</b><small id="ba-gym-sub">Elige una rutina o empieza vacío</small></span>
       </button>
     </div>
-    <div id="home-apk"></div>
     <div id="home-quick"></div>
-    <div id="home-diet"></div>
-    <div id="home-steps"></div>
   </section>
 
   <!-- PESO -->
@@ -229,6 +229,7 @@
             <input type="checkbox" class="switch" id="set-motivation" checked disabled>
           </label>
           <p class="fine">Desactívalos para ocultar las celebraciones de peso y los mensajes de récord.</p>
+          <button class="row-btn" id="set-ex-missing"><span>Fotos de los ejercicios</span><small id="set-ex-missing-n"></small></button>
         </div>
       </details>
 
@@ -414,6 +415,9 @@
 <script src="warmup-ui.js"></script>
 <script src="exercise-records.js"></script>
 <script src="plateau.js"></script>
+<script src="gym-workout.js"></script>
+<script src="gym-hevy.js"></script>
+<script src="gym-exercise-page.js"></script>
 <script src="gym.js"></script>
 <script src="gym-rest-state.js"></script>
 <script src="gym-active-backup.js"></script>
@@ -429,7 +433,10 @@
 <script src="exercise-catalog.js"></script>
 <script src="exercise-images.js"></script>
 <script src="exercise-image-match.js"></script>
+<script src="exercise-bank.js"></script>
+<script src="exercise-bank-match.js"></script>
 <script src="exercise-thumbs.js"></script>
+<script src="exercise-bank-picker.js"></script>
 <script src="exercise-regions.js"></script>
 <script src="exercise-picker-search.js"></script>
 <script src="exercise-picker-filters.js"></script>
@@ -471,6 +478,9 @@
 <script src="activity-ui.js"></script>
 <script src="health-import.js"></script>
 <script src="health-ui.js"></script>
+<script src="steps.js"></script>
+<script src="home.js"></script>
+<script src="steps-page.js"></script>
 <script src="apk-version.js"></script>
 <script src="apk-notice.js"></script>
 <script src="body.js"></script>
