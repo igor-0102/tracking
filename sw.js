@@ -48,6 +48,8 @@ const ASSETS = [
   './photos-ui.js',
   './photos-calendar.js',
   './photos-compare.js',
+  './photos-zip.js',
+  './photos-backup.js',
   './native.js',
   './nutri.js',
   './foods.js',

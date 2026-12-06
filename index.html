@@ -115,7 +115,7 @@
       <section class="card photos-card" id="photos-section">
         <input id="photo-file" type="file" accept="image/*" hidden>
         <div class="photos-actions"><button class="btn btn-primary" data-photos-add>＋ Añadir foto</button><button class="btn btn-secondary" data-photos-compare>Comparar</button></div>
-        <p class="fine center">Las fotos se guardan solo en este móvil y no van en la copia de seguridad.</p>
+        <p class="fine center">Las fotos se guardan solo en este móvil. No van en la copia completa: guárdalas con Ajustes → Copias de seguridad → «Exportar fotos (ZIP)».</p>
         <div id="photos-calendar" class="cal-card"></div>
         <div id="photos-gallery"></div>
       </section>
@@ -245,6 +245,8 @@
           <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
           <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
           <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json), pesos (.txt) o CSV de Hevy</small></button>
+          <button class="row-btn" data-action="export-photos"><span>Exportar fotos (ZIP)</span><small>Tus fotos de progreso, una carpeta por año</small></button>
+          <button class="row-btn" data-action="import-photos"><span>Importar fotos (ZIP)</span><small>Añade las que falten, sin duplicar</small></button>
           <button class="row-btn" data-action="export-workouts"><span>Exportar entrenos (CSV)</span><small>Todas las series, para abrirlas en Excel o Google Sheets</small></button>
           <button class="row-btn" data-action="copy"><span>Copiar pesos</span><small>Al portapapeles, en texto</small></button>
           <button class="row-btn" data-action="import-text"><span>Importar pesos pegando texto</span><small>Una línea por registro: 21-02-2026 88,8</small></button>
@@ -431,6 +433,8 @@
 <script src="photos-ui.js"></script>
 <script src="photos-calendar.js"></script>
 <script src="photos-compare.js"></script>
+<script src="photos-zip.js"></script>
+<script src="photos-backup.js"></script>
 <script src="native.js"></script>
 <script src="info-hints-data.js"></script>
 <script src="info-hints.js"></script>
