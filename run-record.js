@@ -58,10 +58,10 @@ window.RunRecord = (() => {
     if (!st.autoPause) return;
     if (speed < STILL_MPS) {
       st.stillSince = st.stillSince || p.t;
-      if (!st.autoPaused && p.t - st.stillSince >= AUTO_PAUSE_MS) { st.elapsedMs += now() - st.resumedAt; st.autoPaused = true; st.segments.push([]); }
+      if (!st.autoPaused && p.t - st.stillSince >= AUTO_PAUSE_MS) { st.elapsedMs += Math.max(0, Math.min(now(), p.t) - st.resumedAt); st.autoPaused = true; st.segments.push([]); }
     } else {
       st.stillSince = null;
-      if (st.autoPaused) { st.autoPaused = false; st.resumedAt = now(); }
+      if (st.autoPaused) { st.autoPaused = false; st.resumedAt = Math.min(now(), p.t); }
     }
   }
   function onError(err) {
@@ -76,15 +76,15 @@ window.RunRecord = (() => {
   function startGps() {
     if (!('geolocation' in navigator)) { st.gpsError = 'Este móvil o navegador no da la ubicación.'; return; }
     watchId = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-    lockScreen();
+    lockScreen(); window.RunNativeGps?.start();
     clearInterval(tick); tick = setInterval(paint, 1000);
   }
   function stopGps() {
     if (watchId != null) navigator.geolocation.clearWatch(watchId);
-    watchId = null; clearInterval(tick); tick = 0;
+    watchId = null; clearInterval(tick); tick = 0; window.RunNativeGps?.stop();
     wake?.release?.().catch(error => console.warn('wakeLock:', error)); wake = null;
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st && st.running) lockScreen(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st && st.running) { lockScreen(); window.RunNativeGps?.catchUp(st, onPosition); } });
 
   /* ---------- Pantalla ---------- */
   const big = (label, val) => `<div class="rec-cell"><span class="label">${label}</span><b>${String(val).replace(/ (min\/\w+)$/, '<small> $1</small>')}</b></div>`;
@@ -103,7 +103,7 @@ window.RunRecord = (() => {
       <label class="field"><span>Aviso por voz cada ${u}</span><input type="checkbox" data-rec-opt="voice" ${st.voice ? 'checked' : ''}></label>
       <div class="rec-actions">${!st.started ? '<button class="btn btn-primary btn-big" data-rec="start">▶ Empezar</button>'
         : `<button class="btn btn-secondary btn-big" data-rec="pause">${st.running ? 'Ⅱ Pausar' : '▶ Seguir'}</button><button class="btn btn-primary btn-big" data-rec="finish">Terminar</button>`}</div>
-      <p class="fine center">Deja la pantalla encendida: con la pantalla apagada el navegador deja de recibir el GPS. Grabar con la pantalla apagada necesitará la app nativa.</p>`;
+      <p class="fine center">${window.RunNativeGps?.notice() || ''}</p>`;
   }
   function paint() {
     if (!page || !st) return;
