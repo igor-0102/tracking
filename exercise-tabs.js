@@ -69,6 +69,7 @@ window.ExerciseTabs = (() => {
     const ex = exById.get(id), body = pg.el.querySelector('.page-body');
     if (!ex || !body) return;
     [...body.children].forEach(el => { el.dataset.exSec = sectionOf(el); });
+    window.ExerciseInsights?.extend(body, id);
     body.insertAdjacentHTML('afterbegin', headHTML(ex));
     if (!chosen.has(pg)) chosen.set(pg, (exHist.get(id) || []).length ? 'historial' : 'guia');
     show(pg);

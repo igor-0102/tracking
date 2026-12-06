@@ -29,7 +29,7 @@ window.RunUI = (() => {
   // Misma actividad ya guardada: mismo tipo y empieza a la misma hora (±5 min).
   const duplicate = (type, start) => TracksStore.all().find(t => t.type === type && workoutOf(t.id) && Math.abs(workoutOf(t.id).start - start) <= 5 * 60000);
 
-  async function saveActivity({ type = 'run', name = '', points }) {
+  async function saveActivity({ type = 'run', name = '', points, intervals = null }) {
     const a = Geo.analyze(points, { unit: 'km', weightKg: weightKg() });
     if (a.points.length < 2 || !(a.distanceM > 0)) throw new Error('El recorrido no tiene distancia');
     const start = Number.isFinite(a.points[0].t) ? a.points[0].t : Date.now();
@@ -41,7 +41,7 @@ window.RunUI = (() => {
       exercises: [{ exId: ex.id, notes: '', sets: [{ type: 'normal', kg: 0, reps: 0, km: s.km, sec: s.movingSec }] }] };
     await DB.put('workouts', w);
     G.workouts.push(w);
-    await TracksStore.put({ id: w.id, date: localISO(start), type, name: w.title, points: Gpx.pack(a.points), summary: s });
+    await TracksStore.put({ id: w.id, date: localISO(start), type, name: w.title, points: Gpx.pack(a.points), summary: s, ...(intervals ? { intervals } : {}), ...(window.RunShoes?.forNew(type) || {}) });
     gymDerive(); gymRenderAll();
     return w.id;
   }
@@ -74,6 +74,7 @@ window.RunUI = (() => {
       <section class="card"><div class="card-head"><h2>Por semana</h2><button class="link" data-run-goal>${goal ? `Objetivo: ${dist(goal)}` : 'Poner objetivo'}</button></div>
         ${p != null ? `<div class="progress"><div style="width:${Math.round(p * 100)}%"></div></div><p class="fine">${dist(t.week.km)} de ${dist(goal)} esta semana${p >= 1 ? ' · ¡conseguido! 🎉' : ''}</p>` : ''}
         ${chartSVG(RunStats.weeklyKm(acts, todayISO(), 12, type))}</section>
+      ${window.RunInsights?.paceCardHTML(acts, type) || ''}${window.RunShoes?.cardHTML(type) || ''}
       ${bests.length ? `<section class="card"><div class="card-head"><h2>Mejores marcas</h2></div><div class="list-wrap">${bests.map(b =>
         `<button class="pr-row" data-run-open="${esc(b.id)}"><span>🏆 ${esc(b.label)}</span><b>${RunStats.fmtTime(b.ms)}</b><small>${fmtD(F.dayMonYear, b.date)}</small></button>`).join('')}</div></section>` : ''}`;
   }

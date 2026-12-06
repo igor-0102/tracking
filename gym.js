@@ -402,14 +402,14 @@ async function wkClick(e) {
     const lastKg = [...ex.sets].reverse().find(s => s.kg || s.ph?.kg);
     const v = await actionSheet(exName(ex.exId), [
       { label: ex.showNotes || ex.notes ? 'Ocultar notas' : 'Añadir nota', value: 'notes' },
-      { label: 'Calculadora de discos', value: 'plates' },
+      { label: 'Calculadora de discos', value: 'plates' }, ...(window.GymWarmup?.menuItem(ex) || []),
       ...(i > 0 ? [{ label: 'Subir', value: 'up' }] : []),
       ...(i < wkData.exercises.length - 1 ? [{ label: 'Bajar', value: 'down' }] : []),
       ...supMenuItems(i), { label: 'Reemplazar ejercicio', value: 'replace' },
       { label: 'Quitar ejercicio', value: 'remove', danger: true },
     ]);
     if (v === 'notes') { ex.showNotes = !(ex.showNotes || ex.notes); if (!ex.showNotes) ex.notes = ''; }
-    else if (v === 'plates') { plateCalc(lastKg ? (lastKg.kg || lastKg.ph.kg) : null); return; }
+    else if (v === 'plates') { plateCalc(lastKg ? (lastKg.kg || lastKg.ph.kg) : null); return; } else if (v === 'warmup') return GymWarmup.add(ex);
     else if (v === 'up' || v === 'down') { const j = v === 'up' ? i - 1 : i + 1; [wkData.exercises[i], wkData.exercises[j]] = [wkData.exercises[j], wkData.exercises[i]]; }
     else if (v === 'replace') {
       const ids = await pickExercises({ multi: false, title: 'Reemplazar por' });
@@ -601,7 +601,7 @@ function renderRoutines() {
     <button class="btn btn-primary btn-block" data-g="empty">Entrenar sin rutina</button>
     ${last ? `<button class="btn btn-ghost btn-block" data-g="repeat"><span>Repetir último: <b>${esc(last.title)}</b> · ${fmtWDate(last.start)}</span></button>` : ''}
   </div>
-  <div class="card-head" style="margin-top:20px"><h2>Mis rutinas</h2><button class="link" data-g="new">＋ Nueva</button></div>`;
+  <div class="card-head" style="margin-top:20px"><h2>Mis rutinas</h2><button class="link" data-g="new">＋ Nueva</button></div>${window.RoutineTemplatesUI?.buttonHTML() || ''}`;
   if (!G.routines.length) html += `<div class="card empty-card"><p>Aún no tienes rutinas. Una rutina guarda tus ejercicios y series para repetirlos con un toque.</p><button class="btn btn-secondary btn-block" data-g="new">Crear rutina</button><button class="btn btn-ghost btn-block" data-action="import-file">Importar CSV de Hevy</button></div>`;
   html += G.routines.map(r => {
     const sets = r.exercises.reduce((a, e) => a + e.sets.length, 0);

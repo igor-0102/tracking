@@ -1027,3 +1027,38 @@ button.pr-row:last-child { border-bottom: 0; }
 .info-hint::after { content: ''; position: absolute; inset: -14px; }
 .cal-d:disabled { opacity: .7; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Récords del ejercicio (C32) y aviso de estancamiento (C33) */
+.rec-table { display: grid; grid-template-columns: .5fr 1fr 1.4fr; gap: 6px 8px; font-variant-numeric: tabular-nums; font-size: 14px; align-items: baseline; }
+.rec-line { display: grid; gap: 10px; }
+.rec-ev { display: flex; gap: 10px; align-items: flex-start; }
+.rec-ev small { display: block; }
+.rec-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--accent); }
+.rec-dot.kg { background: #f4a23b; }
+.plateau-card { border: 1px solid rgba(244, 162, 59, .45); }
+.plateau-tips { margin: 6px 0 0; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+.plateau-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #f4a23b; margin-left: 6px; vertical-align: middle; }
+/* Rutinas de ejemplo (C34) */
+.tpl-card { display: grid; gap: 4px; width: 100%; text-align: left; color: inherit; font: inherit; border: 0; cursor: pointer; }
+/* Intervalos (C35) */
+.iv-box { display: grid; gap: 2px; text-align: center; padding: 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--line); }
+.iv-box b { font-size: 28px; font-weight: 800; }
+.iv-box small { font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.iv-box.work { border-color: #e4483f; }
+.iv-box.rest, .iv-box.warm, .iv-box.cool { border-color: var(--accent); }
+.iv-box.done { border-color: var(--good); }
+.iv-pair { display: flex; gap: 6px; }
+.iv-in { width: 76px; text-align: right; }
+.iv-sel { max-width: 110px; }
+/* Comparar actividades (C37) */
+.cmp-grid { display: grid; grid-template-columns: .9fr 1fr 1fr .9fr; gap: 8px 6px; font-size: 14px; font-variant-numeric: tabular-nums; align-items: baseline; }
+.cmp-grid .good { color: var(--good); font-weight: 700; }
+.cmp-head { font-weight: 700; font-size: 13px; }
+.cmp-head.a, .cmp-key.a { color: var(--accent); }
+.cmp-head.b, .cmp-key.b { color: #f4a23b; }
+.cmp-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin: 0 4px 0 8px; vertical-align: middle; }
+.run-line.cmp-b { stroke: #f4a23b; }
+/* Zapatillas (C38) */
+.shoe-row { display: grid; gap: 6px; padding: 8px 0; }
+.shoe-row > span { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.shoe-bar.warn > div { background: #f4a23b; }

@@ -93,11 +93,12 @@ window.RunRecord = (() => {
     const avg = total > 0.01 ? elapsed() / 1000 / shown : null, cur = currentPaceSec();
     const pts = st.segments.flat(), gain = pts.length > 1 ? Math.round(Geo.elevationChanges(pts).gainM || 0) : 0;
     const state = !st.started ? 'Listo para empezar' : st.autoPaused ? 'Pausa automática (parado)' : st.running ? 'Grabando' : 'En pausa';
-    return `<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
+    return `${window.RunIntervals?.boxHTML(st) || ''}<p class="rec-state ${st.running && !st.autoPaused ? 'on' : ''}">${state}${st.gps ? ` · GPS ±${Math.round(st.gps)} m` : ''}</p>
       ${st.gpsError ? `<p class="fine center bad">${esc(st.gpsError)}</p>` : ''}
       <div class="rec-grid">${big('Tiempo', RunStats.fmtTime(elapsed()))}${big('Distancia', `${GymUnits.formatDistance(total) || '0'} ${u}`)}
         ${big('Ritmo actual', cur ? RunUI.fmtPace(u === 'mi' ? cur * 1.609344 : cur) : '—')}${big('Ritmo medio', RunUI.fmtPace(avg))}${big('Desnivel', `↑ ${gain} m`)}</div>
       ${!st.started ? `<div class="seg seg-small seg-block">${Gpx.TYPES.map(t => `<button data-rec-type="${t.id}" class="${t.id === st.type ? 'on' : ''}">${t.label}</button>`).join('')}</div>` : ''}
+      ${window.RunIntervals?.chooserHTML(st) || ''}
       <label class="field"><span>Pausa automática al pararte</span><input type="checkbox" data-rec-opt="autoPause" ${st.autoPause ? 'checked' : ''}></label>
       <label class="field"><span>Aviso por voz cada ${u}</span><input type="checkbox" data-rec-opt="voice" ${st.voice ? 'checked' : ''}></label>
       <div class="rec-actions">${!st.started ? '<button class="btn btn-primary btn-big" data-rec="start">▶ Empezar</button>'
@@ -107,6 +108,7 @@ window.RunRecord = (() => {
   function paint() {
     if (!page || !st) return;
     const body = page.el.querySelector('.rec-body');
+    window.RunIntervals?.update(st, elapsed() / 1000, km() * 1000);
     if (body) body.innerHTML = bodyHTML();
   }
   function toggle() {
@@ -124,7 +126,7 @@ window.RunRecord = (() => {
       return;
     }
     try {
-      const id = await RunUI.saveActivity({ type: st.type, points });
+      const id = await RunUI.saveActivity({ type: st.type, points, intervals: window.RunIntervals?.forSave(st) });
       done(); popLayer();
       if (id) setTimeout(() => RunActivity.open(id), 260);
     } catch (error) { toast(error.message || 'No se pudo guardar la actividad'); }
@@ -137,6 +139,7 @@ window.RunRecord = (() => {
     if (b.dataset.recType) { st.type = b.dataset.recType; return paint(); }
     const a = b.dataset.rec;
     if (a === 'close') return close();
+    if (a === 'intervals') return RunIntervals.choose(st).then(() => { save(); paint(); });
     if (a === 'start') { st.started = true; st.running = true; st.resumedAt = now(); startGps(); save(); paint(); }
     else if (a === 'pause') toggle();
     else if (a === 'finish') finish();

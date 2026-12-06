@@ -56,7 +56,7 @@ window.RunActivity = (() => {
     return `<div class="page-bar"><button class="icon-btn" data-ra="back" aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>${esc(w.title)}</b><small>${RunUI.typeOf(t.type).label}</small></div><button class="icon-btn" data-ra="menu" aria-label="Más opciones">${dotsIcon}</button></div>
       <div class="page-body run-page">${routeSVG(pts)}${summaryHTML(t, a, w)}
       ${lineSVG(alt, 'Altitud', v => `${Math.round(v)} m`)}${pace.length > 1 ? lineSVG(pace, 'Ritmo por ' + kmUnit(), v => RunUI.fmtPace(v).replace(/ min.*/, ''), true) : ''}
-      ${splitsHTML(a)}${effortsHTML(t)}
+      ${window.RunIntervals?.tableHTML(t, pts) || ''}${splitsHTML(a)}${effortsHTML(t)}
       <button class="btn btn-secondary btn-block" data-ra="share">Compartir resumen</button></div>`;
   }
 
@@ -103,8 +103,10 @@ window.RunActivity = (() => {
       if (a === 'back') popLayer();
       else if (a === 'share') share(t, w);
       else if (a === 'menu') {
-        const v = await actionSheet(w.title, [{ label: 'Exportar GPX', sub: 'Para subirlo a Strava u otra app', value: 'gpx' }, { label: 'Ver como entreno', value: 'wk' }, { label: 'Borrar actividad', value: 'del', danger: true }]);
-        if (v === 'gpx') exportGpx(t);
+        const v = await actionSheet(w.title, [{ label: 'Comparar con…', sub: 'Otra actividad de distancia parecida', value: 'cmp' }, ...(window.RunShoes?.menuItems(t) || []), { label: 'Exportar GPX', sub: 'Para subirlo a Strava u otra app', value: 'gpx' }, { label: 'Ver como entreno', value: 'wk' }, { label: 'Borrar actividad', value: 'del', danger: true }]);
+        if (v === 'cmp') RunInsights.compare(t.id);
+        else if (v === 'shoe') RunShoes.choose(t);
+        else if (v === 'gpx') exportGpx(t);
         else if (v === 'wk') openWorkoutDetail(w.id);
         else if (v === 'del') remove(t, w);
       }
