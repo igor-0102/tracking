@@ -1010,3 +1010,11 @@ button.pr-row:last-child { border-bottom: 0; }
 #gym-correr .hist-date { min-width: 0; overflow-wrap: anywhere; }
 #gym-correr .hist-date small { display: block; margin-left: 0; }
 .rec-cell b small { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* Ficha de ejercicio con pestañas e imagen (C27, C26b) */
+.ex-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ex-img { width: 120px; height: 120px; border-radius: 18px; border: 0; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--mc) 22%, var(--surface)); color: var(--mc); display: grid; place-items: center; }
+.ex-img span { font-size: 52px; font-weight: 800; }
+.ex-img img { width: 100%; height: 100%; object-fit: cover; }
+.ex-tabs { width: 100%; }
+.ex-tabs button { min-width: 0; padding-left: 2px; padding-right: 2px; }

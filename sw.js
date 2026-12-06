@@ -30,6 +30,7 @@ const ASSETS = [
   './body-map.js',
   './muscle-pop.js',
   './exercise-guide.js',
+  './exercise-tabs.js',
   './exercise-catalog.js',
   './exercise-regions.js',
   './exercise-picker-search.js',

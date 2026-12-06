@@ -879,7 +879,7 @@ function openExercise(id) {
         ` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
         <div style="height:40px"></div>
       </div>`;
-    exChartMount(pg.el, ss, metric, range, ex.name);
+    exChartMount(pg.el, ss, metric, range, ex.name); window.ExerciseTabs?.apply(pg, id);
   };
   draw();
   pg.el.addEventListener('click', async e => {
