@@ -5,6 +5,8 @@ const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './apk-notice.js',
+  './apk-version.js',
   './health-ui.js',
   './health-import.js',
   './run-native-gps.js',
