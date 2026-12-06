@@ -9,6 +9,20 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.4.0', date: '2026-12-06', items: [
+      'Peso: las tarjetas del resumen ya no se tocan entre sí, y «IMC» no sale pegado a «Añadir estatura».',
+      'Perfil → Actividad semanal: nueva opción «Personalizada» con días de entreno (0 a 7), minutos por sesión y tipo de trabajo; calcula tu gasto exacto.',
+      'Ajustes: «Novedades» y «Buscar actualizaciones» arriba del todo, con tu versión a la vista.',
+      'Peso → Fotos: pestaña propia con calendario de miniaturas (por meses, por años y en grande) y «Comparar» dos fechas lado a lado o deslizando.',
+      'Copias de seguridad: exportar e importar tus fotos en un ZIP, sin duplicar las que ya tienes.',
+      'Entreno → Buscar: la zona tocada del dibujo hace «pop», las elegidas brillan y salen como etiquetas con ✕ y «Borrar todo».',
+      'Entreno → Correr: graba con el GPS (pausa, pausa automática, aviso por voz cada km y recuperación si se cierra la app).',
+      'Correr: importa y exporta actividades GPX y TCX (Strava, Garmin, relojes…).',
+      'Correr: pantalla de cada actividad con dibujo del recorrido, altitud, ritmo, parciales por km y mejores marcas 🏆.',
+      'Correr: resumen de la semana, mes y año, gráfico semanal, mejores marcas de siempre y objetivo semanal de km.',
+      'Ejercicios: ficha con pestañas «Guía · Historial · Gráfico · Récords» y tu propia imagen del ejercicio.',
+      'Accesibilidad: botones más grandes (44 px), nombres para lectores de pantalla y más contraste.',
+    ] },
     { version: '3.3.0', date: '2026-12-04', items: [
       'Novedades: en Ajustes → Acerca de puedes ver todo lo que trae cada versión.',
       'Al actualizar, la app te enseña una vez lo nuevo de esa versión.',
