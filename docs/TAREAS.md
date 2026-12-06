@@ -21,9 +21,10 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**Estado (2026-12-06):** Claude hizo en v3.4.0 todas las tareas que no esperaban a otra parte (C18b, C18c, C19b–C19d, C20,
-C25, C26b, C27, C28 y C30). **Ahora no hay ninguna tarea libre para Codex**: las que quedan (C26a, C18d, C21 y C22) esperan
-a una parte de Claude. En cuanto esa parte esté en `main`, se quita la ⏸ y Codex puede empezar.
+**Orden recomendado (lista nueva del 2026-12-06, pedida por el usuario: entreno y correr):**
+C31 → C32 → C33 → C34 → C35 → C36 → C37 → C38, y las ⏸ (C26a, C21, C18d, C22) en cuanto Claude deje su parte en `main`.
+**➡ Siguiente tarea para Codex: C31** (calentamiento automático; corta, buena para empezar).
+(Hechas en v3.4.0 por Claude: C18b, C18c, C19b–C19d, C20, C25, C26b, C27, C28 y C30.)
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
 
 **Obligatorio en todas:** `npm run smoke` en verde. Los tests no bastan: prueba la pantalla que cambias.
@@ -243,11 +244,81 @@ necesita conexión, y si no hay se ve la línea sola.
   modo oscuro, `aria-label` en los botones que solo tienen icono (✎, ⤢, ⓘ, ‹ ›), y que la prueba de humo compruebe
   que no hay botones sin nombre. Lista de lo cambiado en la PR.
 
+### Entreno y correr (lista nueva, 2026-12-06)
+Pedidas por el usuario: tareas medianas, **una PR por tarea**. Lo ya existente que hay que reutilizar: `GymCalc` (1RM,
+rachas), `gymcalc.js`, `GymUnits`, `RunStats` (`run-stats.js`), `Geo` (`geo.js`), `Gpx` (`gpx.js`), `TracksStore`,
+`RunUI`, `RunActivity`, `RunRecord`, `ExerciseTabs` (ficha con pestañas), `ExerciseCatalog`, `actionSheet`, `openPage`.
+En `gym.js`, `app.js` y `diet.js` como mucho **una línea** que llame a tu archivo.
+
+- [ ] **C31 · Series de calentamiento automáticas.** En el entreno en curso, en el menú de cada ejercicio de fuerza:
+  «Añadir calentamiento». Crea series marcadas como calentamiento (`type: 'warmup'`) antes de la primera serie de trabajo:
+  barra sola × 10, ~40 % × 8, ~60 % × 5, ~80 % × 3 del peso de trabajo (el de la primera serie o el de la última vez).
+  - Lógica pura en `warmup.js` con tests: pesos redondeados a lo que se puede cargar con la barra (`S.bar`) y discos
+    (2,5 kg por lado, o en lb con `GymUnits`), sin repetir pesos iguales, sin series si el peso de trabajo es ≤ barra,
+    y para ejercicios sin barra (mancuernas, máquinas) solo 50 % × 8 y 75 % × 4 redondeado a 1 kg.
+  - No toca series ya marcadas; si ya hay calentamientos, pregunta si sustituirlos. Las series de calentamiento no cuentan
+    para récords ni volumen (ya se excluyen con `type: 'warmup'`; compruébalo con un test).
+
+- [ ] **C32 · Récords del ejercicio con historia.** En la ficha del ejercicio → pestaña «Récords» (`exercise-tabs.js`):
+  - Tabla «Mejor peso por repeticiones» (1 a 12 reps): el peso más alto con el que hiciste al menos N repeticiones y la fecha.
+  - Línea de tiempo de récords: cada vez que batiste el 1RM estimado o el peso máximo (fecha, valor y mejora).
+  - Lógica pura en `exercise-records.js` con tests (sin contar calentamientos; empates: la fecha más antigua).
+
+- [ ] **C33 · Aviso de estancamiento y descarga.** Detectar ejercicios sin progreso: el 1RM estimado de las últimas
+  4 sesiones no supera al mejor de antes (o baja más de un 5 %).
+  - Lógica pura en `plateau.js` con tests (mínimo 6 sesiones para opinar; ejercicios de cardio excluidos).
+  - En la ficha del ejercicio (pestaña Historial) una tarjeta suave: «Llevas 4 sesiones sin mejorar» con 2 ideas
+    sencillas (cambiar repeticiones, semana de descarga al 60 %), sin tecnicismos. Se puede ocultar por ejercicio.
+  - En la página de la rutina, un punto naranja junto a los ejercicios estancados. Respeta el interruptor de avisos de
+    C10d (`GymMotivation`).
+
+- [ ] **C34 · Rutinas listas para empezar.** En Entreno → Rutinas, «Ver rutinas de ejemplo»: 6 plantillas para quien no
+  sabe de gimnasio: Cuerpo completo 3 días, Torso/Pierna 4 días, Empuje/Tirón/Pierna, En casa sin material,
+  Mancuernas en casa y Principiante con máquinas.
+  - Datos en `routine-templates.js` usando **solo** ejercicios de `ExerciseCatalog` (test: todos los ids existen; series y
+    repeticiones razonables; descansos en segundos).
+  - Ficha de cada plantilla (días, para quién, ejercicios con el dibujo de `body-map.js` de los músculos que trabaja) y
+    «Añadir a mis rutinas» (crea las rutinas con `GymExercisePicker.storeSelection` / `findOrCreateExercise`, sin duplicar
+    ejercicios que ya tengas con el mismo nombre).
+
+- [ ] **C35 · Entreno por intervalos para correr.** En «Grabar actividad» (`run-record.js`), opción «Intervalos»:
+  - Elegir plantilla (p. ej. 5 × 400 m, 6 × 1 min / 1 min, 4 × 1 km) o crear una: calentamiento, N repeticiones de
+    trabajo y descanso (por tiempo o distancia) y vuelta a la calma. Se guardan en `S.runIntervals`.
+  - Durante la grabación: fase actual en grande («Rápido 3/6 · quedan 0:42»), aviso por voz y vibración al cambiar de fase.
+  - Al guardar, la actividad apunta sus fases y la pantalla de la actividad (`run-activity.js`) muestra una tabla con el
+    ritmo de cada repetición.
+  - Lógica pura en `intervals.js` con tests (fase actual según tiempo/distancia, fin del entreno, ritmo por fase a partir
+    de los puntos con `Geo`).
+
+- [ ] **C36 · Predicción de marcas y ritmos de entrenamiento.** En Entreno → Correr, tarjeta «Tus ritmos»:
+  - Tiempo estimado en 5 km, 10 km, media maratón y maratón a partir de tus mejores marcas recientes (últimos 90 días,
+    fórmula de Riegel), indicando de qué marca sale.
+  - Ritmos orientativos: suave, tempo, series (con explicación de una línea cada uno).
+  - Lógica pura en `run-predict.js` con tests. Texto claro: «es una estimación».
+
+- [ ] **C37 · Comparar dos actividades.** En la pantalla de una actividad (`run-activity.js`, menú ⋯): «Comparar con…»
+  lista las actividades del mismo tipo con distancia parecida (±20 %).
+  - Página con las dos: distancia, tiempo, ritmo medio, desnivel y la diferencia; tabla de parciales por km lado a lado
+    (verde el más rápido) y gráfico de ritmo de las dos superpuestas.
+  - Lógica pura en `run-compare.js` con tests (candidatas, diferencias, parciales emparejados por km).
+
+- [ ] **C38 · Zapatillas: km por par.** En Entreno → Correr, «Mis zapatillas»: añadir (nombre, km iniciales, aviso a los
+  N km, por defecto 700), marcar una como la de siempre y retirar.
+  - Al guardar una actividad de correr o caminar se le asigna la zapatilla por defecto; se puede cambiar en la pantalla
+    de la actividad. Se guarda como campo `shoeId` del recorrido en `TracksStore` (va en la copia de seguridad) y la lista
+    en `S.shoes`.
+  - Km de cada par, gráfico de barras sencillo y aviso «Tus zapatillas X llevan 690 km» al pasar del 95 %.
+  - Lógica pura en `shoes.js` con tests (km por par contando solo actividades que existen; borrar una zapatilla deja las
+    actividades sin par, no las borra).
+
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
+**Orden para desbloquear a Codex** (decidido el 2026-12-06): 1) Imágenes de ejercicios → C26a · 2) Mapa → C21 ·
+3) Carpeta de fotos → C18d · 4) Health Connect → C22 · 5) GPS con la pantalla apagada · 6) aviso de APK nuevo ·
+7) deuda técnica.
 - [ ] **Imágenes de ejercicios (D4, antes de C26a; lo siguiente de Claude, pedido el 2026-12-04):** bajar de free-exercise-db (dominio público, «Unlicense») las dos
   fotos de cada ejercicio del catálogo que tenga pareja, pasarlas a WebP pequeño (~400 px, ~25 KB) dentro del repo en
   `img/ex/`, tabla `exercise-images.js` (id del catálogo → fotos) con test de que todos los archivos existen, licencia

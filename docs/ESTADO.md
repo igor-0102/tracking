@@ -67,6 +67,9 @@ Versión actual: **3.4.0** (`sw.js`, `app.js` y `package.json`). APK instalado e
   del resumen de Peso y actividad «Personalizada» (días, minutos y trabajo → factor exacto, `Nutri.detailedFactor`).
   Bases aparte nuevas: `tracking-tracks` (recorridos, sí van en la copia JSON como apartado opcional `tracks`) y
   `tracking-ex-images` (imágenes propias de ejercicios, no van en la copia). A Codex solo le quedan tareas en espera (⏸).
+- 2026-12-06 Lista nueva para Codex (entreno y correr, pedida por el usuario): C31 calentamiento automático, C32 récords
+  con historia, C33 estancamiento, C34 rutinas de ejemplo, C35 intervalos, C36 predicción de marcas, C37 comparar
+  actividades y C38 zapatillas. Claude: orden para desbloquear (imágenes de ejercicios primero).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
