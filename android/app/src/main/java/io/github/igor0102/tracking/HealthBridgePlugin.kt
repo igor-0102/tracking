@@ -12,6 +12,7 @@ import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -29,7 +30,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
@@ -41,6 +44,8 @@ import java.time.ZoneId
  * Historial (v3.6.0): sin el permiso READ_HEALTH_DATA_HISTORY Android solo deja leer los 30 días anteriores a dar
  * permiso. Se pide aparte (connectHistory) porque no todos los móviles lo tienen; se pide por su nombre para no
  * depender de la versión de la librería. Las lecturas van por páginas para traer años de datos.
+ * v3.7.0: pasos de un día hora a hora con sus apps de origen (hours), permiso de lectura en segundo plano para el
+ * widget de pasos (connectBackground) y datos para el widget (widgetSync).
  */
 @CapacitorPlugin(name = "HealthBridge")
 class HealthBridgePlugin : Plugin() {
@@ -56,6 +61,7 @@ class HealthBridgePlugin : Plugin() {
     )
 
     private val history = "android.permission.health.READ_HEALTH_DATA_HISTORY"
+    private val background = StepsWidgetWorker.BACKGROUND
 
     private fun sdkStatus(): Int =
         if (Build.VERSION.SDK_INT < 26) HealthConnectClient.SDK_UNAVAILABLE else HealthConnectClient.getSdkStatus(context)
@@ -72,7 +78,8 @@ class HealthBridgePlugin : Plugin() {
         scope.launch {
             try {
                 val granted = client().permissionController.getGrantedPermissions()
-                call.resolve(JSObject().put("available", true).put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted))
+                call.resolve(JSObject().put("available", true).put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted)
+                    .put("background", background in granted).put("widgets", StepsWidget.hasWidgets(context)))
             } catch (e: Exception) {
                 call.reject("Health Connect no responde: ${e.message}")
             }
@@ -99,13 +106,25 @@ class HealthBridgePlugin : Plugin() {
         startActivityForResult(call, intent, "connectResult")
     }
 
+    @PluginMethod
+    fun connectBackground(call: PluginCall) {
+        if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) {
+            call.reject("Health Connect no está instalado o necesita actualizarse")
+            return
+        }
+        val intent = PermissionController.createRequestPermissionResultContract().createIntent(context, setOf(background))
+        startActivityForResult(call, intent, "connectResult")
+    }
+
     @ActivityCallback
     private fun connectResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
         scope.launch {
             try {
                 val granted = client().permissionController.getGrantedPermissions()
-                call.resolve(JSObject().put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted))
+                call.resolve(JSObject().put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted)
+                    .put("background", background in granted))
+                if (background in granted) StepsWidgetWorker.runNow(context)
             } catch (e: Exception) {
                 call.reject("Health Connect no responde: ${e.message}")
             }
@@ -133,6 +152,41 @@ class HealthBridgePlugin : Plugin() {
                 call.reject("No se pudieron leer los datos: ${e.message}")
             }
         }
+    }
+
+    // Pasos de un día (AAAA-MM-DD) en 24 horas y las apps de las que vienen.
+    @PluginMethod
+    fun hours(call: PluginCall) {
+        if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) {
+            call.reject("Health Connect no está disponible")
+            return
+        }
+        val day = try { LocalDate.parse(call.getString("date") ?: "") } catch (e: Exception) { LocalDate.now() }
+        scope.launch {
+            try {
+                val c = client()
+                val from = day.atStartOfDay()
+                val to = from.plusDays(1)
+                val arr = LongArray(24)
+                c.aggregateGroupByDuration(AggregateGroupByDurationRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from, to), Duration.ofHours(1))).forEach {
+                    val h = LocalDateTime.ofInstant(it.startTime, ZoneId.systemDefault()).hour
+                    arr[h] += it.result[StepsRecord.COUNT_TOTAL] ?: 0L
+                }
+                val total = c.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from, to)))
+                val origins = JSArray(total.dataOrigins.map { it.packageName })
+                call.resolve(JSObject().put("date", day.toString()).put("hours", JSArray(arr.toList())).put("origins", origins))
+            } catch (e: Exception) {
+                call.reject("No se pudieron leer los pasos por horas: ${e.message}")
+            }
+        }
+    }
+
+    // La app pasa al widget los pasos de hoy, el objetivo y el último peso (para las kcal).
+    @PluginMethod
+    fun widgetSync(call: PluginCall) {
+        val count = call.getDouble("count")?.toLong() ?: 0L
+        StepsWidget.save(context, count, call.getInt("goal"), call.getDouble("kg"))
+        call.resolve()
     }
 
     private suspend fun weights(c: HealthConnectClient, since: Instant): JSONArray {

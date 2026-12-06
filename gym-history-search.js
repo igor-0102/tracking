@@ -6,7 +6,12 @@
   const list = document.querySelector('#gym-hist-list');
   const input = document.querySelector('#hist-search');
   const normalize = value => String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  let query = '';
+  let query = '', healthOnly = false;
+  // C43 · filtro «Solo de Health Connect» (solo se ve si hay alguno).
+  const hcChip = Object.assign(document.createElement('button'), { className: 'chip hist-hc', type: 'button', hidden: true, textContent: 'Solo de Health Connect' });
+  hcChip.setAttribute('aria-pressed', 'false');
+  input.closest('.search').after(hcChip);
+  const syncChip = () => { hcChip.hidden = !G.workouts.some(w => w.source === 'health'); };
   // El aviso va fuera de la lista: así el observador de la lista no se dispara a sí mismo.
   const empty = Object.assign(document.createElement('p'), { className: 'fine center', hidden: true, textContent: 'No hay entrenos que coincidan.' });
   list.before(empty);
@@ -16,13 +21,14 @@
   }
 
   function filterRows() {
-    const words = normalize(query).split(/\s+/).filter(Boolean);
+    syncChip();
+    const words = normalize(query).split(/\s+/).filter(Boolean), filtering = words.length || healthOnly;
     const byId = new Map(G.workouts.map(w => [w.id, w]));
     let visible = 0;
     list.querySelectorAll('[data-wid]').forEach(row => {
       const w = byId.get(row.dataset.wid);
       const text = w ? workoutText(w) : '';
-      row.hidden = !words.every(word => text.includes(word));
+      row.hidden = !words.every(word => text.includes(word)) || (healthOnly && !(w && w.source === 'health'));
       if (!row.hidden) visible++;
     });
     list.querySelectorAll('.month-head').forEach(head => {
@@ -30,8 +36,8 @@
       while (next && !next.matches('.month-head')) { if (next.matches('[data-wid]') && !next.hidden) any = true; next = next.nextElementSibling; }
       head.hidden = !any;
     });
-    [...list.children].forEach(el => { if (!el.matches('[data-wid], .month-head')) el.hidden = !!words.length; });
-    empty.hidden = !(words.length && !visible);
+    [...list.children].forEach(el => { if (!el.matches('[data-wid], .month-head')) el.hidden = !!filtering; });
+    empty.hidden = !(filtering && !visible);
   }
 
   input.addEventListener('input', () => {
@@ -39,7 +45,12 @@
     if (query.trim() && histLimit < G.workouts.length) { histLimit = G.workouts.length; renderGymHistory(); }
     else filterRows();
   });
-  new MutationObserver(() => { if (query.trim()) filterRows(); }).observe(list, { childList: true });
+  hcChip.addEventListener('click', () => {
+    healthOnly = !healthOnly;
+    hcChip.classList.toggle('on', healthOnly); hcChip.setAttribute('aria-pressed', String(healthOnly));
+    if (healthOnly && histLimit < G.workouts.length) { histLimit = G.workouts.length; renderGymHistory(); } else filterRows();
+  });
+  new MutationObserver(() => { if (query.trim() || healthOnly) filterRows(); else syncChip(); }).observe(list, { childList: true });
 
   function sessionHTML({ w, ex }) {
     const unit = GymUnits.unitFor('weight');

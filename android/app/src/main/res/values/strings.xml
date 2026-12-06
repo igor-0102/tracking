@@ -4,5 +4,6 @@
     <string name="title_activity_main">Tracking</string>
     <string name="package_name">io.github.igor0102.tracking</string>
     <string name="widget_description">Botón para apuntar tu peso</string>
+    <string name="steps_widget_description">Tus pasos de hoy con un velocímetro y las kcal</string>
     <string name="custom_url_scheme">io.github.igor0102.tracking</string>
 </resources>

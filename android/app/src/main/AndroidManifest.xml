@@ -61,6 +61,14 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/weight_widget_info" />
         </receiver>
 
+        <!-- Widget de pasos (v3.7.0): se actualiza solo con WorkManager (StepsWidgetWorker) -->
+        <receiver android:name=".StepsWidget" android:exported="true" android:label="Pasos · Tracking">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/steps_widget_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -90,6 +98,8 @@
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <!-- Widget de pasos: leer los pasos de hoy con la app cerrada -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
     <!-- Recordatorio diario a la hora exacta elegida -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />

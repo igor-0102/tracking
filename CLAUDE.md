@@ -16,7 +16,7 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 
 ## Estructura
 - `app.js` peso y ajustes (`backup.js` copias) · `gym.js` entrenos y rutinas (`gym-workout.js` entreno en curso,
-  `gym-hevy.js` importación Hevy, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura)
+  `gym-hevy.js` importación Hevy, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura; `steps-*.js` página, calendario, horas y Excel de pasos; widget en `StepsWidget.kt`)
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)

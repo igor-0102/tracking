@@ -58,5 +58,16 @@
     return { avg7: avg(before.slice(-7)), avg30: avg(before), best, goalDays30: before.filter(d => d.count >= g).length, streak: streak(log, today, g), days: Object.keys(log || {}).length };
   }
 
-  return { fmt, DEFAULT_GOAL, SWEEP, goalOf, gauge, polar, arcPath, lastDays, streak, stats, addDays };
+  /* C40 · Distancia y calorías aproximadas de los pasos. Paso = estatura × 0,415 (hombre) o × 0,413 (mujer),
+     0,75 m sin estatura; calorías ≈ 0,04 kcal por paso × (peso / 70), 70 kg sin peso. */
+  function walk(count, { cm, sex, kg } = {}) {
+    const n = Math.max(0, Math.round(Number(count) || 0));
+    const stride = Number(cm) >= 100 && Number(cm) <= 250 ? (Number(cm) / 100) * (sex === 'm' ? 0.413 : 0.415) : 0.75;
+    const w = Number(kg) >= 25 && Number(kg) <= 400 ? Number(kg) : 70;
+    return { km: Math.round((n * stride) / 10) / 100, kcal: Math.round(n * 0.04 * (w / 70)), stride: Math.round(stride * 100) / 100 };
+  }
+  // 5.12 → «5,1»
+  const fmtKm = km => (Math.round((Number(km) || 0) * 10) / 10).toFixed(1).replace('.', ',');
+
+  return { walk, fmtKm, fmt, DEFAULT_GOAL, SWEEP, goalOf, gauge, polar, arcPath, lastDays, streak, stats, addDays };
 });

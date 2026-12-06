@@ -10,9 +10,17 @@ window.ExerciseBankPicker = (() => {
   const bar = (title, sub) => `<div class="page-bar"><button class="icon-btn" data-bk-close aria-label="Volver">${backIcon}</button>
     <div class="page-bar-title"><b>${esc(title)}</b><small>${esc(sub)}</small></div><span></span></div>`;
 
+  // C42 · filtros de material y grupo (exercise-bank-filter.js). Sin texto: los del grupo del ejercicio.
+  const flt = { equip: '', muscle: '', start: '' };
+  function chipsHTML() {
+    const chip = (kind, v) => `<button class="chip${flt[kind] === v ? ' on' : ''}" data-bk-f="${kind}" data-v="${esc(v)}" aria-pressed="${flt[kind] === v}">${esc(v)}</button>`;
+    return `<div class="chips bank-chips" aria-label="Material">${ExerciseBankFilter.EQUIP.map(v => chip('equip', v)).join('')}</div>
+      <div class="chips bank-chips" aria-label="Grupo muscular">${ExerciseBankFilter.MUSCLES.map(v => chip('muscle', v)).join('')}</div>`;
+  }
   function resultsHTML(text) {
-    const ids = ExerciseBankMatch.search(text, prep(), 60);
-    if (!ids.length) return '<p class="fine center">Nada con ese nombre. Prueba en inglés o con menos palabras: «curl», «press», «row»…</p>';
+    const q = String(text || '').trim(), muscle = flt.muscle || (q ? '' : flt.start);
+    const ids = ExerciseBankFilter.filter(ExerciseBank.items, { ids: q ? ExerciseBankMatch.search(q, prep(), 400) : null, equip: flt.equip, muscle });
+    if (!ids.length) return `<p class="fine center">${q ? 'Nada con ese nombre y esos filtros. Prueba en inglés, con menos palabras («curl», «press», «row») o quita algún filtro.' : 'Nada con esos filtros.'}</p>`;
     return `<div class="bank-grid">${ids.map(id => {
       const it = ExerciseBank.byId.get(id), src = ExerciseBank.get(id);
       return `<button class="bank-item" data-bk-pick="${esc(id)}"><img src="${src[0]}" alt="" loading="lazy" width="150" height="100"><span>${esc(it.name)}</span><small>${esc(it.equipment || it.muscle)}</small></button>`;
@@ -24,14 +32,23 @@ window.ExerciseBankPicker = (() => {
     if (!ex) return;
     const page = openPage();
     const picked = !!ExerciseThumb.picks()[exId];
+    flt.equip = ''; flt.muscle = ''; flt.start = ExerciseBankFilter.startMuscle(window.ExerciseMuscleGuess ? ExerciseMuscleGuess.label(ex) : ex.muscle);
     page.el.innerHTML = `${bar('Elegir foto', ex.name)}<div class="page-body">
       <div class="search"><input type="search" data-bk-q value="${esc(ex.name)}" placeholder="Busca: bench press, curl, sentadilla…" autocomplete="off" aria-label="Buscar foto"></div>
       ${picked ? '<button class="btn btn-ghost btn-block" data-bk-pick="">Quitar la foto elegida</button>' : ''}
-      <p class="fine">Fotos del banco libre free-exercise-db. Los nombres están en inglés.</p><div data-bk-res>${resultsHTML(ex.name)}</div></div>`;
+      <div data-bk-chips>${chipsHTML()}</div>
+      <p class="fine">Fotos del banco libre free-exercise-db. Los nombres están en inglés. Sin texto se ven los de su grupo muscular.</p><div data-bk-res>${resultsHTML(ex.name)}</div></div>`;
     const input = page.el.querySelector('[data-bk-q]'), res = page.el.querySelector('[data-bk-res]');
     input.addEventListener('input', () => { res.innerHTML = resultsHTML(input.value); });
     page.el.addEventListener('click', e => {
       if (e.target.closest('[data-bk-close]')) return popLayer();
+      const f = e.target.closest('[data-bk-f]');
+      if (f) {
+        flt[f.dataset.bkF] = flt[f.dataset.bkF] === f.dataset.v ? '' : f.dataset.v;
+        page.el.querySelector('[data-bk-chips]').innerHTML = chipsHTML();
+        res.innerHTML = resultsHTML(input.value);
+        return;
+      }
       const b = e.target.closest('[data-bk-pick]');
       if (!b) return;
       ExerciseThumb.setPick(exId, b.dataset.bkPick);

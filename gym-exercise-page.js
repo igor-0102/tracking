@@ -29,14 +29,21 @@ function exHistoryHTML(id, ss) {
     </div>`).join('')}
     ${ss.length > 40 ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="40">Ver más sesiones (${ss.length - 40})</button>` : ''}`;
 }
+// C41 · si el grupo muscular sale del banco de fotos, ofrecer guardarlo (o elegir otro).
+function muscleGuessHTML(ex) {
+  const g = window.ExerciseMuscleGuess?.forEx(ex);
+  if (!g || !g.guessed) return '';
+  return `<div class="card muscle-guess"><span>¿Es de <b>${esc(g.muscle)}</b>? Lo hemos deducido por el nombre.</span>
+    <span class="muscle-guess-btns"><button class="btn btn-small" data-x="muscle-ok">Sí</button><button class="btn btn-small btn-ghost" data-x="muscle">Cambiar</button></span></div>`;
+}
 function exPageHTML(ex, ss, metric, range) {
   const id = ex.id;
   return `<div class="page-bar">
       <button class="icon-btn" data-x="back">${backIcon}</button>
-      <div class="page-bar-title"><b>${esc(ex.name)}</b><small>${ex.muscle || ''} · ${ss.length} ${ss.length === 1 ? 'sesión' : 'sesiones'}</small></div>
+      <div class="page-bar-title"><b>${esc(ex.name)}</b><small>${esc(window.ExerciseMuscleGuess ? ExerciseMuscleGuess.label(ex) : ex.muscle || '')} · ${ss.length} ${ss.length === 1 ? 'sesión' : 'sesiones'}</small></div>
       <button class="icon-btn" data-x="menu">${dotsIcon}</button>
     </div>
-    <div class="page-body">
+    <div class="page-body">${muscleGuessHTML(ex)}
       ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}${window.GymRoutinePage?.exerciseAnalysisHTML(id) || ''}
       ${ss.length ? `${exStatsHTML(id, ss)}${exChartHTML(metric, range)}${exHistoryHTML(id, ss)}` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
       <div style="height:40px"></div>
@@ -62,10 +69,18 @@ async function exDelete(ex, used) {
   popLayer();
   toast('Ejercicio borrado');
 }
+// Grupo muscular elegido por el usuario (desde el menú o la tarjeta de C41): ya no se adivina más.
+async function exMuscle(ex, how, draw) {
+  const shown = window.ExerciseMuscleGuess ? ExerciseMuscleGuess.label(ex) : ex.muscle;
+  const mm = how === 'muscle-ok' ? shown : await actionSheet('Grupo muscular', MUSCLES.map(x => ({ label: x, value: x, on: x === shown })));
+  if (!mm) return;
+  ex.muscle = mm; ex.muscleByUser = true;
+  await DB.put('exercises', ex); gymRenderAll(); draw();
+}
 async function exMenu(ex, used, draw) {
   const v = await actionSheet(ex.name, [
     { label: 'Renombrar', value: 'rename' },
-    { label: `Grupo muscular: ${ex.muscle || 'Otro'}`, value: 'muscle' },
+    { label: `Grupo muscular: ${window.ExerciseMuscleGuess ? ExerciseMuscleGuess.label(ex) : ex.muscle || 'Otro'}`, value: 'muscle' },
     { label: `Descanso: ${fmtRest(ex.rest ?? S.rest)}`, value: 'rest' },
     { label: 'Fusionar con otro ejercicio', sub: 'Une sus historiales (para nombres duplicados)', value: 'merge' },
     { label: 'Borrar ejercicio', value: 'del', danger: true },
@@ -73,10 +88,8 @@ async function exMenu(ex, used, draw) {
   if (v === 'rename') {
     const name = await promptText('Renombrar ejercicio', ex.name);
     if (name && name.trim()) { ex.name = name.trim(); await DB.put('exercises', ex); gymDerive(); gymRenderAll(); draw(); }
-  } else if (v === 'muscle') {
-    const mm = await actionSheet('Grupo muscular', MUSCLES.map(x => ({ label: x, value: x, on: x === ex.muscle })));
-    if (mm) { ex.muscle = mm; await DB.put('exercises', ex); gymRenderAll(); draw(); }
-  } else if (v === 'rest') {
+  } else if (v === 'muscle') await exMuscle(ex, 'muscle', draw);
+  else if (v === 'rest') {
     const r = await pickRest(ex.rest ?? S.rest);
     if (r != null) { ex.rest = r; await DB.put('exercises', ex); draw(); }
   } else if (v === 'merge') await exMerge(ex);
@@ -102,5 +115,6 @@ function openExercise(id) {
     if (!b) return;
     if (b.dataset.x === 'back') popLayer();
     else if (b.dataset.x === 'menu') await exMenu(ex, sessions().length, draw);
+    else if (b.dataset.x === 'muscle' || b.dataset.x === 'muscle-ok') await exMuscle(ex, b.dataset.x, draw);
   });
 }
