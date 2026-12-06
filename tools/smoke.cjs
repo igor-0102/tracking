@@ -145,6 +145,30 @@ async function muscleSearchFlow(page) {
   await checkWidth(page, 'buscar por músculo');
 }
 
+function gpxSample() {
+  const pts = Array.from({ length: 120 }, (_, i) => `<trkpt lat="${(43.26 + i * 0.0002).toFixed(5)}" lon="-2.93"><ele>${10 + (i % 20)}</ele><time>${new Date(Date.UTC(2026, 10, 1, 8, 0, i * 5)).toISOString()}</time></trkpt>`);
+  return `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Prueba</name><type>running</type><trkseg>${pts.join('')}</trkseg></trk></gpx>`;
+}
+
+async function photosAndRunFlow(page, gpxPath) {
+  for (let i = 0; i < 3 && (await page.locator('.page.open').count()); i++) { await page.evaluate(() => popLayer()); await page.waitForTimeout(400); }
+  await page.click('[data-tab="peso"]');
+  await page.click('#peso-seg [data-view="fotos"]', { timeout: 5000 });
+  await page.waitForTimeout(400);
+  if (!(await page.locator('#photos-calendar .cal-grid').count())) fail('fotos: no sale el calendario');
+  else ok('fotos: calendario visible');
+  await checkWidth(page, 'pestaña Fotos');
+  await page.click('[data-tab="entreno"]');
+  await page.click('#gym-seg [data-view="correr"]', { timeout: 5000 });
+  await page.setInputFiles('#run-file', gpxPath);
+  await page.waitForSelector('.page.open .run-route', { timeout: 8000 });
+  ok('correr: GPX importado y pantalla de la actividad abierta');
+  await checkWidth(page, 'actividad con recorrido');
+  await page.click('.page.open [data-ra="back"]');
+  await page.waitForTimeout(400);
+  await checkWidth(page, 'Entreno → Correr');
+}
+
 async function step(page, name, fn) {
   try { await fn(); }
   catch (e) { fail(`${name}: ${String(e.message || e).split('\n')[0]}`); }
@@ -154,6 +178,8 @@ async function step(page, name, fn) {
 async function run() {
   const csvPath = path.join(require('os').tmpdir(), `tracking-smoke-${process.pid}.csv`);
   fs.writeFileSync(csvPath, hevyCsv());
+  const gpxPath = csvPath.replace(/\.csv$/, '.gpx');
+  fs.writeFileSync(gpxPath, gpxSample());
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await serve(ctx);
@@ -173,11 +199,13 @@ async function run() {
     await step(page, 'buscador de ejercicios', () => exercisePickerFlow(page));
     await step(page, 'buscar por músculo', () => muscleSearchFlow(page));
     await step(page, 'entreno', () => workoutFlow(page));
+    await step(page, 'fotos y correr', () => photosAndRunFlow(page, gpxPath));
   } catch (e) {
     fail(e.message);
   } finally {
     await browser.close();
     fs.rmSync(csvPath, { force: true });
+    fs.rmSync(gpxPath, { force: true });
   }
   console.log(fails.length ? `\n✗ ${fails.length} problema(s)` : '\n✓ Todo bien');
   process.exit(fails.length ? 1 : 0);

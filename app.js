@@ -1136,7 +1136,7 @@ function backupData() {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
     settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal },
-    ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}),
+    ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}), ...(window.TracksStore?.backupData() ?? {}),
   };
 }
 const hasData = d => !!(d.entries.length || d.activeWorkout || (d.workouts && d.workouts.length) || (d.routines && d.routines.length) || (d.diets && d.diets.length) || (d.customFoods && d.customFoods.length) || (d.measures && d.measures.length));
@@ -1348,7 +1348,7 @@ async function importJSON(text, intro = '') {
   await saveSettings();
   if (typeof gymImportBackup === 'function') { await gymImportBackup(d); await window.GymActiveBackup?.restore(d.activeWorkout); }
   if (typeof dietImportBackup === 'function') await dietImportBackup(d);
-  if (typeof bodyImportBackup === 'function') await bodyImportBackup(d);
+  if (typeof bodyImportBackup === 'function') await bodyImportBackup(d); await window.TracksStore?.importBackup(d);
   await saveSettings();
   renderAll();
   toast('Copia importada');
@@ -1363,7 +1363,7 @@ async function wipeAll() {
   entries = [];
   if (typeof gymWipe === 'function') await gymWipe();
   if (typeof dietWipe === 'function') await dietWipe();
-  if (typeof bodyWipe === 'function') await bodyWipe();
+  if (typeof bodyWipe === 'function') await bodyWipe(); await window.TracksStore?.wipe();
   if (isNative()) { clearTimeout(autoTimer); autoTimer = 0; try { await nativeCall('Filesystem', 'deleteFile', { path: AUTO_FILE, directory: 'DATA' }); } catch (_) {} }
   S = { ...DEFAULTS, theme: S.theme, firstUse: todayISO() };
   S.dietGoal = JSON.parse(JSON.stringify(DEFAULTS.dietGoal));
@@ -1494,7 +1494,7 @@ async function init() {
     if (!S.firstUse) { S.firstUse = todayISO(); await saveSettings(); }
     await gymLoad();
     await dietLoad();
-    await bodyLoad();
+    await bodyLoad(); await window.TracksStore?.load();
     dbReady = true;
   } catch (err) {
     console.error(err);

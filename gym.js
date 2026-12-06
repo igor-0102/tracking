@@ -584,12 +584,12 @@ function gymRenderAll() {
   renderInicio();
   renderGymSettings();
   renderActiveBar();
-  showGymView(['historial', 'ejercicios'].includes(S.gymView) ? S.gymView : 'rutinas', false);
+  showGymView(['historial', 'ejercicios', 'correr'].includes(S.gymView) ? S.gymView : 'rutinas', false);
 }
 function showGymView(v, save = true) {
   S.gymView = v;
   $$('#gym-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['rutinas', 'historial', 'ejercicios', 'buscar'].forEach(k => { $('#gym-' + k).hidden = k !== v; });
+  ['rutinas', 'historial', 'ejercicios', 'buscar', 'correr'].forEach(k => { $('#gym-' + k).hidden = k !== v; }); if (v === 'correr') window.RunUI?.render();
   if (save) saveSettings();
 }
 $$('#gym-seg button').forEach(b => b.addEventListener('click', () => showGymView(b.dataset.view)));

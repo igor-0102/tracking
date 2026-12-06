@@ -976,3 +976,37 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .cmp-range { width: 100%; }
 .cmp-diff { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 .cmp-dates select { padding: 9px 8px; border-radius: 10px; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); font-size: 14px; }
+
+/* Entreno → Correr (C19b–C20) */
+#gym-seg button { font-size: 14px; padding-left: 2px; padding-right: 2px; min-width: 0; }
+#gym-correr > * + * { margin-top: 12px; }
+.run-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.run-empty { margin: 24px 8px; }
+.run-chart { display: block; width: 100%; height: auto; }
+.run-bar { fill: var(--accent); opacity: .45; }
+.run-bar.now { opacity: 1; }
+.run-axis { font-size: 9px; fill: var(--muted); }
+.run-route { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.run-line { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.run-line.thin { stroke-width: 2; }
+.run-start { fill: var(--good); stroke: #fff; stroke-width: 2; }
+.run-end { fill: var(--bad); stroke: #fff; stroke-width: 2; }
+.run-page { display: block; }
+.run-page > .pf-result, .run-sum { border-top: 0; }
+.run-splits { display: grid; grid-template-columns: .6fr 1fr 1fr 1fr; gap: 6px 8px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.rec-body { display: grid; gap: 12px; }
+.rec-state { margin: 4px 0 0; text-align: center; font-weight: 700; color: var(--muted); }
+.rec-state.on { color: var(--good); }
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rec-cell { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
+.rec-cell b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rec-cell:first-child { grid-column: 1 / -1; align-items: center; }
+.rec-cell:first-child b { font-size: 46px; }
+.rec-actions { display: grid; grid-auto-flow: column; gap: 8px; }
+.run-route { aspect-ratio: 320 / 220; }
+button.pr-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--fg); font: inherit; text-align: left; }
+button.pr-row:last-child { border-bottom: 0; }
+.pr-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
+#gym-correr .hist-date { min-width: 0; overflow-wrap: anywhere; }
+#gym-correr .hist-date small { display: block; margin-left: 0; }
+.rec-cell b small { font-size: 13px; font-weight: 600; color: var(--muted); }
