@@ -292,7 +292,7 @@ function exCardHTML(ex, idx) {
   }).join('');
   return `<div class="card ex-card${ex.sup ? ' sup' : ''}" data-ex="${idx}"${supAttr(ex)}>
     <div class="ex-head">
-      <button class="ex-name" data-act="ex-open">${esc(exName(ex.exId))}</button>
+      <button class="ex-name" data-act="ex-open">${window.ExerciseThumb?.byId(ex.exId) || ''}${esc(exName(ex.exId))}</button>
       <button class="icon-btn icon-btn-sm" data-act="ex-menu" aria-label="Opciones">${dotsIcon}</button>
     </div>
     ${ex.showNotes || ex.notes ? `<textarea class="ex-notes" data-act="notes" rows="1" placeholder="Notas del ejercicio">${esc(ex.notes || '')}</textarea>` : ''}
@@ -827,7 +827,7 @@ function renderExList() {
   if (!G.exercises.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay ejercicios. Se crean al hacer entrenos o al importar de Hevy.</p>'; return; }
   box.innerHTML = `<div class="card list-wrap">${items.map(e => {
     const h = exHist.get(e.id) || [];
-    return `<button class="hist-row" data-exid="${e.id}"><span class="hist-date">${esc(e.name)}<small>${e.muscle || ''}</small></span><span class="sub">${h.length ? `${h.length} ${h.length === 1 ? 'vez' : 'veces'}` : ''}</span>${chevIcon}</button>`;
+    return `<button class="hist-row" data-exid="${e.id}">${window.ExerciseThumb?.byId(e.id) || ''}<span class="hist-date">${esc(e.name)}<small>${e.muscle || ''}</small></span><span class="sub">${h.length ? `${h.length} ${h.length === 1 ? 'vez' : 'veces'}` : ''}</span>${chevIcon}</button>`;
   }).join('') || '<p class="fine center">Nada coincide.</p>'}</div>
   <button class="btn btn-ghost btn-block" data-newex style="margin-top:12px">＋ Crear ejercicio</button>`;
 }

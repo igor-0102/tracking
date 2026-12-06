@@ -5,6 +5,8 @@ const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './exercise-thumbs.js',
+  './exercise-image-match.js',
   './run-shoes-ui.js',
   './shoes.js',
   './run-insights.js',
@@ -89,14 +91,28 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
 ];
 
+// Fotos de ejercicios (exercise-images.js): caché aparte que no se borra al actualizar la app,
+// así solo se descargan las que falten. Si cambian las fotos, sube IMG_CACHE.
+const IMG_CACHE = 'trk-ex-img-1';
+importScripts('./exercise-images.js');
+async function cacheExerciseImages() {
+  const c = await caches.open(IMG_CACHE);
+  const missing = [];
+  for (const f of self.ExerciseImages.files()) if (!(await c.match('./' + f))) missing.push('./' + f);
+  await c.addAll(missing);
+}
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
+  e.waitUntil(Promise.all([
+    caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))),
+    cacheExerciseImages(),
+  ]));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('tracking-') && k !== VERSION).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && k !== IMG_CACHE)).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -113,7 +129,7 @@ self.addEventListener('fetch', e => {
     if (req.mode === 'navigate') {
       return (await cache.match('./index.html')) || fetch(req);
     }
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE }));
     return hit || fetch(req);
   })());
 });
