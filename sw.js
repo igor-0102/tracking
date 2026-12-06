@@ -5,6 +5,8 @@ const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './health-ui.js',
+  './health-import.js',
   './run-native-gps.js',
   './photo-folder.js',
   './vendor/leaflet/leaflet.js',

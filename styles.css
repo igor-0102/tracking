@@ -1095,3 +1095,5 @@ button.pr-row:last-child { border-bottom: 0; }
 .photos-folder { margin: 10px 0; }
 .folder-row { display: flex; align-items: center; gap: 8px; }
 .folder-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.health-steps { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.health-steps b { font-size: 20px; }
