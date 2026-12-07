@@ -125,6 +125,7 @@ Versión actual: **3.8.2** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   ida y vuelta y copias antiguas) y `tools/smoke-actions.cjs` (terminar entreno, editar/borrar/deshacer peso, «Ver más»,
   tema). Las fotos (≈10 MB de ≈11) no se tocan: el usuario prefiere seguir viéndolas sin conexión. Lista nueva para
   Codex: C56–C61 (pruebas y limpieza).
+- Tras 3.8.2 (sin cambiar la app): pruebas de pantallas de dieta y rutinas en `tools/smoke-diet-routines.cjs`.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

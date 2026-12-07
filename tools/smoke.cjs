@@ -233,6 +233,9 @@ async function run() {
     await step(page, 'entreno: plantillas y calentamiento', () => screens.trainingExtrasFlow(page));
     await step(page, 'peso', () => screens.weightFlow(page));
     await step(page, 'dieta', () => screens.dietFlow(page));
+    const dr = require('./smoke-diet-routines.cjs')({ ok, fail, checkWidth });
+    await step(page, 'dieta: cantidades, tipo de día y borrar', () => dr.dietMore(page));
+    await step(page, 'editor de rutinas', () => dr.routineEditor(page));
     await step(page, 'carpeta de fotos y Health Connect', () => screens.nativeSimFlow(page));
     const home = require('./smoke-home.cjs')({ ok, fail, checkWidth, unnamedButtons });
     await step(page, 'Inicio y pasos', () => home.homeFlow(page));

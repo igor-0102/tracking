@@ -17,7 +17,7 @@ module.exports = ({ ok, fail }) => {
     await page.evaluate(async () => {
       window.__askBackup = window.ask;
       window.ask = async () => true;                         // acepta los avisos («¿Borrar todo?», «Importar copia»)
-      S.sex = 'm'; S.height = 181; S.birth = '1990-05-04'; S.activity = 1.55; S.stepsGoal = 8000;
+      S.sex = 'm'; S.height = 181; S.birth = '1990-05-04'; S.activity = 'moderada'; S.stepsGoal = 8000;
       S.dietGoal = { train: { pct: 10, prot: 2.2, fat: 0.9 }, rest: { pct: -15, prot: 2, fat: 1 } };
       await saveSettings();
       await bodyImportBackup({ measures: [{ id: '2026-01-10', date: '2026-01-10', v: { cintura: 84 } }] });
