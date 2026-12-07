@@ -6,14 +6,24 @@ window.GymMonthUI = (() => {
   const kg = v => `${GymUnits.formatWeight(v)} ${GymUnits.unitFor('weight')}`;
   const label = (y, m) => cap(fmtD(F.monYear, `${y}-${pad2(m + 1)}-01`));
   const box = (title, val, sub) => `<div class="card stat"><div class="label">${title}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
-  const vs = (a, b) => `${GymMonth.delta(a, b)} que el mes anterior`;
+  const vs = (a, b) => {
+    const d = Math.round((a - b) * 10) / 10, n = String(Math.abs(d)).replace('.', ',');
+    return d > 0 ? `${n} más que el mes anterior` : d < 0 ? `${n} menos que el mes anterior` : 'igual que el mes anterior';
+  };
+  const big = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  // Un ejercicio con récord de peso y de 1RM estimado sale en una sola fila.
+  function recRows(records) {
+    const by = new Map();
+    for (const r of records) by.set(r.exId, { ...(by.get(r.exId) || {}), [r.kind]: r.value });
+    return [...by].map(([id, r]) => `<div class="pr-row"><span>${esc(exName(id))}<small>${[r.kg != null ? `Peso máximo ${kg(r.kg)}` : '', r.e1rm != null ? `1RM estimado ${kg(r.e1rm)}` : ''].filter(Boolean).join(' · ')}</small></span><b>${kg(r.kg ?? r.e1rm)}</b></div>`).join('');
+  }
 
   function bodyHTML(s) {
-    const recs = s.records.length ? `<div class="card list-wrap">${s.records.map(r => `<div class="pr-row"><span>${esc(exName(r.exId))}<small>${r.kind === 'e1rm' ? '1RM estimado' : 'Peso máximo'}</small></span><b>${kg(r.value)}</b></div>`).join('')}</div>`
+    const recs = s.records.length ? `<div class="card list-wrap">${recRows(s.records)}</div>`
       : '<p class="fine center">Este mes no has batido récords. ¡El siguiente!</p>';
     return `<div class="stats stats-2">${box('Entrenos', s.workouts, vs(s.workouts, s.prev.workouts))}${box('Horas', String(s.hours).replace('.', ','), vs(s.hours, s.prev.hours))}
-      ${box('Series', s.sets, vs(s.sets, s.prev.sets))}${box('Volumen', kg(s.volume), 'peso × repeticiones')}</div>
-      <div class="card-head" style="margin-top:16px"><h2>🏆 Récords del mes</h2><span class="sub">${s.records.length}</span></div>${recs}
+      ${box('Series', s.sets, vs(s.sets, s.prev.sets))}${box('Volumen', `${big(GymUnits.unitFor('weight') === 'lb' ? s.volume * 2.20462 : s.volume)} ${GymUnits.unitFor('weight')}`, 'peso × repeticiones')}</div>
+      <div class="card-head" style="margin-top:16px"><h2>🏆 Récords del mes</h2><span class="sub">${new Set(s.records.map(r => r.exId)).size} ejercicios</span></div>${recs}
       <button class="btn btn-primary btn-block" data-gm-share style="margin-top:16px">Compartir</button>
       <p class="fine center">Se comparte un texto con estos números. Tus notas no se incluyen.</p>`;
   }

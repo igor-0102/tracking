@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.11.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 307/307 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.12.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio); el APK 3.12.0 trae el widget centrado (opcional, se instala desde «Buscar actualizaciones»). Tests: `npm test` → 349/349 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -146,6 +146,17 @@ Versión actual: **3.11.1** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   también con `'`, números y `null`; antes en `backup.js`); `GymCalc.e1rm` único; `IsoDate` en `health-import.js`,
   `steps-calendar.js` y `gym-portability.js`. `text.js`, `dates.js` y `num.js` van los primeros en `index.html`.
   Lista nueva para Codex: C68–C83 (dieta, entreno, peso y fiabilidad), después de C62–C67.
+- 3.12.0 (pedido del usuario: «haz todo lo de la lista» y centrar el widget y lo descuadrado) Claude hizo C62–C83.
+  Widget de pasos: arco y textos en un solo dibujo recortado (`StepsWidget.gauge`), centrado a cualquier tamaño.
+  Archivos nuevos (lógica pura con tests → interfaz): `water.js`→`water-ui.js`, `shop-marks.js`+`diet-shopping.js`
+  (lista de la compra sacada de `diet.js`), `diet-week.js`→`diet-week-ui.js`, `csv.js` (celdas protegidas, compartido con
+  `gym-portability.js`)→`diet-export.js`, `routine-duration.js`, `muscle-week.js`, `deload.js`→`deload-ui.js`,
+  `gym-month.js`→`gym-month-ui.js` (botón «Resumen de …» bajo el calendario: tocar el título del mes sigue abriendo la
+  vista por años de C17), `body-fat.js`→`body-fat-ui.js`, `weight-trend.js` (ritmo y proyección, antes en `app.js`; y
+  semana de peso), `weight-badges.js`→`weight-cards-ui.js`, `backup-nudge.js`→`backup-nudge-ui.js` (sustituye al banner
+  de copia de `app.js`), `storage-size.js`→`storage-ui.js`, `backup-summary.js`. Ajustes nuevos en `S` y en la copia:
+  `waterLog`, `shopDone` (`{ dietId: { sig, keys } }`), `deloadHideUntil`, `backupNudgeHide`. Revisión de centrado de
+  toda la app con capturas (arreglos en `styles-extra.css`).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

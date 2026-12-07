@@ -55,12 +55,12 @@
     const streak = GymCalc.streakWeeks(weeks, GymCalc.weekOfDay(isoToIdx(localISO(Date.now()))));
     return `<div class="card cal-card"><div class="card-head cal-month-head">
       <button class="icon-btn icon-btn-sm" data-cal-month-nav="-1" aria-label="Mes anterior">‹</button>
-      <button class="cal-month-title" data-cal-view="year" aria-label="Ver el año ${year}">${cap(fmtD(F.monYear, `${prefix}-01`))}</button>
+      <button class="cal-month-title" data-cal-view="year" aria-label="Ver el año ${year}">${cap(fmtD(F.monYear, `${prefix}-01`)).replace(' de ', ' ')}</button>
       <button class="icon-btn icon-btn-sm" data-cal-month-nav="1" aria-label="Mes siguiente">›</button>
       <button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver el calendario por años en grande">⤢</button>
     </div><div class="cal-grid">${weekdays.map(day => `<span class="cal-h">${day}</span>`).join('')}${monthCells(year, month, info)}</div>
     ${legendHTML(info, prefix)}<p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'} seguidas</p>
-    ${count ? `<button class="btn btn-small btn-ghost btn-block" data-gym-month="${prefix}">📊 Resumen de ${monthLabel(month).toLowerCase()}</button>` : ''}</div>`;
+    ${count ? `<button class="btn btn-small btn-ghost btn-block" data-gym-month="${prefix}">📊 Resumen de ${fmtD(F.monYear, `${prefix}-01`).split(' ')[0]}</button>` : ''}</div>`;
   }
   function yearMonths(year, big) {
     const dates = isoDates(), today = localISO(Date.now()), info = dayInfo();

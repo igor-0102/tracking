@@ -528,7 +528,7 @@ function renderDetail(id) {
     <div class="page-body">
       <div class="stats">
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}</div><div class="sub">${GymUnits.unitFor('weight')}</div></div>
+        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
         <div class="card stat"><div class="label">Récords</div><div class="val">${prs.length ? '🏆 ' + prs.length : '—'}</div></div>
       </div>${window.HealthNote?.detailHTML(w) || ''}
       ${w.exercises.map(e => `<div class="card ex-detail">

@@ -17,7 +17,7 @@ window.StorageUI = (() => {
     let safe = null;
     if (st.persisted) { try { safe = await st.persisted(); } catch (error) { console.warn('Almacenamiento protegido:', error); } }
     const prot = safe == null ? '' : safe ? '<span class="good">🔒 Protegido: el móvil no borrará tus datos para hacer sitio.</span>'
-      : `<span>Sin proteger: si el móvil se queda sin espacio, podría borrar los datos de la app.</span>${st.persist ? ' <button class="link" data-storage-protect>Proteger</button>' : ''}`;
+      : `<span>Sin proteger: si el móvil se queda sin espacio, podría borrar los datos de la app.</span>${st.persist ? '<br><button class="btn btn-small storage-protect" data-storage-protect>🔒 Proteger mis datos</button>' : ''}`;
     box.innerHTML = `${esc(line)}${prot ? `<br>${prot}` : ''}`;
   }
 

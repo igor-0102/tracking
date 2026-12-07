@@ -243,7 +243,7 @@ async function showSummary(w, prs, restByEx) {
       </div>
       <div class="stats">
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}</div><div class="sub">${GymUnits.unitFor('weight')}</div></div>
+        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
         <div class="card stat"><div class="label">Series</div><div class="val">${wSetCount(w)}</div></div>
       </div>${window.GymPortability?.buttonHTML(w.id) || ''}
       ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}

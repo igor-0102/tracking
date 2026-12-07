@@ -15,7 +15,7 @@ window.DietShopping = (() => {
 
   function listHTML(ls) {
     const left = ls.filter(l => !l.done).length;
-    const rows = ls.map(l => `<button class="pr-row shop-row${l.done ? ' done' : ''}" data-s="mark" data-key="${esc(l.key)}" aria-pressed="${l.done}"><span><i class="shop-check" aria-hidden="true">${l.done ? '✓' : ''}</i>${esc(l.name)}</span><b>${esc(l.text)}</b></button>`).join('');
+    const rows = ls.map(l => `<button class="pr-row shop-row${l.done ? ' done' : ''}" data-s="mark" data-key="${esc(l.key)}" aria-pressed="${l.done}"><span><i class="shop-check" aria-hidden="true">${l.done ? "✓" : ""}</i><em class="shop-name">${esc(l.name)}</em></span><b>${esc(l.text)}</b></button>`).join('');
     return `<div class="card-head shop-head"><span class="fine">${left ? `Faltan ${left} de ${ls.length}` : '¡Todo comprado!'} · toca para tachar</span>${left < ls.length ? '<button class="link" data-s="clear">Desmarcar todo</button>' : ''}</div>
       <div class="card list-wrap">${rows}</div>`;
   }

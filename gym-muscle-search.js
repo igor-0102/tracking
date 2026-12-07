@@ -25,7 +25,7 @@
     root.querySelectorAll('[data-muscle-side]').forEach(button => button.classList.toggle('on', button.dataset.muscleSide === side));
     root.querySelector('#muscle-selected').innerHTML = selected.size
       ? `<div class="chips muscle-chips">${[...selected].map(region => `<button class="chip chip-s" data-chip-region="${region}" aria-label="Quitar ${esc(BodyMap.REGIONS[region])}">${esc(BodyMap.REGIONS[region])} ✕</button>`).join('')}${selected.size > 1 ? '<button class="link" data-chip-clear>Borrar todo</button>' : ''}</div>`
-      : 'Aún no has elegido ninguna zona.';
+      : '';   // v3.12.0: sin zonas no se repite el aviso (debajo ya dice «Toca una zona muscular…», centrado)
   }
 
   function exerciseRows(query) {

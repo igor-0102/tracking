@@ -9,6 +9,26 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.12.0', date: '2026-12-07', items: [
+      'Widget de pasos bien centrado: el arco y los números van juntos en el centro, crecen a la vez con el widget y el botón ⟳ ya no pisa el arco. Necesita el APK 3.12.0 (Ajustes → «Buscar actualizaciones» → «Instalar»).',
+      'Pasos: la «Media 7 días» y la de 30 días dicen de cuántos días con datos salen si faltan días; debajo de la racha, tu mejor racha; tocar «Mejor día» abre ese día por horas.',
+      'Calendario de pasos por años: los meses que aún no han llegado salen atenuados y no se pueden tocar. Los días cumplidos tienen el número centrado y el ✓ al lado.',
+      'Inicio: «A esta hora sueles llevar…» lo lee también el lector de pantalla y se calcula menos veces (gasta menos batería).',
+      'Dieta: tarjeta «Agua» con vasos de 250 ml (＋ y −), objetivo según tu peso y racha de días cumplidos.',
+      'Dieta: resumen de la semana bajo la tira de días («2 de 3 días cumplidos · +650 kcal extra · ≈ −0,4 kg previstos»).',
+      'Lista de la compra: toca un alimento para tacharlo (se va al final), «Desmarcar todo» y «Copiar lista» copia solo lo que falta.',
+      'Ajustes → Copias de seguridad → «Exportar dieta (CSV)»: cada día marcado con si la cumpliste, las kcal extra y las de la dieta.',
+      'Entreno → Rutinas: cada rutina dice cuánto sueles tardar (media de las 3 últimas veces).',
+      'Entreno → Historial: «Series por grupo muscular» de lunes a hoy con el rango orientativo de 10 a 20 series, en gris (sin colores de bien o mal).',
+      'Entreno: si llevas 6 semanas o más seguidas y 3 ejercicios sin mejorar, te sugiere una semana más suave («Ahora no» lo esconde 21 días). Se apaga con los avisos de progreso de Ajustes.',
+      'Entreno → Historial: «Resumen del mes» bajo el calendario: entrenos, horas, series, volumen y récords del mes comparados con el anterior, y «Compartir» (sin tus notas).',
+      'Peso → Medidas: grasa corporal estimada con la cinta métrica (cintura, cuello y, en mujeres, cadera) y cintura ÷ estatura, con su evolución.',
+      'Peso → Resumen: «Hitos» (primer kilo, cada 5 kg, mitad del camino, objetivo, 30 días seguidos pesándote y 100 pesos), también si tu objetivo es subir; y «Tu semana de peso» (media de esta semana contra la anterior).',
+      'El aviso de copia de seguridad sale ahora solo en Inicio, con «Exportar ahora» y una ✕ que lo esconde 14 días; antes salía arriba en todas las pestañas.',
+      'Ajustes → Copias de seguridad: cuánto espacio ocupan tus datos (y tus fotos) y si el móvil los tiene protegidos; si no, botón «Proteger mis datos».',
+      'Al importar una copia, antes de tocar nada te dice de qué día es y qué trae (pesos, entrenos, dietas, días de pasos, medidas).',
+      'Arreglos de centrado: título del mes del calendario de entrenos, número y «kg» al añadir un peso, cifras de Ajustes → Perfil y Objetivo de la dieta a la misma altura, cifras de «Última vez» de una rutina alineadas con el título, volumen con su «kg» al lado y ✓ de la lista de la compra.',
+    ] },
     { version: '3.11.1', date: '2026-12-07', items: [
       'Más seguridad: los nombres que escribes o importas (ejercicios, alimentos, rutinas) se protegen también frente a comillas simples antes de enseñarlos en pantalla.',
       'Mejoras internas: las fechas, el 1RM estimado y el redondeo a un decimal se calculan en un solo sitio (antes había copias en varios archivos). Todo funciona y se ve igual.',
