@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 255/255 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario y tema claro) y fotos de ejercicios.
+Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 258/258 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -103,6 +103,8 @@ Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   de pasos (`steps-xlsx.js`, reutiliza `WeightXlsx.bookFiles`), grupo muscular deducido (`exercise-muscle-guess.js`,
   campo nuevo opcional `ex.muscleByUser`), filtros del banco (`exercise-bank-filter.js`), pulso y kcal de Health Connect
   (`health-note.js`) y filtro del Historial, aviso «no te has pesado» (`weigh-nudge.js`), tema claro y 360 px.
+  Calendario de entrenos con círculos de colores por grupo muscular principal del día y leyenda (pedido del usuario,
+  idea parecida a Simetry sin copiar su diseño; `workout-muscle.js` con tests, colores de `ExerciseTabs.COLORS`).
   Lista nueva para Codex: C48–C55.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.

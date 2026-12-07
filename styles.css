@@ -1236,3 +1236,17 @@ body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--sa
 .guide-app b { display: block; }
 .guide-app small { color: var(--muted); }
 .guide-app p { margin: 4px 0 0; }
+/* v3.7.0 · calendario de entrenos: cada día entrenado es un círculo del color de su grupo muscular principal */
+.cal-d.cal-dot { background: transparent; }
+.cal-d.cal-dot b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; }
+.cal-d.cal-dot.on { background: transparent; color: #fff; }
+.cal-d.cal-dot.on b { background: var(--mc, var(--accent)); box-shadow: 0 2px 8px color-mix(in srgb, var(--mc, var(--accent)) 45%, transparent); }
+.cal-d.cal-dot.today { box-shadow: none; }
+.cal-d.cal-dot.today b { box-shadow: inset 0 0 0 2px var(--good); }
+.cal-d.cal-dot.on.today b { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--good); }
+.cal-d.cal-dot small { color: var(--muted); font-size: 9px; margin-top: 1px; }
+.cal-d.cal-dot:disabled { opacity: .6; }
+.cal-year-day.cal-dot.on { background: var(--mc, var(--accent)); color: #fff; border-radius: 50%; }
+.cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend i { width: 11px; height: 11px; border-radius: 50%; background: var(--mc); display: inline-block; }

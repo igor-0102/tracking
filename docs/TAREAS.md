@@ -28,6 +28,7 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
   Widget de pasos) y ver que cambia solo con la app cerrada; tocarlo abre la página de pasos.
 - [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
 - [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
+- [?] v3.7.0: calendario de entrenos con círculos de colores por grupo muscular (¿se parece a lo que querías de Simetry?).
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -433,6 +434,8 @@ funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (
 - [x] Pasos por horas y apps de origen (`HealthBridge.hours`, `steps-hours.js` con tests, `steps-day-ui.js`), ayuda
   «¿Y mi reloj?» y origen también en Vinculaciones.
 - [x] Guía «Apps compatibles» en Vinculaciones (`links-guide.js`).
+- [x] Calendario de entrenos con círculos del color del grupo muscular principal de cada día y leyenda, en el mes y en
+  el año (`workout-muscle.js` con tests, `gym-calendar.js`). Pedido: «como el de Simetry» (misma idea, diseño propio).
 
 ## Hecho en v3.6.1 (pedido del usuario, 2026-12-06)
 - [x] Ajustes → **Vinculaciones** (`links-ui.js`, sustituye al bloque «Health Connect»): Health Connect (`#health-box`),

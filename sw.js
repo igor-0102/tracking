@@ -93,6 +93,7 @@ const ASSETS = [
   './gymcalc.js',
   './gym-plus.js',
   './gym-calendar-calc.js',
+  './workout-muscle.js',
   './gym-calendar.js',
   './gym-units.js',
   './geo.js',

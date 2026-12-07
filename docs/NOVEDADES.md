@@ -4,6 +4,7 @@ Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
 ## 3.7.0 · 2026-12-06
+- Entreno → Historial: el calendario de entrenos ahora pinta cada día entrenado como un círculo del color de su grupo muscular principal (pecho, espalda, pierna…), con leyenda debajo; también en la vista por años.
 - Inicio: encima del eje de la aguja del velocímetro salen las calorías que llevas gastadas andando, con un fueguito 🔥, y debajo los km aproximados.
 - Widget de pasos para la pantalla de inicio del móvil: velocímetro pequeño con tus pasos de hoy, las kcal y el % del objetivo. Se actualiza solo cada media hora (necesita el APK 3.7.0 y permitir «en segundo plano» en Ajustes → Vinculaciones → Health Connect → Widget de pasos).
 - Pasos hora a hora: en la página de pasos ves las barras de cada hora del día, tu hora punta y cuántas horas te moviste. Toca un día del gráfico para ver sus horas (APK 3.7.0).
