@@ -34,10 +34,11 @@ window.StepsDayUI = (() => {
       ${barsSVG(s, now)}<p class="fine">${facts}</p><p class="fine">Hora activa: 250 pasos o más en esa hora. Toca una barra de «Pasos por día» para ver otro día.</p>${originHTML(data.origins)}</div>`;
   }
 
-  /* Pinta la tarjeta en `el` (primero «Cargando…», luego los datos). */
+  /* Pinta la tarjeta en `el` («Cargando…» solo si está vacía; si no, deja la de antes hasta que lleguen los datos,
+     para que la página no dé un salto al cambiar de día). */
   async function render(el, date) {
     if (!el) return;
-    el.innerHTML = `<div class="card"><p class="fine">Cargando los pasos por horas…</p></div>`;
+    if (!el.innerHTML.trim()) el.innerHTML = `<div class="card"><p class="fine">Cargando los pasos por horas…</p></div>`;
     const data = window.HealthUI ? await HealthUI.hours(date) : null;
     if (el.isConnected) el.innerHTML = cardHTML(date, data);
   }

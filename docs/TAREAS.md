@@ -38,6 +38,7 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.9.0 (APK 3.9.0): widget de pasos → botón ⟳ arriba a la derecha. Con el permiso «en segundo plano» pone
   «Actualizando…» y luego la hora; sin él abre la app. Comprobar que el número no baja durante el día.
 - [?] v3.9.0: abrir la app (o volver a ella) y ver que los pasos de Inicio son los de ahora, no los de hace una hora.
+- [?] v3.10.0 (APK 3.10.0): el botón ⟳ del widget de pasos se ve (círculo claro con flecha, arriba a la derecha).
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -494,6 +495,11 @@ Parten de v3.9.0. **Después de C56–C61**, en orden, una PR por tarea. Reutili
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.10.0 (pedido del usuario, 2026-12-07)
+- Botón ⟳ del widget visible en todos los móviles (icono dibujado) y aviso en la app para instalar el APK 3.10.0.
+- Pasos: Semana/Mes ya no lleva arriba; solapes del velocímetro (aguja sobre las kcal, número sobre «0»/«10k»),
+  botones de herramientas, «¿Y mi reloj?» y Logros.
 
 ## Hecho en v3.9.0 (pedido del usuario, 2026-12-07)
 - Widget de pasos: botón ⟳ (con permiso en segundo plano lee sin abrir; sin él abre la app) y hora de la última lectura.

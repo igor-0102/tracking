@@ -7,7 +7,7 @@
 })(typeof self !== 'undefined' ? self : globalThis, function () {
   'use strict';
 
-  const MIN_NATIVE = '3.7.0';
+  const MIN_NATIVE = '3.10.0';
   const URL = 'https://github.com/igor-0102/tracking/releases/latest/download/Tracking.apk';
   const parts = v => String(v || '').split(/[.+-]/).slice(0, 3).map(n => parseInt(n, 10) || 0);
   function compare(a, b) {

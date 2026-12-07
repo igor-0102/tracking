@@ -3,6 +3,13 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.10.0 · 2026-12-07
+- Widget de pasos: el botón ⟳ ya se ve en todos los móviles (ahora es un icono dibujado; antes era un símbolo de texto que algunos móviles no tienen). Necesita el APK 3.10.0: la app te avisa en Inicio para instalarlo.
+- Pasos: tocar «Semana» o «Mes» (o una barra del gráfico) ya no te lleva arriba del todo; la página se queda donde estabas.
+- Velocímetro de pasos (Inicio y página de pasos): las kcal van debajo del eje y la aguja ya no las tapa; el número grande ya no pisa las marcas «0» y «10k».
+- Página de pasos: los botones Calendario, Logros y Excel caben en una línea y tienen aire con el velocímetro; «¿Y mi reloj?» va en su propia línea sin descuadrar el texto.
+- Logros de pasos: más separación entre «Tu mejor mes» y las insignias.
+
 ## 3.9.0 · 2026-12-07
 - Widget de pasos: botón ⟳ pequeño arriba a la derecha para actualizarlo cuando quieras. Con el permiso «en segundo plano» se actualiza sin abrir nada; sin él, abre la app y trae los pasos (necesita el APK 3.9.0).
 - Widget de pasos: debajo de las kcal sale la hora de la última lectura («a las 10:42»), para saber si está al día.

@@ -24,7 +24,7 @@
 
 /* C50 · logros */
 .st-tools .btn { padding-left: 6px; padding-right: 6px; }
-.badge-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.badge-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
 .badge { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); opacity: .75; }
 .badge.got { opacity: 1; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--good) 55%, transparent); }
 .badge-ico { font-size: 28px; width: 40px; text-align: center; flex: none; filter: grayscale(1); }
@@ -33,7 +33,7 @@
 .badge small, .badge-month small { display: block; color: var(--muted); font-size: 13px; }
 .badge .badge-state { color: var(--fg); font-weight: 600; margin-top: 2px; }
 .badge.got .badge-state { color: var(--good); }
-.badge-month { display: flex; align-items: center; gap: 12px; }
+.badge-month { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .badge-month > span:first-child { font-size: 28px; }
 
 /* C52 · calendario → horas */
@@ -42,7 +42,7 @@
 /* C55 · el tono «cumplido» también con ✓ (no solo color) */
 .stc-ok { font-style: normal; font-size: 9px; margin-left: 1px; vertical-align: top; }
 .stc-legend i { display: inline-grid; place-items: center; font-size: 9px; font-style: normal; font-weight: 800; color: #06251a; }
-.st-origin .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+.st-origin .link-btn { min-height: 44px; display: flex; align-items: center; padding: 0; }   /* v3.10.0: en su línea (en medio del texto separaba los renglones) */
 
 /* C53 · resumen de la semana en Inicio */
 .week-sum summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; cursor: pointer; }

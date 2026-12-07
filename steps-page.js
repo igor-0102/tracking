@@ -23,6 +23,14 @@ window.StepsPage = (() => {
       <line x1="0" x2="${W}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" class="st-goal"/>${labels}</svg>`;
   }
 
+  // Tarjeta «Pasos por día» sola: al cambiar Semana/Mes o tocar una barra se repinta solo ella (la página no salta arriba).
+  function barsCardHTML() {
+    const g = goal();
+    return `<div class="card"><div class="card-head"><h2>Pasos por día</h2><div class="seg seg-small" data-st-range>
+        <button data-r="7" class="${range === 7 ? 'on' : ''}">Semana</button><button data-r="30" class="${range === 30 ? 'on' : ''}">Mes</button></div></div>
+        ${barsSVG(Steps.lastDays(S.stepsLog || {}, todayISO(), range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>`;
+  }
+
   function bodyHTML() {
     const log = S.stepsLog || {}, today = todayISO(), g = goal(), st = Steps.stats(log, today, g);
     const now = HealthUI.steps().today ?? log[today] ?? 0;
@@ -31,9 +39,7 @@ window.StepsPage = (() => {
     return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}<small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km · ${nf(wk.kcal)} kcal · aproximado (zancada ${String(wk.stride).replace('.', ',')} m)</small></div>
       <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-badges>🏅 Logros</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
       <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-week"></div>
-      <div class="card"><div class="card-head"><h2>Pasos por día</h2><div class="seg seg-small" data-st-range>
-        <button data-r="7" class="${range === 7 ? 'on' : ''}">Semana</button><button data-r="30" class="${range === 30 ? 'on' : ''}">Mes</button></div></div>
-        ${barsSVG(Steps.lastDays(log, today, range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>
+      <div id="st-bars">${barsCardHTML()}</div>
       <div class="stats stats-2">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30), `objetivo cumplido ${st.goalDays30} de 30`)}
         ${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
       <div id="st-weight"></div>
@@ -60,12 +66,22 @@ window.StepsPage = (() => {
     await exportBlob(blob, name, { title: 'Pasos de Tracking', dialogTitle: 'Guardar o enviar Excel', shared: 'Excel exportado', downloaded: 'Excel descargado', failed: 'No se pudo exportar el Excel' });
   }
 
+  // Repinta solo «Pasos por día» y, si cambia el día elegido, la tarjeta «Por horas».
+  function paintPart(root, withDay) {
+    const bars = root.querySelector('#st-bars');
+    if (bars) bars.innerHTML = barsCardHTML();
+    if (withDay) StepsDayUI.render(root.querySelector('#st-day'), day || todayISO());
+  }
+
   function open() {
     if (repaint) return repaint();   // ya abierta (p. ej. al tocar el widget otra vez): no apilar otra igual
     const page = openPage();
     const paint = () => {
+      const top = page.el.querySelector('.page-body')?.scrollTop || 0;   // repintar sin volver arriba
       page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-st-close aria-label="Volver">${backIcon}</button>
         <div class="page-bar-title"><b>Pasos</b><small>Objetivo: ${nf(goal())} al día</small></div><span></span></div><div class="page-body">${bodyHTML()}</div>`;
+      const body = page.el.querySelector('.page-body');
+      if (body && top) body.scrollTop = top;
     };
     const paint2 = () => {
       paint();
@@ -82,9 +98,9 @@ window.StepsPage = (() => {
       if (e.target.closest('[data-st-xlsx]')) return exportExcel();
       if (e.target.closest('[data-st-badges]')) return StepsBadgesUI.open();
       const pick = e.target.closest('[data-st-pick], [data-st-day]');
-      if (pick) { day = pick.dataset.stPick || todayISO(); return paint2(); }
+      if (pick) { day = pick.dataset.stPick || todayISO(); return paintPart(page.el, true); }
       const r = e.target.closest('[data-st-range] [data-r]');
-      if (r) { range = Number(r.dataset.r); return paint2(); }
+      if (r) { range = Number(r.dataset.r); return paintPart(page.el, false); }
       if (e.target.closest('[data-st-goal]') && (await pickGoal())) paint2();
     });
   }
