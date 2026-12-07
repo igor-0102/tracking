@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 258/258 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario y tema claro) y fotos de ejercicios.
+Versión actual: **3.8.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 274/274 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -106,6 +106,11 @@ Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   Calendario de entrenos con círculos de colores por grupo muscular principal del día y leyenda (pedido del usuario,
   idea parecida a Simetry sin copiar su diseño; `workout-muscle.js` con tests, colores de `ExerciseTabs.COLORS`).
   Lista nueva para Codex: C48–C55.
+- 3.8.0 (pedido del usuario) Claude hizo las tareas de Codex C48–C55 (pasos: semana contra la anterior, «a esta hora
+  sueles llevar…», logros, objetivo inteligente, calendario → horas, resumen de los lunes en Inicio, pasos y peso por
+  semanas, accesibilidad). Archivos nuevos `steps-compare.js`, `steps-badges.js`, `steps-goal.js`, `week-summary.js`,
+  `steps-weight.js` (con tests) y sus pantallas; estilos nuevos en `steps.css`. No necesita APK nuevo. Codex sin tareas.
+  Siguiente (pedido del usuario): 3.8.1 con arranque más rápido y pulido de la interfaz.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

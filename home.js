@@ -62,7 +62,9 @@ window.Home = (() => {
     const today = st.today != null ? st.today : (S.stepsLog || {})[todayISO()] || 0, v = Steps.gauge(today, goal());
     const wk = Steps.walk(v.count, body());
     el.innerHTML = `<button class="card steps-card" data-home-steps aria-label="Pasos de hoy: ${nf(v.count)}, unas ${nf(wk.kcal)} kcal. Ver detalle">${gaugeSVG(v)}
-      <small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados · aproximado</small></button>`;
+      <small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados · aproximado</small><small class="gauge-walk gauge-pace" id="home-pace"></small></button>`;
+    window.StepsInsightsUI?.pace(el.querySelector('#home-pace'), v.count);
+    window.StepsBadgesUI?.check();
     const needle = el.querySelector('.gauge-needle');
     if (needle && !reduced()) { needle.classList.add('start'); requestAnimationFrame(() => requestAnimationFrame(() => needle.classList.remove('start'))); }
   }
@@ -123,6 +125,7 @@ window.Home = (() => {
     if (window.WeighNudge?.show(S.reminder, entries.length ? entries[entries.length - 1].date : null, todayISO(), new Date())) {
       html += '<div class="card home-nudge"><span>⚖️ Hoy aún no te has pesado</span><button class="btn btn-small btn-primary" data-action="add-weight">Añadir</button></div>';
     }
+    html += window.WeekSummaryUI ? WeekSummaryUI.html() : '';
     if (entries.length) html += weightHTML();
     if (G.workouts.length) html += gymHTML();
     box.innerHTML = html;

@@ -1,0 +1,58 @@
+/* Tracking · v3.8.0 · estilos de lo nuevo de pasos (C48–C55) y del resumen semanal de Inicio.
+   Aparte de styles.css, que ya pasa de 800 líneas. */
+
+/* C48 / C54 · barras dobles, línea de peso y leyenda */
+.stw-prev { fill: var(--muted); opacity: .45; }
+.stw-line { fill: none; stroke: var(--goal); stroke-width: 2; stroke-linejoin: round; }
+.stw-dot { fill: var(--goal); }
+.stw-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.stw-k { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--accent); margin-left: 8px; }
+.stw-k:first-child { margin-left: 0; }
+.stw-k.prev { background: var(--muted); opacity: .45; }
+.stw-k.line { height: 3px; border-radius: 2px; background: var(--goal); }
+.card-head > b.good, .card-head > b.bad { font-size: 18px; }
+
+/* C49 · «A esta hora sueles llevar…» */
+.gauge-pace:empty { display: none; }
+.gauge-pace { font-weight: 600; }
+
+/* C51 · objetivo inteligente */
+.st-hint p { margin: 0 0 10px; }
+.st-hint p b { display: block; margin-bottom: 2px; }
+.st-hint-btns { display: flex; gap: 8px; }
+.st-hint-btns .btn { flex: 1; min-width: 0; min-height: 44px; }
+
+/* C50 · logros */
+.st-tools .btn { padding-left: 6px; padding-right: 6px; }
+.badge-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.badge { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); opacity: .75; }
+.badge.got { opacity: 1; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--good) 55%, transparent); }
+.badge-ico { font-size: 28px; width: 40px; text-align: center; flex: none; filter: grayscale(1); }
+.badge.got .badge-ico { filter: none; }
+.badge b, .badge-month b { display: block; }
+.badge small, .badge-month small { display: block; color: var(--muted); font-size: 13px; }
+.badge .badge-state { color: var(--fg); font-weight: 600; margin-top: 2px; }
+.badge.got .badge-state { color: var(--good); }
+.badge-month { display: flex; align-items: center; gap: 12px; }
+.badge-month > span:first-child { font-size: 28px; }
+
+/* C52 · calendario → horas */
+.stc-hours { display: block; margin: 6px auto 0; }
+
+/* C55 · el tono «cumplido» también con ✓ (no solo color) */
+.stc-ok { font-style: normal; font-size: 9px; margin-left: 1px; vertical-align: top; }
+.stc-legend i { display: inline-grid; place-items: center; font-size: 9px; font-style: normal; font-weight: 800; color: #06251a; }
+.st-origin .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+
+/* C53 · resumen de la semana en Inicio */
+.week-sum summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; cursor: pointer; }
+.week-sum summary::-webkit-details-marker { display: none; }
+.week-sum summary small { display: block; color: var(--muted); font-size: 13px; }
+.ws-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.ws-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.ws-list li span { color: var(--muted); }
+.ws-list li b { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+/* Etiquetas del eje pegadas a los bordes (el CSS de .st-axis centra y cortaba «23h» o la fecha). */
+.st-axis.st-start { text-anchor: start; }
+.st-axis.st-end { text-anchor: end; }

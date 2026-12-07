@@ -8,7 +8,7 @@ window.StepsPage = (() => {
   const nf = n => Steps.fmt(n);
   const goal = () => Steps.goalOf(S.stepsGoal);
   const GOALS = [5000, 6000, 7500, 8000, 10000, 12000, 15000, 20000];
-  let range = 7, day = null;
+  let range = 7, day = null, repaint = null;
 
   function barsSVG(days, g) {
     const W = 320, H = 130, top = 10, base = H - 18, max = Math.max(g, ...days.map(d => d.count)) * 1.08, bw = W / days.length;
@@ -18,8 +18,8 @@ window.StepsPage = (() => {
       return `<rect x="${(i * bw + bw * 0.18).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, bw / 4).toFixed(1)}" class="st-bar${d.count >= g ? ' done' : ''}${d.date === day ? ' picked' : ''}" data-st-pick="${d.date}"><title>${fmtD(F.dayMon, d.date)}: ${nf(d.count)} pasos</title></rect>`;
     }).join('');
     const labels = range === 7 ? days.map((d, i) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 3}" class="st-axis">${['D', 'L', 'M', 'X', 'J', 'V', 'S'][new Date(`${d.date}T12:00:00`).getDay()]}</text>`).join('')
-      : `<text x="2" y="${H - 3}" class="st-axis" text-anchor="start">${fmtD(F.dayMon, days[0].date)}</text><text x="${W - 2}" y="${H - 3}" class="st-axis" text-anchor="end">Hoy</text>`;
-    return `<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pasos de los últimos ${days.length} días">${bars}
+      : `<text x="2" y="${H - 3}" class="st-axis st-start">${fmtD(F.dayMon, days[0].date)}</text><text x="${W - 2}" y="${H - 3}" class="st-axis st-end">Hoy</text>`;
+    return `<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pasos de los últimos ${days.length} días. ${days.map(d => `${fmtD(F.dayMon, d.date)}: ${nf(d.count)}${d.count >= g ? ', cumplido' : ''}`).join('; ')}">${bars}
       <line x1="0" x2="${W}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" class="st-goal"/>${labels}</svg>`;
   }
 
@@ -29,13 +29,14 @@ window.StepsPage = (() => {
     const box = (label, val, sub = '') => `<div class="card stat"><div class="label">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
     const wk = Steps.walk(now, Home.body());
     return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}<small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km · ${nf(wk.kcal)} kcal · aproximado (zancada ${String(wk.stride).replace('.', ',')} m)</small></div>
-      <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
-      <div id="st-day"></div>
+      <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-badges>🏅 Logros</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
+      <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-week"></div>
       <div class="card"><div class="card-head"><h2>Pasos por día</h2><div class="seg seg-small" data-st-range>
         <button data-r="7" class="${range === 7 ? 'on' : ''}">Semana</button><button data-r="30" class="${range === 30 ? 'on' : ''}">Mes</button></div></div>
         ${barsSVG(Steps.lastDays(log, today, range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>
       <div class="stats stats-2">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30), `objetivo cumplido ${st.goalDays30} de 30`)}
         ${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
+      <div id="st-weight"></div>
       <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
       <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Vinculaciones → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
   }
@@ -73,13 +74,20 @@ window.StepsPage = (() => {
       page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-st-close aria-label="Volver">${backIcon}</button>
         <div class="page-bar-title"><b>Pasos</b><small>Objetivo: ${nf(goal())} al día</small></div><span></span></div><div class="page-body">${bodyHTML()}</div>`;
     };
-    const paint2 = () => { paint(); StepsDayUI.render(page.el.querySelector('#st-day'), day || todayISO()); };
+    const paint2 = () => {
+      paint();
+      StepsDayUI.render(page.el.querySelector('#st-day'), day || todayISO());
+      window.StepsInsightsUI?.render(page.el, paint2);
+    };
     day = null;
+    repaint = () => { paint2(); return true; };
+    page.onClose = () => { repaint = null; };
     paint2();
     page.el.addEventListener('click', async e => {
       if (e.target.closest('[data-st-close]')) return popLayer();
       if (e.target.closest('[data-st-cal]')) return StepsCalendarUI.open();
       if (e.target.closest('[data-st-xlsx]')) return exportExcel();
+      if (e.target.closest('[data-st-badges]')) return StepsBadgesUI.open();
       const pick = e.target.closest('[data-st-pick], [data-st-day]');
       if (pick) { day = pick.dataset.stPick || todayISO(); return paint2(); }
       const r = e.target.closest('[data-st-range] [data-r]');
@@ -88,5 +96,12 @@ window.StepsPage = (() => {
     });
   }
 
-  return { open, pickGoal };
+  /* C52 · Elegir un día desde el calendario: la página de pasos (abierta debajo) enseña ese día por horas. */
+  function openDay(date) {
+    if (!repaint) open();
+    day = date;
+    repaint();
+  }
+
+  return { open, openDay, pickGoal };
 })();

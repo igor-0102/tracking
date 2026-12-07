@@ -2,7 +2,7 @@
    La usa tools/smoke.cjs. Health Connect se simula en el navegador con datos inventados. */
 'use strict';
 
-module.exports = ({ ok, fail, checkWidth }) => {
+module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
   const closeAll = async page => {
     for (let i = 0; i < 5 && (await page.locator('.page.open, .sheet.open').count()); i++) { await page.evaluate(() => popLayer()); await page.waitForTimeout(350); }
   };
@@ -12,7 +12,7 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await page.evaluate(async () => {
       const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return localISO(d.getTime()); };
       window.__healthMock = { status: () => ({ available: true, granted: ['s'], all: true, history: true }), connect: () => ({ granted: ['s'], all: true }),
-        connectHistory: () => ({ history: true }), read: () => ({ weights: [], sessions: [], steps: Array.from({ length: 20 }, (_, i) => ({ date: day(i), count: 3000 + i * 500 })) }) };
+        connectHistory: () => ({ history: true }), hours: ({ date }) => ({ date, hours: Array.from({ length: 24 }, (_, h) => (h > 7 && h < 22 ? 400 : 0)), origins: ['com.sec.android.app.shealth'] }), read: () => ({ weights: [], sessions: [], steps: Array.from({ length: 20 }, (_, i) => ({ date: day(i), count: 3000 + i * 500 })) }) };
       await HealthUI.refresh();
       await HealthUI.sync();
     });
@@ -29,10 +29,13 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await page.waitForTimeout(500);
     if (await page.locator('.page.open .st-chart').count()) ok('pasos: se abre la página con el gráfico'); else fail('pasos: no se abre la página');
     await checkWidth(page, 'página de pasos');
+    await stepsExtras(page);
     await page.click('.page.open [data-st-cal]');
     await page.waitForTimeout(400);
     if (await page.locator('.page.open .stc-legend').count()) ok('pasos: se abre el calendario'); else fail('pasos: no se abre el calendario');
     await checkWidth(page, 'calendario de pasos');
+    if (unnamedButtons) await unnamedButtons(page, 'calendario de pasos');
+    await calendarToHours(page);
     await closeAll(page);
     // C46 · tema claro: Inicio y la página de pasos caben y el velocímetro sale.
     await page.evaluate(() => { S.theme = 'light'; applyTheme(); });
@@ -44,6 +47,34 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await closeAll(page);
     await page.evaluate(() => { S.theme = 'dark'; applyTheme(); });
     await page.evaluate(() => { delete window.__healthMock; });
+  }
+
+  // v3.8.0 · C48 semana, C49 ritmo en Inicio, C50 logros (y C55 botones con nombre).
+  async function stepsExtras(page) {
+    if (await page.locator('.page.open #st-week .st-chart').count()) ok('pasos: sale «Esta semana»'); else fail('pasos: no sale «Esta semana»');
+    const pace = await page.evaluate(() => document.querySelector('#home-pace')?.textContent || '');
+    if (/A esta hora sueles llevar/.test(pace)) ok(`Inicio: «${pace}»`); else fail('Inicio: no sale «A esta hora sueles llevar…»');
+    if (unnamedButtons) await unnamedButtons(page, 'página de pasos');
+    await page.click('.page.open [data-st-badges]');
+    await page.waitForTimeout(400);
+    const n = await page.locator('.page.open .badge').count();
+    if (n >= 7) ok(`logros: ${n} insignias`); else fail(`logros: solo ${n} insignias`);
+    await checkWidth(page, 'logros de pasos');
+    if (unnamedButtons) await unnamedButtons(page, 'logros de pasos');
+    await page.evaluate(() => popLayer());
+    await page.waitForTimeout(400);
+  }
+  // C52 · del calendario a las horas de ese día.
+  async function calendarToHours(page) {
+    const day = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 2); return localISO(d.getTime()); });
+    const cell = page.locator(`.page.open [data-stc-day="${day}"]`);
+    if (!(await cell.count())) return ok('calendario → horas: el día de prueba es de otro mes (se salta)');
+    await cell.click();
+    await page.waitForTimeout(200);
+    await page.click('.page.open [data-stc-hours]');
+    await page.waitForTimeout(600);
+    const title = await page.evaluate(() => document.querySelector('.page.open #st-day h2')?.textContent || '');
+    if (title && !/^Hoy/.test(title)) ok(`calendario → horas: «${title}»`); else fail('calendario → horas: no enseña el día elegido');
   }
 
   async function exercisePhotosFlow(page) {

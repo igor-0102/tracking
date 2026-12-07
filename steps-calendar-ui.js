@@ -10,7 +10,7 @@ window.StepsCalendarUI = (() => {
   let view = 'month', cur = null, picked = null;
 
   function legendHTML() {
-    return `<div class="stc-legend">${StepsCalendar.TONES.slice(1).map((t, i) => `<span><i class="stc-t${i + 1}"></i>${t}</span>`).join('')}</div>`;
+    return `<div class="stc-legend">${StepsCalendar.TONES.slice(1).map((t, i) => `<span><i class="stc-t${i + 1}" aria-hidden="true">${i === 3 ? '✓' : ''}</i>${t}</span>`).join('')}</div>`;
   }
   function sumLine(s, what) {
     return s.days ? `${s.days} ${s.days === 1 ? 'día' : 'días'} con pasos ${what} · objetivo cumplido ${s.goalDays} · media ${nf(s.avg)}` : `Sin pasos ${what}`;
@@ -18,11 +18,12 @@ window.StepsCalendarUI = (() => {
   function pickedHTML() {
     if (!picked) return '<p class="fine center">Toca un día para ver sus pasos.</p>';
     const n = (S.stepsLog || {})[picked] || 0, wk = Steps.walk(n, Home.body());
-    return `<p class="stc-picked"><b>${esc(cap(fmtD(F.dayMonYear, picked)))}</b>${n ? `${nf(n)} pasos · ${Math.round((n / goal()) * 100)} % · ≈ ${Steps.fmtKm(wk.km)} km` : 'Sin datos'}</p>`;
+    return `<p class="stc-picked"><b>${esc(cap(fmtD(F.dayMonYear, picked)))}</b>${n ? `${nf(n)} pasos · ${Math.round((n / goal()) * 100)} % · ≈ ${Steps.fmtKm(wk.km)} km` : 'Sin datos'}</p>
+      <button class="btn btn-small stc-hours" data-stc-hours="${picked}">Ver por horas</button>`;
   }
   function monthHTML() {
     const y = cur.getFullYear(), m = cur.getMonth(), d = StepsCalendar.month(S.stepsLog, y, m, goal(), todayISO());
-    const cells = '<span></span>'.repeat(d.offset) + d.days.map(x => `<button class="cal-d stc-t${x.tone}${x.today ? ' today' : ''}${x.date === picked ? ' picked' : ''}" data-stc-day="${x.date}" aria-label="${x.day}: ${x.count ? `${nf(x.count)} pasos` : 'sin datos'}"><b>${x.day}</b>${x.count ? `<small>${x.count >= 1000 ? `${Math.round(x.count / 1000)}k` : x.count}</small>` : ''}</button>`).join('');
+    const cells = '<span></span>'.repeat(d.offset) + d.days.map(x => `<button class="cal-d stc-t${x.tone}${x.today ? ' today' : ''}${x.date === picked ? ' picked' : ''}" data-stc-day="${x.date}" aria-label="${x.day}: ${x.count ? `${nf(x.count)} pasos, ${StepsCalendar.TONES[x.tone].toLowerCase()}` : 'sin datos'}"><b>${x.day}${x.tone === 4 ? '<i class="stc-ok" aria-hidden="true">✓</i>' : ''}</b>${x.count ? `<small>${x.count >= 1000 ? `${Math.round(x.count / 1000)}k` : x.count}</small>` : ''}</button>`).join('');
     return `<div class="card cal-card"><div class="card-head cal-month-head">
       <button class="icon-btn icon-btn-sm" data-stc-nav="-1" aria-label="Mes anterior">‹</button>
       <button class="cal-month-title" data-stc-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${y}-${pad2(m + 1)}-01`))}</button>
@@ -68,6 +69,8 @@ window.StepsCalendarUI = (() => {
     paint();
     page.el.addEventListener('click', e => {
       if (e.target.closest('[data-stc-close]')) return popLayer();
+      const h = e.target.closest('[data-stc-hours]');
+      if (h) { StepsPage.openDay(h.dataset.stcHours); return popLayer(); }
       if (handle(e)) paint();
     });
   }

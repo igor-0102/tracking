@@ -29,6 +29,9 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
 - [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
 - [?] v3.7.0: calendario de entrenos con círculos de colores por grupo muscular (¿se parece a lo que querías de Simetry?).
+- [?] v3.8.0: página de pasos → «Esta semana», «Logros», «Pasos y peso» y la tarjeta de objetivo inteligente (sale si cumples
+  el objetivo 10 de 14 días o menos de 3); calendario → «Ver por horas»; Inicio → «A esta hora sueles llevar…» (APK 3.7.0)
+  y el resumen de la semana los lunes.
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -36,7 +39,8 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Siguiente tarea de Codex: C48** (lista nueva «Pasos: más motivación», 2026-12-06, más abajo). Una PR por tarea, en orden.
+**➡ Sin tareas pendientes para Codex** (C48–C55 las hizo Claude en v3.8.0, pedido del usuario). Claude añadirá una lista nueva.
+(Hechas en v3.8.0 por Claude: C48–C55.)
 (Hechas en v3.7.0 por Claude: C39–C47.)
 (Hechas en v3.5.0 por Claude: C31–C38, C26a, C21, C18d y C22.)
 (Hechas en v3.4.0 por Claude: C18b, C18c, C19b–C19d, C20, C25, C26b, C27, C28 y C30.)
@@ -372,30 +376,30 @@ Parten de lo publicado en v3.7.0. Reutiliza: `Steps` (`walk`, `stats`, `lastDays
 funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (interruptor de avisos). Los pasos viven en
 `S.stepsLog` y el objetivo en `S.stepsGoal`: **no cambies su formato**. Lo nuevo de pasos va en archivos `steps-*.js`.
 
-- [ ] **C48 · Semana actual contra la anterior.** En la página de pasos, tarjeta «Esta semana»: pasos de lunes a hoy contra
+- [x] **C48 · Semana actual contra la anterior.** En la página de pasos, tarjeta «Esta semana»: pasos de lunes a hoy contra
   los mismos días de la semana pasada (+12 % en verde / −8 % en rojo) y un mini gráfico de 7 barras dobles. Lógica pura
   en `steps-compare.js` con tests (semanas de lunes a domingo, días sin datos cuentan como 0 solo si ya pasaron).
-- [ ] **C49 · «A esta hora sueles llevar…».** Bajo el velocímetro de Inicio, una línea: «A esta hora sueles llevar 5.200;
+- [x] **C49 · «A esta hora sueles llevar…».** Bajo el velocímetro de Inicio, una línea: «A esta hora sueles llevar 5.200;
   vas 1.100 por delante». Media de los 7 días anteriores hasta la misma hora con `HealthUI.hours` (como mucho 7 lecturas,
   guardadas en memoria). Sin datos por horas: no sale nada. Lógica pura con tests en `steps-compare.js`.
-- [ ] **C50 · Logros de pasos.** Página «Logros» desde la de pasos: insignias de 7 / 30 días seguidos con objetivo,
+- [x] **C50 · Logros de pasos.** Página «Logros» desde la de pasos: insignias de 7 / 30 días seguidos con objetivo,
   20.000 y 30.000 en un día, 100.000 en una semana, 1 y 5 millones en total, y el mes con más pasos. Las conseguidas en
   color con su fecha; las que faltan en gris con lo que falta. Lógica pura en `steps-badges.js` con tests. Aviso suave
   (toast) al conseguir una nueva, respetando `GymMotivation`.
-- [ ] **C51 · Objetivo inteligente.** Si en las 2 últimas semanas cumpliste el objetivo 10 de 14 días, sugerir subirlo
+- [x] **C51 · Objetivo inteligente.** Si en las 2 últimas semanas cumpliste el objetivo 10 de 14 días, sugerir subirlo
   500; si lo cumpliste menos de 3, sugerir bajarlo 1.000 (nunca menos de 3.000). Tarjeta en la página de pasos con
   «Cambiar a 10.500» y «Ahora no» (no vuelve a salir en 14 días: guardar la fecha en `S.stepsGoalHint`). Lógica pura
   con tests en `steps-goal.js`.
-- [ ] **C52 · Calendario de pasos → horas del día.** En el calendario (`steps-calendar-ui.js`), al tocar un día, debajo
+- [x] **C52 · Calendario de pasos → horas del día.** En el calendario (`steps-calendar-ui.js`), al tocar un día, debajo
   de «N pasos» un botón «Ver por horas» que vuelve a la página de pasos con ese día elegido (añade a `StepsPage` una
   función `openDay(fecha)` en vez de copiar código).
-- [ ] **C53 · Resumen de la semana en Inicio (los lunes).** Los lunes, una tarjeta plegable en Inicio con la semana
+- [x] **C53 · Resumen de la semana en Inicio (los lunes).** Los lunes, una tarjeta plegable en Inicio con la semana
   anterior: pasos totales y media, días con objetivo, entrenos, cambio de peso (media de 7 días) y la mejor marca.
   Se cierra con ✕ hasta el lunes siguiente (`S.weekSummaryClosed`). Lógica pura con tests en `week-summary.js`.
-- [ ] **C54 · Pasos y peso juntos.** En la página de pasos, gráfico por semanas de los últimos 3 meses: barras de pasos
+- [x] **C54 · Pasos y peso juntos.** En la página de pasos, gráfico por semanas de los últimos 3 meses: barras de pasos
   medios y línea del peso medio, con el texto «Las semanas que andas más de 9.000 pasos bajas de media 0,3 kg» solo si
   hay 8 semanas o más con datos (si no, nada). Usa `WeightChart` si sirve; lógica pura con tests en `steps-weight.js`.
-- [ ] **C55 · Accesibilidad de lo nuevo de pasos.** Calendario de pasos, gráfico por horas y widget de la página:
+- [x] **C55 · Accesibilidad de lo nuevo de pasos.** Calendario de pasos, gráfico por horas y widget de la página:
   `aria-label` con el número de pasos en cada día y barra, leyenda que no dependa solo del color (texto o patrón en el
   tono «cumplido»), botones de 44 px, y que `npm run smoke` compruebe que no hay botones sin nombre en esas páginas.
 
@@ -424,6 +428,14 @@ funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.8.0 (pedido del usuario, 2026-12-07)
+- [x] Todas las tareas de Codex C48–C55, hechas por Claude. Lógica pura con tests: `steps-compare.js` (C48, C49; el % solo
+  compara días ya acabados), `steps-badges.js` (C50), `steps-goal.js` (C51; necesita pasos en 10 de los 14 días),
+  `week-summary.js` (C53), `steps-weight.js` (C54). Interfaz: `steps-insights-ui.js`, `steps-badges-ui.js`,
+  `week-summary-ui.js` y estilos en `steps.css` (aparte de `styles.css`, que pasa de 800 líneas).
+  Ajustes nuevos en `S` (no van en la copia: son del móvil): `stepsGoalHint`, `stepsBadgesSeen`, `weekSummaryClosed`.
+  `npm run smoke` prueba «Esta semana», el ritmo de Inicio, Logros, calendario → horas y botones sin nombre.
 
 ## Hecho en v3.7.0 (pedido del usuario, 2026-12-06)
 - [x] Todas las tareas de Codex C39–C47, hechas por Claude (ver arriba).
