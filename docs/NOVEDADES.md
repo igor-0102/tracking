@@ -3,6 +3,17 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.8.0 · 2026-12-07
+- Pasos → «Esta semana»: tus pasos de lunes a hoy contra los mismos días de la semana pasada, con el % de subida o bajada (solo días ya acabados) y barras dobles día a día.
+- Inicio: debajo del velocímetro, «A esta hora sueles llevar 5.200; vas 1.100 por delante», con la media de los 7 días anteriores a la misma hora (APK 3.7.0 o posterior).
+- Pasos → «Logros»: insignias por 7 y 30 días seguidos cumpliendo el objetivo, 20.000 y 30.000 pasos en un día, 100.000 en una semana, 1 y 5 millones en total, y tu mejor mes. Las que faltan dicen cuánto te queda. Aviso suave al conseguir una nueva (se apaga con los avisos de progreso).
+- Pasos: objetivo inteligente. Si lo cumples casi siempre te propone subirlo 500; si casi nunca, bajarlo 1.000 (nunca de 3.000). «Ahora no» lo esconde 14 días.
+- Calendario de pasos: al tocar un día sale «Ver por horas», que te lleva a sus pasos hora a hora.
+- Inicio (los lunes): resumen de tu semana pasada con pasos, días con objetivo, entrenos, cambio de peso y tu mejor marca. Se cierra con ✕ hasta el lunes siguiente.
+- Pasos → «Pasos y peso»: gráfico de los últimos 3 meses por semanas (pasos medios y peso medio). Con 8 semanas o más te dice si las semanas que andas más de 9.000 pasos bajas de peso.
+- Accesibilidad de pasos: los gráficos leen en voz alta los pasos de cada día y hora, el calendario marca con ✓ los días cumplidos (no solo con color) y los botones son más fáciles de pulsar.
+- Arreglo: las fechas y «23h» de los bordes de los gráficos de pasos ya no salen cortadas.
+
 ## 3.7.0 · 2026-12-06
 - Entreno → Historial: el calendario de entrenos ahora pinta cada día entrenado como un círculo del color de su grupo muscular principal (pecho, espalda, pierna…), con leyenda debajo; también en la vista por años.
 - Inicio: encima del eje de la aguja del velocímetro salen las calorías que llevas gastadas andando, con un fueguito 🔥, y debajo los km aproximados.

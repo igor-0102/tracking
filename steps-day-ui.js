@@ -13,8 +13,8 @@ window.StepsDayUI = (() => {
       const height = n ? Math.max(2, (n / max) * (base - 6)) : 0, future = now != null && h > now;
       return `<rect x="${(h * bw + bw * 0.15).toFixed(1)}" y="${(base - height).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${height.toFixed(1)}" rx="2" class="st-bar${h === s.peak ? ' done' : ''}${future ? ' future' : ''}"><title>${hh(h)}: ${nf(n)} pasos</title></rect>`;
     }).join('');
-    const labels = [0, 6, 12, 18, 23].map(h => `<text x="${(h * bw + bw / 2).toFixed(1)}" y="${H - 3}" class="st-axis">${h === 23 ? '23h' : `${h}h`}</text>`).join('');
-    return `<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pasos por horas">${bars}${labels}</svg>`;
+    const labels = [0, 6, 12, 18, 23].map(h => `<text x="${h === 23 ? W - 1 : h ? (h * bw + bw / 2).toFixed(1) : 1}" y="${H - 3}" class="st-axis${h === 23 ? ' st-end' : h ? '' : ' st-start'}">${h}h</text>`).join('');
+    return `<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pasos por horas. ${s.hours.map((n, h) => (n ? `${h} h: ${nf(n)}` : '')).filter(Boolean).join('; ') || 'Sin pasos'}">${bars}${labels}</svg>`;
   }
 
   function originHTML(list) {
