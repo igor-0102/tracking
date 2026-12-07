@@ -61,6 +61,7 @@ window.StepsPage = (() => {
   }
 
   function open() {
+    if (repaint) return repaint();   // ya abierta (p. ej. al tocar el widget otra vez): no apilar otra igual
     const page = openPage();
     const paint = () => {
       page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-st-close aria-label="Volver">${backIcon}</button>
@@ -95,5 +96,8 @@ window.StepsPage = (() => {
     repaint();
   }
 
-  return { open, openDay, pickGoal };
+  /* v3.9.0 · Repinta la página si está abierta (al llegar los pasos de hoy). */
+  const refresh = () => { if (repaint) repaint(); };
+
+  return { open, openDay, pickGoal, refresh };
 })();

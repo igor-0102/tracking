@@ -35,6 +35,9 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.8.0: página de pasos → «Esta semana», «Logros», «Pasos y peso» y la tarjeta de objetivo inteligente (sale si cumples
   el objetivo 10 de 14 días o menos de 3); calendario → «Ver por horas»; Inicio → «A esta hora sueles llevar…» (APK 3.7.0)
   y el resumen de la semana los lunes.
+- [?] v3.9.0 (APK 3.9.0): widget de pasos → botón ⟳ arriba a la derecha. Con el permiso «en segundo plano» pone
+  «Actualizando…» y luego la hora; sin él abre la app. Comprobar que el número no baja durante el día.
+- [?] v3.9.0: abrir la app (o volver a ella) y ver que los pasos de Inicio son los de ahora, no los de hace una hora.
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -42,7 +45,8 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Siguiente tarea de Codex: C56** (lista nueva «Pruebas y limpieza», 2026-12-07, más abajo). Una PR por tarea, en orden.
+**➡ Siguiente tarea de Codex: C56** (lista «Pruebas y limpieza», 2026-12-07, más abajo); después C62–C67 («Pasos: pulido»).
+Una PR por tarea, en orden.
 (Hechas en v3.8.0 por Claude: C48–C55.)
 (Hechas en v3.7.0 por Claude: C39–C47.)
 (Hechas en v3.5.0 por Claude: C31–C38, C26a, C21, C18d y C22.)
@@ -437,6 +441,34 @@ Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-ba
   (por `&#39;`) y acepte números y `null` sin romperse (`esc(5) === '5'`, `esc(null) === ''`). Muévelo a un archivo
   de lógica pura `text.js` (`window.esc` sigue existiendo con el mismo nombre) con tests, incluido un nombre de
   ejercicio con `<img onerror>` y comillas simples.
+
+### Pasos: pulido (lista nueva, 2026-12-07, de la revisión de pasos de Claude)
+Parten de v3.9.0. **Después de C56–C61**, en orden, una PR por tarea. Reutiliza `Steps`, `StepsPage` (`open`, `openDay`,
+`refresh`), `StepsBadges`, `StepsInsightsUI`, `HealthUI.hours`. Los pasos viven en `S.stepsLog` y el objetivo en
+`S.stepsGoal`: **no cambies su formato**. Nada de la parte nativa (el widget lo lleva Claude).
+
+- [ ] **C62 · «Media 7 días» sin engañar.** `Steps.stats` hace la media solo de los días con pasos: con 2 días de datos
+  sale la media de 2 y pone «Media 7 días». Que `stats` devuelva también cuántos días usó (`avg7Days`, `avg30Days`) y la
+  tarjeta diga «sin contar hoy · de 4 días con datos» cuando sean menos de 7 (o de 30). Tests en `tests/steps.test.mjs`
+  (sin datos, 2 días, 7 días, días con 0).
+- [ ] **C63 · Racha más larga.** En la tarjeta «Racha» de la página de pasos, debajo: «Tu mejor racha: 23 días» (si es
+  mayor que la actual). Saca la mejor racha de `StepsBadges` (`streakInfo` ya la calcula: expórtala, no la copies).
+  Tests: racha con un hueco, racha que acaba hoy, sin datos.
+- [ ] **C64 · «Mejor día» tocable.** En la página de pasos, tocar la tarjeta «Mejor día» abre ese día por horas
+  (`StepsPage.openDay(fecha)`, sin copiar código). Que sea un botón de verdad (44 px, `aria-label`
+  «Ver el mejor día por horas»). Sin datos por horas (sin APK 3.7.0) sigue funcionando: la tarjeta «Por horas» ya lo explica.
+- [ ] **C65 · Calendario por años: meses futuros sin tocar.** En `steps-calendar-ui.js`, vista «Año» del año actual:
+  los meses que aún no han llegado salen atenuados y no se pueden tocar (`disabled`), igual que la flecha «›» del mes
+  (v3.9.0 ya no deja pasar del mes actual; reutiliza su `isNow`).
+- [ ] **C66 · «A esta hora sueles llevar…» sin lecturas de más.** Hoy, cada vez que se pinta Inicio, `StepsInsightsUI.pace`
+  pide 7 días por horas; los días que fallan (sin APK 3.7.0 o sin datos) no se guardan y se vuelven a pedir. Guardar en
+  memoria el resultado de `pace` por fecha y hora (se recalcula al cambiar la hora o los pasos de hoy) y en `HealthUI.hours`
+  recordar también los días pasados que devolvieron `null` hasta que se vuelva a abrir la app. Explica en la PR cómo lo
+  has probado (con `window.__healthMock`).
+- [ ] **C67 · Inicio: el lector de pantalla lee el «A esta hora…».** El velocímetro de Inicio es un botón con
+  `aria-label` y tapa la línea «A esta hora sueles llevar…». Cuando la línea se rellene, añadirla al `aria-label` del botón
+  (sin repetirla si se pinta otra vez). Comprueba que `npm run smoke` sigue en verde.
+
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
@@ -462,6 +494,12 @@ Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-ba
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.9.0 (pedido del usuario, 2026-12-07)
+- Widget de pasos: botón ⟳ (con permiso en segundo plano lee sin abrir; sin él abre la app) y hora de la última lectura.
+- Revisión de pasos: pasos de hoy al abrir o volver a la app (antes hasta 1 h de retraso y 0 tras la medianoche), el
+  widget no baja en el mismo día, la página de pasos no se apila al tocar el widget y el calendario no pasa del mes actual.
+  Lo no urgente pasó a Codex (C62–C67).
 
 ## Hecho tras v3.8.2 (pedido del usuario, 2026-12-07, solo pruebas, sin cambiar la app)
 - [x] `tools/smoke-diet-routines.cjs`: dieta (doblar una cantidad sube las kcal del día, «Tipo de día» cambia el objetivo,

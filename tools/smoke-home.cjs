@@ -30,6 +30,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     if (await page.locator('.page.open .st-chart').count()) ok('pasos: se abre la página con el gráfico'); else fail('pasos: no se abre la página');
     await checkWidth(page, 'página de pasos');
     await stepsExtras(page);
+    await todayFresh(page);
     await page.click('.page.open [data-st-cal]');
     await page.waitForTimeout(400);
     if (await page.locator('.page.open .stc-legend').count()) ok('pasos: se abre el calendario'); else fail('pasos: no se abre el calendario');
@@ -47,6 +48,22 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await closeAll(page);
     await page.evaluate(() => { S.theme = 'dark'; applyTheme(); });
     await page.evaluate(() => { delete window.__healthMock; });
+  }
+
+  // v3.9.0 · al volver a la app se leen los pasos de hoy (sin esperar 1 h) y tocar el widget no apila otra página.
+  async function todayFresh(page) {
+    const r = await page.evaluate(async () => {
+      const today = todayISO(), pages = document.querySelectorAll('.page.open').length;
+      window.__healthMock.read = () => ({ steps: [{ date: today, count: 12345 }] });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise(ok => setTimeout(ok, 600));
+      StepsPage.open();
+      return { count: S.health.stepsToday.count, log: S.stepsLog[today], pages: document.querySelectorAll('.page.open').length - pages,
+        shown: /12\.345/.test(document.querySelector('.page.open .gauge')?.textContent || '') };
+    });
+    if (r.count === 12345 && r.log === 12345 && r.shown) ok('pasos: al volver a la app se leen los de hoy al momento');
+    else fail(`pasos: no se leen los de hoy al volver (${JSON.stringify(r)})`);
+    if (r.pages === 0) ok('pasos: abrir la página otra vez no apila otra'); else fail('pasos: se apila otra página de pasos');
   }
 
   // v3.8.0 · C48 semana, C49 ritmo en Inicio, C50 logros (y C55 botones con nombre).

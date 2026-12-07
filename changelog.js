@@ -9,6 +9,15 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.9.0', date: '2026-12-07', items: [
+      'Widget de pasos: botón ⟳ pequeño arriba a la derecha para actualizarlo cuando quieras. Con el permiso «en segundo plano» se actualiza sin abrir nada; sin él, abre la app y trae los pasos (necesita el APK 3.9.0).',
+      'Widget de pasos: debajo de las kcal sale la hora de la última lectura («a las 10:42»), para saber si está al día.',
+      'Arreglo: al abrir la app o volver a ella, los pasos de hoy se leen siempre al momento. Antes Inicio y la página de pasos podían enseñar los de hace casi una hora.',
+      'Arreglo: el widget ya no baja de pasos durante el día (una lectura vieja de la app ya no pisa una más nueva).',
+      'Arreglo: tras la medianoche, los pasos del día nuevo salen enseguida al abrir la app (antes podía quedarse un rato en 0).',
+      'Arreglo: tocar el widget con la página de pasos ya abierta no abre otra encima.',
+      'Calendario de pasos: ya no deja pasar a meses que aún no han llegado.',
+    ] },
     { version: '3.8.2', date: '2026-12-07', items: [
       'Arreglo importante: al importar una copia de seguridad en un móvil nuevo ya se recupera tu objetivo de dieta (calorías y macros de días de entreno y de descanso); antes se quedaba el de por defecto.',
       'Arreglo: la lista de fotos del catálogo de ejercicios ya se guarda para usar la app sin conexión desde el primer momento.',
