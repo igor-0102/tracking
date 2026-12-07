@@ -156,21 +156,7 @@ function tone(delta) {
   return (delta < 0) === wantDown() ? 'good' : 'bad';
 }
 
-function pace() {
-  const n = entries.length;
-  if (!n) return null;
-  const last = D.idx[n - 1];
-  const from = last - 28;
-  const xs = [], ys = [];
-  for (let i = 0; i < n; i++) if (D.idx[i] > from) { xs.push(D.idx[i]); ys.push(entries[i].kg); }
-  if (xs.length < 4 || xs[xs.length - 1] - xs[0] < 10) return null;
-  const mx = xs.reduce((a, b) => a + b) / xs.length;
-  const my = ys.reduce((a, b) => a + b) / ys.length;
-  let num = 0, den = 0;
-  for (let i = 0; i < xs.length; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
-  const slope = num / den;                         // kg por día
-  return { perWeek: slope * 7, slope, current: my + slope * (last - mx), last };
-}
+const pace = () => WeightTrend.pace(D.idx, entries.map(e => e.kg));   // C83: cálculo en weight-trend.js
 
 function bmi(kg) {
   if (!S.height) return null;
@@ -302,7 +288,7 @@ function renderHome() {
   $('#summary').innerHTML = weightSummaryHTML(lastT);
   renderHomeChart();
   const p = pace();
-  $('#pace').innerHTML = `<div class="card pace">${paceHTML(p)}${goalHTML(p, lastT)}</div>`;
+  $('#pace').innerHTML = `<div class="card pace">${paceHTML(p)}${goalHTML(p, lastT)}</div>${window.WeightCardsUI?.html() ?? ''}`;
 }
 
 // Tarjeta del último peso + Total, 30 días y Mínimo.
@@ -351,17 +337,12 @@ function paceHTML(p) {
       <div class="sub">Tendencia de las últimas 4 semanas</div>`;
 }
 
-// Cuándo se alcanzaría el objetivo al ritmo actual.
+// Cuándo se alcanzaría el objetivo al ritmo actual (cálculo en weight-trend.js; aquí solo el texto).
 function goalProjection(p, g, left, startGap) {
-  if (Math.abs(left) < 0.1 || (startGap > 0 && left <= 0) || (startGap < 0 && left >= 0)) return '🎉 ¡Objetivo alcanzado!';
-  if (!p) return 'Cuando haya más datos te diré cuándo lo alcanzarías.';
-  const toward = (g - p.current) / p.slope;
-  if (p.slope !== 0 && toward > 0 && Math.abs(p.perWeek) >= 0.02) {
-    if (toward > 3 * 365) return 'Al ritmo actual tardarías más de 3 años.';
-    return `Lo alcanzarías hacia el <b>${fmtDi(F.dayMonYear, Math.round(p.last + toward))}</b>`;
-  }
-  if (Math.abs(p.perWeek) < 0.05) return 'Al ritmo actual estás estable: no te acercas al objetivo.';
-  return 'Al ritmo actual te estás alejando del objetivo.';
+  const r = WeightTrend.projection(p, g, left, startGap);
+  if (r.kind === 'date') return `Lo alcanzarías hacia el <b>${fmtDi(F.dayMonYear, r.idx)}</b>`;
+  return { reached: '🎉 ¡Objetivo alcanzado!', wait: 'Cuando haya más datos te diré cuándo lo alcanzarías.', far: 'Al ritmo actual tardarías más de 3 años.',
+    stable: 'Al ritmo actual estás estable: no te acercas al objetivo.', away: 'Al ritmo actual te estás alejando del objetivo.' }[r.kind];
 }
 
 function goalHTML(p, lastT) {

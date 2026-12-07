@@ -37,7 +37,7 @@ function renderMeasures() {
   const box = $('#measure-list');
   if (!box) return;
   const rows = MEASURES.map(measureRow).join('');
-  box.innerHTML = `<button class="btn btn-primary btn-block" data-ms="add">＋ Añadir medidas</button>
+  box.innerHTML = `<button class="btn btn-primary btn-block" data-ms="add">＋ Añadir medidas</button>${window.BodyFatUI?.html() || ''}
     ${rows ? `<div class="card list-wrap">${rows}</div><p class="fine center">Cambio desde la primera medida. Toca una para ver su gráfico.</p>`
       : '<p class="fine center" style="margin-top:24px">Apunta tus medidas (cintura, pecho, brazo…) cada 2–4 semanas, con la cinta en el mismo sitio y a la misma hora. Suelen moverse aunque la báscula se estanque.</p>'}`;
 }

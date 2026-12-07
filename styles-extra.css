@@ -106,3 +106,14 @@
 /* C74 · Semana de descarga. */
 .deload-card { margin-top: 14px; }
 .deload-card .sub { margin: 0 0 10px; }
+
+/* C76–C77 · Grasa corporal estimada y cintura ÷ estatura (Peso → Medidas). */
+.bf-card { margin-top: 12px; }
+.bf-val { font-size: 20px; font-variant-numeric: tabular-nums; }
+.bf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 600; }
+#measure-list > .card + .card, #measure-list > .bf-card + .card { margin-top: 12px; }
+
+/* C78–C79 · Peso → Resumen: tu semana de peso e hitos. */
+#pace > .card + .card { margin-top: 12px; }
+.wk-weight .card-head b { font-size: 15px; text-align: right; }
+.wk-badges .badge-list { margin: 4px 0 0; }
