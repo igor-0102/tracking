@@ -69,6 +69,7 @@ const ASSETS = [
   './changelog-ui.js',
   './app.js',
   './backup.js',
+  './weight-history.js',
   './settings-blocks.js',
   './info-hints-data.js',
   './info-hints.js',

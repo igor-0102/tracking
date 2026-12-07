@@ -111,7 +111,7 @@ Versión actual: **3.8.1** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   semanas, accesibilidad). Archivos nuevos `steps-compare.js`, `steps-badges.js`, `steps-goal.js`, `week-summary.js`,
   `steps-weight.js` (con tests) y sus pantallas; estilos nuevos en `styles-extra.css` (antes `steps.css`). No necesita APK nuevo. Codex sin tareas.
 - 3.8.1 (pedido del usuario) Arranque más rápido y pulido sin cambiar el diseño: historial de peso por tandas de ~120
-  (`historyLimit` en `app.js`, «Ver más»), cargas de la base a la vez en `init`, caché del service worker abierta una vez,
+  (`weight-history.js`, sale de `app.js`; «Ver más»), cargas de la base a la vez en `init`, caché del service worker abierta una vez,
   miniaturas de fotos con `loading="lazy"`. Con 1.500 pesos y 700 entrenos (CPU ×4): `renderAll` 143 → 62 ms y
   13.900 → 4.100 elementos. Interfaz revisada a 360 y 412 px en claro y oscuro: arreglos en Entreno (botones de arriba,
   Ejercicios, Correr, barras del Historial), Ajustes y plurales (`nOf` en `app.js`). Estilos nuevos en `styles-extra.css`.
