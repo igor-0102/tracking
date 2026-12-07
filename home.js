@@ -28,6 +28,14 @@ window.Home = (() => {
     }
     return out;
   }
+  // Datos del cuerpo para los km y kcal aproximados (C40).
+  const body = () => ({ cm: S.height, sex: S.sex, kg: entries.length ? entries[entries.length - 1].kg : null });
+  // Fueguito pequeño (dibujado, no emoji, para que se vea igual en todos los móviles) a la izquierda de las kcal.
+  function kcalSVG(kcal) {
+    const label = `${nf(kcal)} kcal`, w = label.length * 6.4 + 14, x = CX - w / 2, y = CY - 24;
+    return `<g class="gauge-kcal" aria-hidden="true"><path transform="translate(${x.toFixed(1)} ${y - 10}) scale(.5)" d="M10 0C11 6 18 9 18 15a8 8 0 0 1-16 0c0-3 1.5-5 3-6.5C5.5 11 7 12.5 8.5 12 7 8 8 4 10 0Z" class="gauge-fire"/>
+      <text x="${(x + 13).toFixed(1)}" y="${y}" class="gauge-kcal-t">${label}</text></g>`;
+  }
   function gaugeSVG(v) {
     const a0 = -Steps.SWEEP / 2, a1 = Steps.SWEEP / 2;
     return `<svg class="gauge" viewBox="0 0 240 196" role="img" aria-label="${nf(v.count)} pasos de ${nf(v.goal)}">
@@ -35,6 +43,7 @@ window.Home = (() => {
       <path d="${Steps.arcPath(CX, CY, R, a0, a1)}" class="gauge-track"/>
       ${v.frac > 0 ? `<path d="${Steps.arcPath(CX, CY, R, a0, Math.max(a0 + 0.5, v.angle))}" class="gauge-fill${v.done ? ' done' : ''}"/>` : ''}
       ${ticksSVG(v.goal)}
+      ${kcalSVG(Steps.walk(v.count, body()).kcal)}
       <g class="gauge-needle" style="--to:${v.angle}deg"><path d="M${CX - 4} ${CY} L${CX} ${CY - (R - 18)} L${CX + 4} ${CY} Z"/></g>
       <circle cx="${CX}" cy="${CY}" r="9" class="gauge-hub"/><circle cx="${CX}" cy="${CY}" r="3.5" class="gauge-hub-in"/>
       <text x="${CX}" y="${CY + 54}" class="gauge-val">${nf(v.count)}</text>
@@ -51,7 +60,9 @@ window.Home = (() => {
       return;
     }
     const today = st.today != null ? st.today : (S.stepsLog || {})[todayISO()] || 0, v = Steps.gauge(today, goal());
-    el.innerHTML = `<button class="card steps-card" data-home-steps aria-label="Pasos de hoy: ${nf(v.count)}. Ver detalle">${gaugeSVG(v)}</button>`;
+    const wk = Steps.walk(v.count, body());
+    el.innerHTML = `<button class="card steps-card" data-home-steps aria-label="Pasos de hoy: ${nf(v.count)}, unas ${nf(wk.kcal)} kcal. Ver detalle">${gaugeSVG(v)}
+      <small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados · aproximado</small></button>`;
     const needle = el.querySelector('.gauge-needle');
     if (needle && !reduced()) { needle.classList.add('start'); requestAnimationFrame(() => requestAnimationFrame(() => needle.classList.remove('start'))); }
   }
@@ -109,6 +120,9 @@ window.Home = (() => {
     const box = $('#home-quick');
     if (!box) return;
     let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
+    if (window.WeighNudge?.show(S.reminder, entries.length ? entries[entries.length - 1].date : null, todayISO(), new Date())) {
+      html += '<div class="card home-nudge"><span>⚖️ Hoy aún no te has pesado</span><button class="btn btn-small btn-primary" data-action="add-weight">Añadir</button></div>';
+    }
     if (entries.length) html += weightHTML();
     if (G.workouts.length) html += gymHTML();
     box.innerHTML = html;
@@ -120,7 +134,7 @@ window.Home = (() => {
     if (e.target.closest('[data-home-steps]')) return window.StepsPage?.open();
   });
 
-  return { render, renderSteps, gaugeSVG };
+  return { render, renderSteps, gaugeSVG, body };
 })();
 
 // gym.js llama a renderInicio() al pintar todo.

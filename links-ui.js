@@ -6,7 +6,8 @@
   'use strict';
 
   function appsHTML() {
-    return `<button class="row-btn" data-action="import-file"><span>Importar entrenos de Hevy</span><small>El archivo CSV que exportas desde Hevy</small></button>
+    return `<button class="row-btn" data-links-guide><span>Apps compatibles</span><small>Samsung Health, Google Fit, Fitbit, Garmin, Zepp, Mi Fitness… a través de Health Connect</small></button>
+      <button class="row-btn" data-action="import-file"><span>Importar entrenos de Hevy</span><small>El archivo CSV que exportas desde Hevy</small></button>
       <button class="row-btn" data-run-import><span>Importar una actividad</span><small>Archivo GPX o TCX de Strava, Garmin, Polar, relojes…</small></button>
       <p class="fine">Para llevar una actividad a Strava u otra app: ábrela en Entreno → Correr y en el menú ⋯ elige «Exportar GPX».</p>
       <p class="fine">Mapa: OpenStreetMap. Solo el fondo del mapa usa internet; tus recorridos no salen del móvil.</p>`;

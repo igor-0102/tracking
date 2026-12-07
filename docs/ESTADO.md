@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.6.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.6.0** para traer todo el historial de Health Connect (permiso de historial); la carpeta de fotos y el GPS con la pantalla apagada ya iban con el 3.5.0 (la app avisa en Inicio). Tests: `npm test` → 234/234 en verde; `npm run smoke` también prueba Inicio, pasos y fotos de ejercicios.
+Versión actual: **3.7.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 258/258 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -94,6 +94,18 @@ Versión actual: **3.6.1** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   apps (Hevy, GPX/TCX, Strava, mapa). Sin opciones repetidas (objetivo de pasos solo en la página de pasos). Revisión de
   solapes a 412 y 360 px: arreglados los botones de Peso y Entreno en móviles estrechos y el nombre de la carpeta. Nueva
   tarea de Codex C47 (detalles a 360 px).
+- 3.7.0 (pedido del usuario) Claude hizo todas las tareas de Codex C39–C47 y lo pedido: kcal con fueguito encima del eje
+  del velocímetro y km debajo (`Steps.walk`), **widget de pasos** que se actualiza solo (`StepsWidget.kt` +
+  `StepsWidgetWorker.kt` con WorkManager cada 30 min; permiso `READ_HEALTH_DATA_IN_BACKGROUND` pedido desde Vinculaciones;
+  la web le pasa objetivo y peso con `HealthBridge.widgetSync`), **pasos por horas** y **apps de origen**
+  (`HealthBridge.hours`, `steps-hours.js`, `steps-day-ui.js`), guía «Apps compatibles» (`links-guide.js`; Google Fit
+  cierra su API en 2026 y va por Health Connect, decisión D9). Codex: calendario de pasos (`steps-calendar*.js`), Excel
+  de pasos (`steps-xlsx.js`, reutiliza `WeightXlsx.bookFiles`), grupo muscular deducido (`exercise-muscle-guess.js`,
+  campo nuevo opcional `ex.muscleByUser`), filtros del banco (`exercise-bank-filter.js`), pulso y kcal de Health Connect
+  (`health-note.js`) y filtro del Historial, aviso «no te has pesado» (`weigh-nudge.js`), tema claro y 360 px.
+  Calendario de entrenos con círculos de colores por grupo muscular principal del día y leyenda (pedido del usuario,
+  idea parecida a Simetry sin copiar su diseño; `workout-muscle.js` con tests, colores de `ExerciseTabs.COLORS`).
+  Lista nueva para Codex: C48–C55.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -102,6 +114,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
+- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect; nada de conexiones directas (2026-12-06, D9).
 - Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect solo lectura; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 

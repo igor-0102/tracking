@@ -20,7 +20,14 @@
     return `${OPTS.map(([k, label, sub]) => `<label class="field"><span>${label}<small class="fine"> · ${sub}</small></span><input type="checkbox" data-health-opt="${k}" ${c[k] ? 'checked' : ''}></label>`).join('')}
       <button class="row-btn" data-health="connect"><span>${connected ? 'Permisos de Health Connect' : 'Conectar con Health Connect'}</span><small>${connected ? (status.all ? 'Todo permitido' : 'Faltan algunos permisos') : 'Solo lectura: Tracking no escribe nada'}</small></button>
       ${connected ? `<button class="row-btn" data-health="sync"><span>${busy ? 'Trayendo…' : 'Traer ahora'}</span><small>${c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')}` : 'Todavía no has traído nada'}</small></button>
-      <button class="row-btn" data-health="full"><span>Traer todo el historial</span><small>${c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años'}</small></button>` : ''}`;
+      <button class="row-btn" data-health="full"><span>Traer todo el historial</span><small>${c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años'}</small></button>
+      ${widgetHTML()}` : ''}`;
+  }
+  // v3.7.0 · widget de pasos: para que se actualice con la app cerrada hace falta el permiso «en segundo plano».
+  function widgetHTML() {
+    if (status.background == null && !mock()) return '';
+    return `<button class="row-btn" data-health="background"><span>Widget de pasos</span><small>${status.background ? 'Se actualiza solo cada ~30 minutos' : 'Toca para dejar que se actualice solo (permiso «en segundo plano»)'}</small></button>
+      <p class="fine" id="hc-origin"></p><p class="fine">Para ponerlo: mantén pulsado el fondo de la pantalla de inicio → Widgets → Tracking → «Pasos».</p>`;
   }
   async function refresh() {
     if (available()) {
@@ -28,10 +35,17 @@
       catch (error) { console.warn('Health Connect:', error); status = null; }
     }
     const box = document.getElementById('health-box');
-    if (box) box.innerHTML = boxHTML();
+    if (box) { box.innerHTML = boxHTML(); showOrigin(); }
     renderSteps();
   }
 
+  // Vinculaciones: de qué apps vienen hoy los pasos (Samsung Health con el reloj, Google Fit…).
+  async function showOrigin() {
+    const el = document.getElementById('hc-origin');
+    const r = el && window.StepsHours ? await hours(todayISO()) : null;
+    const names = r ? StepsHours.origins(r.origins) : [];
+    if (el && names.length) el.innerHTML = `Tus pasos de hoy vienen de: <b>${names.map(esc).join(', ')}</b>. <button class="link-btn" data-st-origin-help>¿Y mi reloj?</button>`;
+  }
   async function addWeights(list) {
     for (const e of list) await upsert(e);
     return list.length;
@@ -82,9 +96,24 @@
       if (c.steps && r.steps) patch.stepsToday = { date: today, count: HealthImport.stepsOn(r.steps, today) };
       setCfg(patch);
       renderAll();
+      pushWidget();
       if (!quiet || Object.entries(counts).some(([k, n]) => k !== 'steps' && n > 0)) toast(`Health Connect: ${patch.lastSummary}`);
     } catch (error) { if (!quiet) toast('No se pudo leer Health Connect'); console.warn('Health Connect:', error); }
     busy = false; refresh();
+  }
+  async function connectBackground() {
+    try { status = { ...status, ...(await call('connectBackground')) }; }
+    catch (error) { toast('No se pudo pedir el permiso'); console.warn('Health Connect, segundo plano:', error); }
+    if (status && !status.background) toast('Sin ese permiso, el widget se actualiza al abrir la app');
+    await refresh();
+    pushWidget();
+  }
+  // Pasa al widget los pasos de hoy, el objetivo y el último peso (para las kcal). Solo en la app Android.
+  function pushWidget() {
+    if (mock() || !available()) return;
+    const s = steps();
+    nativeCall(P, 'widgetSync', { count: s.today || 0, goal: Steps.goalOf(S.stepsGoal), kg: entries.length ? entries[entries.length - 1].kg : 0 })
+      .catch(error => console.warn('Widget de pasos (necesita el APK 3.7.0):', error));
   }
   async function connect() {
     try { status = { ...status, ...(await call('connect')) }; }
@@ -112,11 +141,24 @@
       today: s && s.date === todayISO() ? s.count : null };
   }
 
+  // v3.7.0 · pasos de un día hora a hora y de qué apps vienen (APK 3.7.0). null si no se puede.
+  const hoursCache = new Map();
+  async function hours(date) {
+    const st = steps();
+    if (!st.available || !st.connected || !st.enabled) return null;
+    if (date !== todayISO() && hoursCache.has(date)) return hoursCache.get(date);
+    try {
+      const r = await call('hours', { date });
+      if (r && Array.isArray(r.hours)) { hoursCache.set(date, r); return r; }
+    } catch (error) { console.warn('Health Connect, pasos por horas (necesita el APK 3.7.0):', error); }
+    return null;
+  }
+
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-health]');
     if (!b) return;
     const act = b.dataset.health;
-    return act === 'connect' ? connect() : act === 'full' ? full() : sync();
+    return act === 'connect' ? connect() : act === 'full' ? full() : act === 'background' ? connectBackground() : sync();
   });
   document.addEventListener('change', e => {
     const i = e.target.closest('[data-health-opt]');
@@ -129,5 +171,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);
-  window.HealthUI = { available, refresh, sync, steps, connect };
+  window.HealthUI = { available, refresh, sync, steps, connect, hours, pushWidget };
 })();

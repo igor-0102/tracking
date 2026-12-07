@@ -24,6 +24,11 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.6.0: fotos de tus ejercicios de Hevy; Ajustes → Entreno → «Fotos de los ejercicios» para los que falten.
 - [?] v3.6.1: Ajustes → Vinculaciones (Health Connect, carpeta de fotos y otras apps) y botones de Peso y Entreno sin
   montarse en un móvil estrecho.
+- [?] v3.7.0 (APK 3.7.0): poner el widget de pasos, permitir «en segundo plano» (Vinculaciones → Health Connect →
+  Widget de pasos) y ver que cambia solo con la app cerrada; tocarlo abre la página de pasos.
+- [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
+- [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
+- [?] v3.7.0: calendario de entrenos con círculos de colores por grupo muscular (¿se parece a lo que querías de Simetry?).
 
 ## Tareas para Codex
 Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por entrega**: rama `handoff/<tarea>` desde el
@@ -31,7 +36,8 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Siguiente tarea de Codex: C39** (lista nueva «Pasos, Inicio y fotos», 2026-12-06, más abajo). Una PR por tarea, en orden.
+**➡ Siguiente tarea de Codex: C48** (lista nueva «Pasos: más motivación», 2026-12-06, más abajo). Una PR por tarea, en orden.
+(Hechas en v3.7.0 por Claude: C39–C47.)
 (Hechas en v3.5.0 por Claude: C31–C38, C26a, C21, C18d y C22.)
 (Hechas en v3.4.0 por Claude: C18b, C18c, C19b–C19d, C20, C25, C26b, C27, C28 y C30.)
 Las marcadas con ⏸ esperan a una parte que hace Claude antes (se indica en cada una): no las empieces hasta que esté en `main`.
@@ -326,39 +332,72 @@ Parten de lo publicado en v3.6.0. Reutiliza: `Steps` (`steps.js`: `gauge`, `last
 / `ExerciseThumb` / `ExerciseBankPicker`, `GymCalendarCalc`, `zipStore` y `WeightChart`. Los pasos viven en `S.stepsLog`
 (`{ 'AAAA-MM-DD': pasos }`) y el objetivo en `S.stepsGoal`: **no cambies su formato**.
 
-- [ ] **C39 · Pasos en calendario por años.** En la página de pasos (`steps-page.js`), botón «Calendario»: vista por meses
+- [x] **C39 · Pasos en calendario por años.** En la página de pasos (`steps-page.js`), botón «Calendario»: vista por meses
   y por años como la de entrenos (C17), cada día coloreado según el % del objetivo (4 tonos: <50 %, <75 %, <100 %, ≥100 %),
   con leyenda. Tocar un día enseña sus pasos. Lógica pura (tono de cada día, recuentos por mes y año) en `steps-calendar.js`
   con tests; reutiliza `GymCalendarCalc` para las fechas, sin copiarlo. Cabe en 412 px.
-- [ ] **C40 · Km y calorías aproximados de los pasos.** En la página de pasos y bajo el velocímetro (texto pequeño):
+- [x] **C40 · Km y calorías aproximados de los pasos.** En la página de pasos y bajo el velocímetro (texto pequeño):
   «≈ 5,1 km · 230 kcal». Longitud de paso = estatura × 0,415 (hombre) o × 0,413 (mujer), o 0,75 m sin estatura;
   calorías ≈ 0,04 kcal/paso × (peso / 70). Lógica pura en `steps.js` (función nueva, con tests). Texto «aproximado».
-- [ ] **C41 · Grupo muscular de los ejercicios importados.** Los de Hevy quedan muchas veces en «Otro». Si un ejercicio está
+- [x] **C41 · Grupo muscular de los ejercicios importados.** Los de Hevy quedan muchas veces en «Otro». Si un ejercicio está
   en «Otro» y tiene pareja en el banco de fotos (`ExerciseBankMatch.best`), usar el grupo del banco **solo para mostrar**
   (no cambiar el dato guardado) y ofrecer en su ficha «¿Es de Pecho? Cambiar». Lógica pura con tests en
   `exercise-muscle-guess.js`; nunca pisa un grupo elegido por el usuario.
-- [ ] **C42 · Buscador del banco de fotos con filtros.** En `ExerciseBankPicker.open`: chips de material (Barra, Mancuernas,
+- [x] **C42 · Buscador del banco de fotos con filtros.** En `ExerciseBankPicker.open`: chips de material (Barra, Mancuernas,
   Polea, Máquina, Peso corporal, Kettlebell, Banda) y de grupo muscular, combinables con el texto. Si no hay texto, enseñar
   los del grupo del ejercicio. Lógica de filtrado pura con tests (`exercise-bank-filter.js`). Botones ≥ 44 px.
-- [ ] **C43 · Detalle de las actividades de Health Connect.** Hoy las actividades sin GPS guardan el pulso medio y las
+- [x] **C43 · Detalle de las actividades de Health Connect.** Hoy las actividades sin GPS guardan el pulso medio y las
   calorías dentro de la nota («Health Connect · 132 ppm de media · 400 kcal»). En el detalle del entreno, si
   `w.source === 'health'`, enseñarlo como dos datos con icono (♥ pulso, 🔥 kcal) leyendo la nota con una función pura con
   tests (`health-note.js`); el formato guardado no cambia. Y un filtro «Solo de Health Connect» en el Historial.
-- [ ] **C44 · Exportar pasos a Excel.** En la página de pasos, menú ⋯ → «Exportar a Excel»: una fila por día (fecha real,
+- [x] **C44 · Exportar pasos a Excel.** En la página de pasos, menú ⋯ → «Exportar a Excel»: una fila por día (fecha real,
   pasos, objetivo, cumplido sí/no) y un gráfico de barras, como el Excel de pesos (`weight-xlsx.js`, reutiliza `zipStore`).
   Tests del contenido de las hojas.
-- [ ] **C45 · Inicio: aviso suave si hoy no te has pesado.** Si `S.reminder` está activo y hoy no hay peso, en la tarjeta de
+- [x] **C45 · Inicio: aviso suave si hoy no te has pesado.** Si `S.reminder` está activo y hoy no hay peso, en la tarjeta de
   peso de Inicio una línea «Hoy aún no te has pesado» con el botón «Añadir». Se oculta al añadirlo. Sin ventanas nuevas;
   lógica pura (cuándo mostrarlo) con tests. Respeta la hora del recordatorio: antes de esa hora no sale.
-- [ ] **C46 · Inicio en modo claro y con letra grande.** Revisar el Inicio nuevo y la página de pasos en tema claro y con
+- [x] **C46 · Inicio en modo claro y con letra grande.** Revisar el Inicio nuevo y la página de pasos en tema claro y con
   el tamaño de letra del móvil al 130 %: contraste del velocímetro (números y marcas), nada cortado ni más ancho que
   412 px. Añadir a `npm run smoke` la comprobación en tema claro (si hace falta tocar `tools/`, díselo a Claude).
-- [ ] **C47 · Detalles en móviles estrechos (360 px)** (de la revisión de solapes de 3.6.1; nada se monta, pero queda feo):
+- [x] **C47 · Detalles en móviles estrechos (360 px)** (de la revisión de solapes de 3.6.1; nada se monta, pero queda feo):
   - Detalle de un entreno: la fecha del título se corta con «…» («Miércoles, 17 de junio de 202…»); usar la fecha corta
     (`F.dayMonYear`) y la hora aparte, o dos líneas.
   - Página de una rutina: «Series de trabajo ⓘ» parte la ⓘ en otra línea; que el icono vaya pegado al texto.
   - Peso → Fotos: «＋ Añadir foto» sale en dos líneas; que quepa en una (texto «＋ Foto» o letra algo menor solo ahí).
   - Prueba con un móvil de 360 px de ancho (`viewport: { width: 360 }`) en tema claro y oscuro.
+
+### Pasos: más motivación (lista nueva, 2026-12-06)
+Parten de lo publicado en v3.7.0. Reutiliza: `Steps` (`walk`, `stats`, `lastDays`, `addDays`, `fmt`), `StepsCalendar`,
+`StepsHours` (`summary`, `upTo`), `HealthUI.hours(fecha)` (pasos por horas; `null` sin el APK 3.7.0: la pantalla debe
+funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (interruptor de avisos). Los pasos viven en
+`S.stepsLog` y el objetivo en `S.stepsGoal`: **no cambies su formato**. Lo nuevo de pasos va en archivos `steps-*.js`.
+
+- [ ] **C48 · Semana actual contra la anterior.** En la página de pasos, tarjeta «Esta semana»: pasos de lunes a hoy contra
+  los mismos días de la semana pasada (+12 % en verde / −8 % en rojo) y un mini gráfico de 7 barras dobles. Lógica pura
+  en `steps-compare.js` con tests (semanas de lunes a domingo, días sin datos cuentan como 0 solo si ya pasaron).
+- [ ] **C49 · «A esta hora sueles llevar…».** Bajo el velocímetro de Inicio, una línea: «A esta hora sueles llevar 5.200;
+  vas 1.100 por delante». Media de los 7 días anteriores hasta la misma hora con `HealthUI.hours` (como mucho 7 lecturas,
+  guardadas en memoria). Sin datos por horas: no sale nada. Lógica pura con tests en `steps-compare.js`.
+- [ ] **C50 · Logros de pasos.** Página «Logros» desde la de pasos: insignias de 7 / 30 días seguidos con objetivo,
+  20.000 y 30.000 en un día, 100.000 en una semana, 1 y 5 millones en total, y el mes con más pasos. Las conseguidas en
+  color con su fecha; las que faltan en gris con lo que falta. Lógica pura en `steps-badges.js` con tests. Aviso suave
+  (toast) al conseguir una nueva, respetando `GymMotivation`.
+- [ ] **C51 · Objetivo inteligente.** Si en las 2 últimas semanas cumpliste el objetivo 10 de 14 días, sugerir subirlo
+  500; si lo cumpliste menos de 3, sugerir bajarlo 1.000 (nunca menos de 3.000). Tarjeta en la página de pasos con
+  «Cambiar a 10.500» y «Ahora no» (no vuelve a salir en 14 días: guardar la fecha en `S.stepsGoalHint`). Lógica pura
+  con tests en `steps-goal.js`.
+- [ ] **C52 · Calendario de pasos → horas del día.** En el calendario (`steps-calendar-ui.js`), al tocar un día, debajo
+  de «N pasos» un botón «Ver por horas» que vuelve a la página de pasos con ese día elegido (añade a `StepsPage` una
+  función `openDay(fecha)` en vez de copiar código).
+- [ ] **C53 · Resumen de la semana en Inicio (los lunes).** Los lunes, una tarjeta plegable en Inicio con la semana
+  anterior: pasos totales y media, días con objetivo, entrenos, cambio de peso (media de 7 días) y la mejor marca.
+  Se cierra con ✕ hasta el lunes siguiente (`S.weekSummaryClosed`). Lógica pura con tests en `week-summary.js`.
+- [ ] **C54 · Pasos y peso juntos.** En la página de pasos, gráfico por semanas de los últimos 3 meses: barras de pasos
+  medios y línea del peso medio, con el texto «Las semanas que andas más de 9.000 pasos bajas de media 0,3 kg» solo si
+  hay 8 semanas o más con datos (si no, nada). Usa `WeightChart` si sirve; lógica pura con tests en `steps-weight.js`.
+- [ ] **C55 · Accesibilidad de lo nuevo de pasos.** Calendario de pasos, gráfico por horas y widget de la página:
+  `aria-label` con el número de pasos en cada día y barra, leyenda que no dependa solo del color (texto o patrón en el
+  tono «cumplido»), botones de 44 px, y que `npm run smoke` compruebe que no hay botones sin nombre en esas páginas.
 
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
@@ -366,6 +405,7 @@ Parten de lo publicado en v3.6.0. Reutiliza: `Steps` (`steps.js`: `gauge`, `last
 
 ## Tareas para Claude
 - [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
+- [ ] Widget de pasos: si el usuario lo pide, versión grande (4×2) con las barras de la semana.
 
 ## Decisiones del usuario
 - **D1 · Mapa:** OpenStreetMap (2026-12-01).
@@ -378,8 +418,24 @@ Parten de lo publicado en v3.6.0. Reutiliza: `Steps` (`steps.js`: `gauge`, `last
 - **D7 · Inicio:** sin dieta; saludo, velocímetro de pasos (objetivo 10.000 cambiable), peso y entreno (2026-12-06).
 - **D8 · Fotos de ejercicios:** todos con foto salvo los creados a mano; banco ampliado incluido en la app (~6 MB, sin
   conexión) y elegir a mano del banco los que no se emparejen solos (2026-12-06).
+- **D9 · Google Fit y otras apps:** solo a través de Health Connect (Google cierra la API de Fit en 2026); guía «Apps
+  compatibles» en Vinculaciones (2026-12-06).
+- **D10 · Widget de pasos:** se actualiza solo cada ~30 min leyendo Health Connect en segundo plano (permiso aparte);
+  pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.7.0 (pedido del usuario, 2026-12-06)
+- [x] Todas las tareas de Codex C39–C47, hechas por Claude (ver arriba).
+- [x] Velocímetro: kcal con fueguito encima del eje de la aguja y km debajo (`Steps.walk`, `Home.body`).
+- [x] Widget de pasos (`StepsWidget.kt`, `StepsWidgetWorker.kt`, WorkManager 2.10.1, `widget_steps.xml`), permiso
+  `READ_HEALTH_DATA_IN_BACKGROUND` (`HealthBridge.connectBackground`), datos de la web con `HealthBridge.widgetSync`,
+  abrir la página de pasos desde el widget (acción `steps` en `native.js`). APK 3.7.0 compilado en Actions.
+- [x] Pasos por horas y apps de origen (`HealthBridge.hours`, `steps-hours.js` con tests, `steps-day-ui.js`), ayuda
+  «¿Y mi reloj?» y origen también en Vinculaciones.
+- [x] Guía «Apps compatibles» en Vinculaciones (`links-guide.js`).
+- [x] Calendario de entrenos con círculos del color del grupo muscular principal de cada día y leyenda, en el mes y en
+  el año (`workout-muscle.js` con tests, `gym-calendar.js`). Pedido: «como el de Simetry» (misma idea, diseño propio).
 
 ## Hecho en v3.6.1 (pedido del usuario, 2026-12-06)
 - [x] Ajustes → **Vinculaciones** (`links-ui.js`, sustituye al bloque «Health Connect»): Health Connect (`#health-box`),

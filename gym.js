@@ -522,7 +522,7 @@ function renderDetail(id) {
   pg.el.innerHTML = `
     <div class="page-bar">
       <button class="icon-btn" data-d="back">${backIcon}</button>
-      <div class="page-bar-title"><b>${esc(w.title)}</b><small>${cap(fmtD(F.longDate, localISO(w.start)))} · ${new Date(w.start).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="page-bar-title"><b>${esc(w.title)}</b><small>${cap(fmtD(F.dayMonYear, localISO(w.start)))} · ${new Date(w.start).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</small></div>
       <button class="btn btn-small btn-ghost" data-d="edit">Editar</button>
     </div>
     <div class="page-body">
@@ -530,7 +530,7 @@ function renderDetail(id) {
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
         <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}</div><div class="sub">${GymUnits.unitFor('weight')}</div></div>
         <div class="card stat"><div class="label">Récords</div><div class="val">${prs.length ? '🏆 ' + prs.length : '—'}</div></div>
-      </div>
+      </div>${window.HealthNote?.detailHTML(w) || ''}
       ${w.exercises.map(e => `<div class="card ex-detail">
         <button class="ex-name" data-d="ex" data-ex="${e.exId}">${esc(exName(e.exId))}${prSet.has(e.exId) ? ' 🏆' : ''}</button>
         ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
@@ -550,7 +550,7 @@ function renderExList() {
   if (!G.exercises.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay ejercicios. Se crean al hacer entrenos o al importar de Hevy.</p>'; return; }
   box.innerHTML = `<div class="card list-wrap">${items.map(e => {
     const h = exHist.get(e.id) || [];
-    return `<button class="hist-row" data-exid="${e.id}">${window.ExerciseThumb?.byId(e.id) || ''}<span class="hist-date">${esc(e.name)}<small>${e.muscle || ''}</small></span><span class="sub">${h.length ? `${h.length} ${h.length === 1 ? 'vez' : 'veces'}` : ''}</span>${chevIcon}</button>`;
+    return `<button class="hist-row" data-exid="${e.id}">${window.ExerciseThumb?.byId(e.id) || ''}<span class="hist-date">${esc(e.name)}<small>${esc(window.ExerciseMuscleGuess?.label(e) ?? e.muscle ?? '')}</small></span><span class="sub">${h.length ? `${h.length} ${h.length === 1 ? 'vez' : 'veces'}` : ''}</span>${chevIcon}</button>`;
   }).join('') || '<p class="fine center">Nada coincide.</p>'}</div>
   <button class="btn btn-ghost btn-block" data-newex style="margin-top:12px">＋ Crear ejercicio</button>`;
 }

@@ -1,4 +1,5 @@
-/* Tracking · interfaz del calendario mensual y anual de entrenos. */
+/* Tracking · interfaz del calendario mensual y anual de entrenos.
+   v3.7.0: cada día entrenado es un círculo con el color de su grupo muscular principal (workout-muscle.js) y leyenda. */
 (function (root, factory) {
   const api = factory();
   root.GymCalendar = api;
@@ -17,6 +18,16 @@
     }
     return map;
   };
+  // Grupo principal de cada día y su color (los de la ficha del ejercicio, ExerciseTabs.COLORS).
+  const COLORS = () => window.ExerciseTabs?.COLORS || {};
+  const colorOf = m => COLORS()[m] || COLORS().Otro || '#8b93a7';
+  const muscleOf = id => { const ex = exById.get(id); return ex ? (window.ExerciseMuscleGuess ? ExerciseMuscleGuess.label(ex) : ex.muscle) : 'Otro'; };
+  const dayInfo = () => WorkoutMuscle.byDay(G.workouts, muscleOf, localISO);
+  function legendHTML(info, prefix) {
+    const items = WorkoutMuscle.legend(info, prefix);
+    if (!items.length) return '';
+    return `<div class="cal-legend">${items.map(i => `<span><i style="--mc:${colorOf(i.muscle)}"></i>${esc(i.muscle)}</span>`).join('')}</div>`;
+  }
   function initState() {
     const now = new Date();
     if (!calMonth) calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -25,19 +36,20 @@
   function monthLabel(month) {
     return cap(new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(new Date(2020, month, 1)).replace('.', ''));
   }
-  function monthCells(year, month, byDay) {
+  function monthCells(year, month, info) {
     const offset = (new Date(year, month, 1).getDay() + 6) % 7;
     const count = new Date(year, month + 1, 0).getDate(), today = localISO(Date.now());
     let html = '<span></span>'.repeat(offset);
     for (let day = 1; day <= count; day++) {
-      const iso = `${year}-${pad2(month + 1)}-${pad2(day)}`, sessions = byDay.get(iso) || [];
-      html += `<button class="cal-d${sessions.length ? ' on' : ''}${iso === today ? ' today' : ''}" ${sessions.length ? `data-cal="${iso}"` : 'disabled'}><b>${day}</b>${sessions.length ? `<small>${esc(String(sessions[0].title || '').slice(0, 5))}</small>` : ''}</button>`;
+      const iso = `${year}-${pad2(month + 1)}-${pad2(day)}`, d = info.get(iso);
+      const label = d ? `${day}: ${d.muscles.slice(0, 3).join(', ')}${d.count > 1 ? ` (${d.count} entrenos)` : ''}` : `${day}: sin entreno`;
+      html += `<button class="cal-d cal-dot${d ? ' on' : ''}${iso === today ? ' today' : ''}" ${d ? `data-cal="${iso}" style="--mc:${colorOf(d.muscle)}"` : 'disabled'} aria-label="${esc(label)}"><b>${day}</b>${d && d.count > 1 ? `<small>×${d.count}</small>` : ''}</button>`;
     }
     return html;
   }
   function monthHTML() {
     const year = calMonth.getFullYear(), month = calMonth.getMonth();
-    const prefix = `${year}-${pad2(month + 1)}`, byDay = workoutsByDay();
+    const prefix = `${year}-${pad2(month + 1)}`, byDay = workoutsByDay(), info = dayInfo();
     const count = [...byDay.keys()].filter(key => key.startsWith(prefix)).reduce((sum, key) => sum + byDay.get(key).length, 0);
     const weeks = G.workouts.map(w => GymCalc.weekOfDay(isoToIdx(localISO(w.start))));
     const streak = GymCalc.streakWeeks(weeks, GymCalc.weekOfDay(isoToIdx(localISO(Date.now()))));
@@ -46,17 +58,18 @@
       <button class="cal-month-title" data-cal-view="year" aria-label="Ver el año ${year}">${cap(fmtD(F.monYear, `${prefix}-01`))}</button>
       <button class="icon-btn icon-btn-sm" data-cal-month-nav="1" aria-label="Mes siguiente">›</button>
       <button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver el calendario por años en grande">⤢</button>
-    </div><div class="cal-grid">${weekdays.map(day => `<span class="cal-h">${day}</span>`).join('')}${monthCells(year, month, byDay)}</div>
-    <p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'} seguidas</p></div>`;
+    </div><div class="cal-grid">${weekdays.map(day => `<span class="cal-h">${day}</span>`).join('')}${monthCells(year, month, info)}</div>
+    ${legendHTML(info, prefix)}<p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'} seguidas</p></div>`;
   }
   function yearMonths(year, big) {
-    const dates = isoDates(), today = localISO(Date.now());
+    const dates = isoDates(), today = localISO(Date.now()), info = dayInfo();
     return Array.from({ length: 12 }, (_, month) => {
       const data = GymCalendarCalc.monthView(year, month, dates, today);
       const blank = '<span class="cal-year-day"></span>'.repeat(data.offset);
       const days = Array.from({ length: data.dayCount }, (v, i) => {
         const n = i + 1, active = data.markedDays.has(n), isToday = data.todayDay === n;
-        return `<span class="cal-year-day${active ? ' on' : ''}${isToday ? ' today' : ''}">${n}</span>`;
+        const d = active ? info.get(`${year}-${pad2(month + 1)}-${pad2(n)}`) : null;
+        return `<span class="cal-year-day cal-dot${active ? ' on' : ''}${isToday ? ' today' : ''}"${d ? ` style="--mc:${colorOf(d.muscle)}"` : ''}>${n}</span>`;
       }).join('');
       const headings = weekdays.map(day => `<span class="cal-year-day cal-year-weekday">${day}</span>`).join('');
       return `<button class="cal-year-month" data-cal-month="${month}" aria-label="Ver ${monthLabel(month)} de ${year}"><span class="cal-year-month-title">${monthLabel(month)}</span><span class="cal-year-month-grid">${headings}${blank}${days}</span></button>`;
@@ -76,7 +89,7 @@
       <h2>${yearCursor}</h2>
       <button class="icon-btn icon-btn-sm" data-cal-year-nav="1" aria-label="Año siguiente" ${pos === years.length - 1 ? 'disabled' : ''}>›</button>
       ${big ? '' : '<button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver calendario en grande">⤢</button>'}
-    </div><div class="cal-year-grid">${yearMonths(yearCursor, big)}</div><p class="fine center cal-year-stats">${label}</p></div>`;
+    </div><div class="cal-year-grid">${yearMonths(yearCursor, big)}</div>${legendHTML(dayInfo(), `${yearCursor}-`)}<p class="fine center cal-year-stats">${label}</p></div>`;
   }
   function renderHTML() {
     if (!G.workouts.length) return '';

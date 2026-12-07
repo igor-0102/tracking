@@ -1187,3 +1187,66 @@ body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--sa
 .folder-row { flex-wrap: wrap; }
 .folder-row > span { flex: 1 1 100%; padding: 2px 2px 4px; }
 .folder-row > .btn { flex: 1; }
+/* v3.7.0 · kcal de los pasos encima del eje de la aguja (con fueguito) y km aproximados bajo el velocímetro (C40) */
+.gauge-kcal-t { fill: var(--fg); font-size: 11.5px; font-weight: 700; text-anchor: start; font-variant-numeric: tabular-nums; }
+.gauge-fire { fill: #ff7a1a; }
+.gauge-walk { display: block; text-align: center; color: var(--muted); font-size: 12px; margin-top: 2px; }
+/* C39 · calendario de pasos: 4 tonos según el % del objetivo */
+.stc-t1 { background: color-mix(in srgb, #5d7bff 22%, var(--surface-2)) !important; color: var(--fg) !important; }
+.stc-t2 { background: color-mix(in srgb, #22c3e6 40%, var(--surface-2)) !important; color: var(--fg) !important; }
+.stc-t3 { background: color-mix(in srgb, #22c3e6 75%, var(--surface-2)) !important; color: #06222b !important; }
+.stc-t4 { background: var(--good) !important; color: #06251a !important; font-weight: 800; }
+.cal-d.picked { box-shadow: inset 0 0 0 2px var(--fg); }
+.stc-mode { margin: 0 auto 10px; width: max-content; }
+.stc-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 12px; color: var(--muted); margin: 4px 0 12px; }
+.stc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.stc-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.stc-picked { text-align: center; margin: 8px 0 2px; font-size: 14px; }
+.stc-picked b { display: block; font-size: 13px; color: var(--muted); }
+/* v3.7.0 · pasos por horas, origen y textos de ayuda */
+.st-bar.future { opacity: .3; }
+.st-origin b { color: var(--fg); }
+.link-btn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 10px 4px; min-height: 44px; cursor: pointer; }
+.st-origin .link-btn { min-height: 0; padding: 0 4px; }
+.info-text p, .info-text li { line-height: 1.45; }
+.fine-list { padding-left: 20px; margin: 6px 0 10px; }
+.fine-list li { margin: 4px 0; }
+.st-tools { display: flex; gap: 8px; margin: 0 0 12px; }
+.st-tools .btn { flex: 1; min-width: 0; }
+.st-bar.picked { stroke: var(--fg); stroke-width: 2; }
+/* C41 · grupo muscular deducido */
+.muscle-guess { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+.muscle-guess-btns { display: flex; gap: 6px; }
+/* C42 · filtros del banco de fotos: chips en una fila deslizable, de 44 px */
+.bank-chips { flex-wrap: nowrap; overflow-x: auto; margin: 6px 0; padding-bottom: 2px; scrollbar-width: none; }
+.bank-chips .chip { min-height: 44px; flex: none; font-size: 14px; }
+.hist-hc { margin: 0 0 10px; min-height: 44px; font-size: 14px; }
+/* C45 · aviso suave de Inicio */
+.home-nudge { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; font-weight: 700; }
+.home-nudge .btn { min-height: 44px; flex: none; }
+.st-tools { margin-top: -2px; }
+.steps-card .gauge-walk { margin-bottom: 4px; }
+/* C46 · modo claro: marcas y números del velocímetro con más contraste */
+[data-theme="light"] .gauge-tick { opacity: .8; }
+[data-theme="light"] .gauge-num { fill: #4a5268; }
+/* C47 · móviles estrechos (360 px): la «i» de ayuda pegada a su palabra y «＋ Añadir foto» en una línea */
+.hint-glue { white-space: nowrap; }
+@media (max-width: 380px) { .photos-actions .btn { white-space: nowrap; font-size: 14px; padding-left: 10px; padding-right: 10px; } }
+.guide-app { padding: 10px 0; border-top: 1px solid var(--line); }
+.guide-app b { display: block; }
+.guide-app small { color: var(--muted); }
+.guide-app p { margin: 4px 0 0; }
+/* v3.7.0 · calendario de entrenos: cada día entrenado es un círculo del color de su grupo muscular principal */
+.cal-d.cal-dot { background: transparent; }
+.cal-d.cal-dot b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; }
+.cal-d.cal-dot.on { background: transparent; color: #fff; }
+.cal-d.cal-dot.on b { background: var(--mc, var(--accent)); box-shadow: 0 2px 8px color-mix(in srgb, var(--mc, var(--accent)) 45%, transparent); }
+.cal-d.cal-dot.today { box-shadow: none; }
+.cal-d.cal-dot.today b { box-shadow: inset 0 0 0 2px var(--good); }
+.cal-d.cal-dot.on.today b { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--good); }
+.cal-d.cal-dot small { color: var(--muted); font-size: 9px; margin-top: 1px; }
+.cal-d.cal-dot:disabled { opacity: .6; }
+.cal-year-day.cal-dot.on { background: var(--mc, var(--accent)); color: #fff; border-radius: 50%; }
+.cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend i { width: 11px; height: 11px; border-radius: 50%; background: var(--mc); display: inline-block; }

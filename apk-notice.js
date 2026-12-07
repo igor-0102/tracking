@@ -13,7 +13,7 @@
     const v = await installed();
     if (!ApkVersion.needsUpdate(v, S.apkDismissed)) { el.innerHTML = ''; return; }
     el.innerHTML = `<div class="card apk-card"><b>Hay una app de Android nueva</b>
-      <p class="fine">Tienes la ${esc(v)}. La ${ApkVersion.MIN_NATIVE} trae la carpeta de fotos, Health Connect y el GPS con la pantalla apagada. Instálala encima: no se borra nada.</p>
+      <p class="fine">Tienes la ${esc(v)}. La ${ApkVersion.MIN_NATIVE} trae el widget de pasos y tus pasos hora a hora (además de Health Connect, la carpeta de fotos y el GPS con la pantalla apagada). Instálala encima: no se borra nada.</p>
       <div class="apk-actions"><a class="btn btn-primary" href="${ApkVersion.URL}" target="_blank" rel="noopener">Descargar APK</a><button class="btn btn-secondary" data-apk-later>Ahora no</button></div></div>`;
   }
   document.addEventListener('click', e => {

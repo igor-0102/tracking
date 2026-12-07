@@ -69,6 +69,8 @@ dependencies {
     implementation project(':capacitor-android')
     // Health Connect: leer peso, pasos y actividades (decisión D2)
     implementation "androidx.health.connect:connect-client:1.1.0"
+    // Widget de pasos: actualizarlo cada ~30 min en segundo plano (v3.7.0)
+    implementation "androidx.work:work-runtime-ktx:2.10.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

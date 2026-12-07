@@ -39,3 +39,13 @@ test('lastDays, racha y resumen', () => {
   assert.equal(St.addDays('2026-03-01', -1), '2026-02-28');
   assert.equal(St.fmt(7342), '7.342'); assert.equal(St.fmt(1234567), '1.234.567'); assert.equal(St.fmt(950), '950'); assert.equal(St.fmt(null), '0');
 });
+
+test('walk (C40): km y kcal aproximados', () => {
+  assert.deepEqual(St.walk(10000), { km: 7.5, kcal: 400, stride: 0.75 });            // sin datos: 0,75 m y 70 kg
+  const h = St.walk(10000, { cm: 180, sex: 'h', kg: 84 });
+  assert.equal(h.stride, 0.75); assert.equal(h.km, 7.47); assert.equal(h.kcal, 480);
+  assert.equal(St.walk(10000, { cm: 160, sex: 'm', kg: 70 }).km, 6.61);
+  assert.equal(St.walk(-3).kcal, 0);
+  assert.equal(St.walk(5000, { cm: 20, kg: 3 }).stride, 0.75);                      // datos absurdos: valores por defecto
+  assert.equal(St.fmtKm(5.12), '5,1'); assert.equal(St.fmtKm(0), '0,0');
+});

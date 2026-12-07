@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.6.1';
+const VERSION = 'tracking-3.7.0';
 const ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,17 @@ const ASSETS = [
   './exercise-bank.js',
   './exercise-bank-match.js',
   './exercise-bank-picker.js',
+  './exercise-bank-filter.js',
+  './exercise-muscle-guess.js',
   './steps.js',
   './home.js',
   './steps-page.js',
+  './steps-calendar.js',
+  './steps-calendar-ui.js',
+  './steps-xlsx.js',
+  './steps-hours.js',
+  './steps-day-ui.js',
+  './weigh-nudge.js',
   './gym-workout.js',
   './gym-hevy.js',
   './gym-exercise-page.js',
@@ -19,7 +27,9 @@ const ASSETS = [
   './apk-version.js',
   './health-ui.js',
   './links-ui.js',
+  './links-guide.js',
   './health-import.js',
+  './health-note.js',
   './run-native-gps.js',
   './photo-folder.js',
   './vendor/leaflet/leaflet.js',
@@ -83,6 +93,7 @@ const ASSETS = [
   './gymcalc.js',
   './gym-plus.js',
   './gym-calendar-calc.js',
+  './workout-muscle.js',
   './gym-calendar.js',
   './gym-units.js',
   './geo.js',

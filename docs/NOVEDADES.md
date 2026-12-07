@@ -3,6 +3,23 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.7.0 · 2026-12-06
+- Entreno → Historial: el calendario de entrenos ahora pinta cada día entrenado como un círculo del color de su grupo muscular principal (pecho, espalda, pierna…), con leyenda debajo; también en la vista por años.
+- Inicio: encima del eje de la aguja del velocímetro salen las calorías que llevas gastadas andando, con un fueguito 🔥, y debajo los km aproximados.
+- Widget de pasos para la pantalla de inicio del móvil: velocímetro pequeño con tus pasos de hoy, las kcal y el % del objetivo. Se actualiza solo cada media hora (necesita el APK 3.7.0 y permitir «en segundo plano» en Ajustes → Vinculaciones → Health Connect → Widget de pasos).
+- Pasos hora a hora: en la página de pasos ves las barras de cada hora del día, tu hora punta y cuántas horas te moviste. Toca un día del gráfico para ver sus horas (APK 3.7.0).
+- Pasos: ahora sabes de qué app vienen (por ejemplo Samsung Health, que junta los del Galaxy Watch y los del móvil sin contarlos dos veces) y cómo poner el reloj como fuente principal.
+- Pasos: calendario por meses y por años con cada día coloreado según lo cerca que estuviste del objetivo.
+- Pasos: km y calorías aproximados según tu estatura y tu peso.
+- Pasos: exportar a Excel con un día por fila (pasos, objetivo y si lo cumpliste) y un gráfico de barras.
+- Vinculaciones → «Apps compatibles»: cómo traer los datos de Samsung Health, Google Fit, Fitbit, Garmin, Zepp, Mi Fitness, básculas o Strava a través de Health Connect.
+- Inicio: si tienes el recordatorio de peso activo y hoy aún no te has pesado, sale un aviso suave con el botón «Añadir» (solo después de la hora del recordatorio).
+- Entreno: los ejercicios importados que estaban en «Otro» muestran su grupo muscular deducido por el nombre; en su ficha puedes confirmarlo o cambiarlo.
+- Fotos de ejercicios: el buscador del banco tiene filtros de material (barra, mancuernas, polea…) y de grupo muscular.
+- Actividades de Health Connect: en el detalle salen el pulso medio ♥ y las calorías 🔥, y en el Historial hay un filtro «Solo de Health Connect».
+- Modo claro: el velocímetro se lee mejor.
+- Móviles estrechos: la fecha del detalle de un entreno ya no se corta, la «i» de ayuda no se queda sola en otra línea y «＋ Añadir foto» cabe en una línea.
+
 ## 3.6.1 · 2026-12-06
 - Ajustes: nuevo apartado «Vinculaciones» con todo lo que conecta la app con otras apps y con el móvil: Health Connect, la carpeta de fotos del móvil y otras apps.
 - Vinculaciones → Carpeta de fotos del móvil: puedes vincularla, cambiarla o desvincularla también desde Ajustes (además de en Peso → Fotos).

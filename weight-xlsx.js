@@ -127,30 +127,35 @@
       + over('/docProps/app.xml', 'officedocument.extended-properties+xml') + '</Types>';
   }
 
-  function docProps(now) {
+  function docProps(now, title = 'Pesos de Tracking') {
     return {
-      'docProps/core.xml': `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Pesos de Tracking</dc:title><dc:creator>Tracking</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`,
+      'docProps/core.xml': `${HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xml(title)}</dc:title><dc:creator>Tracking</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`,
       'docProps/app.xml': `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Tracking</Application></Properties>`,
+    };
+  }
+
+  /* Libro de una hoja con un gráfico: lo usan los pesos y los pasos (steps-xlsx.js, C44). */
+  function bookFiles({ sheet, title, sheetXml, chartXml, lastCol, rows }) {
+    return {
+      '[Content_Types].xml': contentTypes(),
+      '_rels/.rels': rels([rel('rId1', `${T}officeDocument`, 'xl/workbook.xml'), rel('rId2', 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', 'docProps/core.xml'), rel('rId3', `${T}extended-properties`, 'docProps/app.xml')]),
+      ...docProps(new Date().toISOString().replace(/\.\d+Z$/, 'Z'), title),
+      'xl/workbook.xml': `${HEAD}<workbook xmlns="${NS_MAIN}" xmlns:r="${NS_REL}"><sheets><sheet name="${xml(sheet)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${xml(sheet)}'!$A$1:$${lastCol}$${rows + 1}</definedName></definedNames></workbook>`,
+      'xl/_rels/workbook.xml.rels': rels([rel('rId1', `${T}worksheet`, 'worksheets/sheet1.xml'), rel('rId2', `${T}styles`, 'styles.xml')]),
+      'xl/styles.xml': styles(),
+      'xl/worksheets/sheet1.xml': sheetXml,
+      'xl/worksheets/_rels/sheet1.xml.rels': rels([rel('rId1', `${T}drawing`, '../drawings/drawing1.xml')]),
+      'xl/drawings/drawing1.xml': drawing(),
+      'xl/drawings/_rels/drawing1.xml.rels': rels([rel('rId1', `${T}chart`, '../charts/chart1.xml')]),
+      'xl/charts/chart1.xml': chartXml,
     };
   }
 
   function packageFiles(entries) {
     const rows = weightRows(entries);
-    return {
-      '[Content_Types].xml': contentTypes(),
-      '_rels/.rels': rels([rel('rId1', `${T}officeDocument`, 'xl/workbook.xml'), rel('rId2', 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', 'docProps/core.xml'), rel('rId3', `${T}extended-properties`, 'docProps/app.xml')]),
-      ...docProps(new Date().toISOString().replace(/\.\d+Z$/, 'Z')),
-      'xl/workbook.xml': `${HEAD}<workbook xmlns="${NS_MAIN}" xmlns:r="${NS_REL}"><sheets><sheet name="Pesos" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Pesos'!$A$1:$D$${rows.length + 1}</definedName></definedNames></workbook>`,
-      'xl/_rels/workbook.xml.rels': rels([rel('rId1', `${T}worksheet`, 'worksheets/sheet1.xml'), rel('rId2', `${T}styles`, 'styles.xml')]),
-      'xl/styles.xml': styles(),
-      'xl/worksheets/sheet1.xml': worksheet(rows),
-      'xl/worksheets/_rels/sheet1.xml.rels': rels([rel('rId1', `${T}drawing`, '../drawings/drawing1.xml')]),
-      'xl/drawings/drawing1.xml': drawing(),
-      'xl/drawings/_rels/drawing1.xml.rels': rels([rel('rId1', `${T}chart`, '../charts/chart1.xml')]),
-      'xl/charts/chart1.xml': chart(rows),
-    };
+    return bookFiles({ sheet: 'Pesos', title: 'Pesos de Tracking', sheetXml: worksheet(rows), chartXml: chart(rows), lastCol: 'D', rows: rows.length });
   }
 
   window.createWeightWorkbook = entries => zipStore(packageFiles(entries));
-  window.WeightXlsx = Object.freeze({ weightRows, excelDate, packageFiles });
+  window.WeightXlsx = Object.freeze({ weightRows, excelDate, packageFiles, bookFiles, zipStore, cell: { text, num }, xml, HEAD, NS_MAIN, NS_REL, cache });
 })();

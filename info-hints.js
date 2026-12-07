@@ -40,8 +40,12 @@
       if (!found) continue;
       let end = found.match.index + found.match[0].length;
       if (node.nodeValue[end] === ')') end += 1;
-      const rest = node.splitText(end);
-      rest.before(hintButton(found.rule.id, found.rule.hint));
+      // C47 · la palabra y la «i» van juntas en un span sin salto de línea (la «i» no se queda sola abajo).
+      const word = node.splitText(found.match.index);
+      word.splitText(end - found.match.index);
+      const glue = Object.assign(document.createElement('span'), { className: 'hint-glue' });
+      word.replaceWith(glue);
+      glue.append(word, hintButton(found.rule.id, found.rule.hint));
       return;
     }
   }

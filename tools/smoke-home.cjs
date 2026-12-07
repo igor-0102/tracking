@@ -29,7 +29,20 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await page.waitForTimeout(500);
     if (await page.locator('.page.open .st-chart').count()) ok('pasos: se abre la página con el gráfico'); else fail('pasos: no se abre la página');
     await checkWidth(page, 'página de pasos');
+    await page.click('.page.open [data-st-cal]');
+    await page.waitForTimeout(400);
+    if (await page.locator('.page.open .stc-legend').count()) ok('pasos: se abre el calendario'); else fail('pasos: no se abre el calendario');
+    await checkWidth(page, 'calendario de pasos');
     await closeAll(page);
+    // C46 · tema claro: Inicio y la página de pasos caben y el velocímetro sale.
+    await page.evaluate(() => { S.theme = 'light'; applyTheme(); });
+    await page.waitForTimeout(300);
+    await checkWidth(page, 'Inicio en tema claro');
+    await page.click('[data-home-steps]');
+    await page.waitForTimeout(500);
+    await checkWidth(page, 'página de pasos en tema claro');
+    await closeAll(page);
+    await page.evaluate(() => { S.theme = 'dark'; applyTheme(); });
     await page.evaluate(() => { delete window.__healthMock; });
   }
 
