@@ -289,7 +289,7 @@ $('#active-bar').addEventListener('click', openActive);
 
 /* ================= Pestaña Entreno ================= */
 function gymRenderAll() {
-  renderRoutines();
+  renderRoutines(); window.HealthWriteUI?.later();
   renderGymHistory();
   renderExList();
   renderInicio();

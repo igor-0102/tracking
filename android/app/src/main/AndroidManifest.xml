@@ -69,6 +69,14 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/steps_widget_info" />
         </receiver>
 
+        <!-- Widget grande de pasos (v3.13.0, 4×2): hoy y las barras de la semana. Usa los datos del pequeño. -->
+        <receiver android:name=".StepsWeekWidget" android:exported="true" android:label="Pasos de la semana · Tracking">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/steps_week_widget_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -100,6 +108,8 @@
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <!-- Widget de pasos: leer los pasos de hoy con la app cerrada -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
     <!-- Recordatorio diario a la hora exacta elegida -->

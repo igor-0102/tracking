@@ -1,4 +1,5 @@
-/* Tracking · Ajustes → Vinculaciones → Health Connect (C22) y pasos en Inicio. Solo lectura; solo en la app Android.
+/* Tracking · Ajustes → Vinculaciones → Health Connect (C22) y pasos en Inicio. Solo en la app Android. Leer aquí;
+   mandar pesos y entrenos en health-write-ui.js (v3.13.0).
    Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone }.
    Pasos de cada día en S.stepsLog (v3.6.0). «Traer todo el historial» pide el permiso de historial y lee desde 2010. */
 (function () {
@@ -18,7 +19,8 @@
     if (!status || !status.available) return `<p class="fine">${status && status.needsUpdate ? 'Actualiza Health Connect desde Google Play para usarlo.' : 'Este móvil no tiene Health Connect.'}</p>`;
     const c = cfg(), connected = status.granted && status.granted.length;
     return `${OPTS.map(([k, label, sub]) => `<label class="field"><span>${label}<small class="fine"> · ${sub}</small></span><input type="checkbox" data-health-opt="${k}" ${c[k] ? 'checked' : ''}></label>`).join('')}
-      <button class="row-btn" data-health="connect"><span>${connected ? 'Permisos de Health Connect' : 'Conectar con Health Connect'}</span><small>${connected ? (status.all ? 'Todo permitido' : 'Faltan algunos permisos') : 'Solo lectura: Tracking no escribe nada'}</small></button>
+      <button class="row-btn" data-health="connect"><span>${connected ? 'Permisos de Health Connect' : 'Conectar con Health Connect'}</span><small>${connected ? (status.all ? 'Todo permitido' : 'Faltan algunos permisos') : 'Para traer tus datos a Tracking'}</small></button>
+      ${connected && window.HealthWriteUI ? HealthWriteUI.html(status) : ''}
       ${connected ? `<button class="row-btn" data-health="sync"><span>${busy ? 'Trayendo…' : 'Traer ahora'}</span><small>${c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')}` : 'Todavía no has traído nada'}</small></button>
       <button class="row-btn" data-health="full"><span>Traer todo el historial</span><small>${c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años'}</small></button>
       ${widgetHTML()}` : ''}`;
@@ -27,7 +29,7 @@
   function widgetHTML() {
     if (status.background == null && !mock()) return '';
     return `<button class="row-btn" data-health="background"><span>Widget de pasos</span><small>${status.background ? 'Se actualiza solo cada ~30 minutos' : 'Toca para dejar que se actualice solo (permiso «en segundo plano»)'}</small></button>
-      <p class="fine" id="hc-origin"></p><p class="fine">Para ponerlo: mantén pulsado el fondo de la pantalla de inicio → Widgets → Tracking → «Pasos».</p>`;
+      <p class="fine" id="hc-origin"></p><p class="fine">Para ponerlo: mantén pulsado el fondo de la pantalla de inicio → Widgets → Tracking → «Pasos» (pequeño) o «Pasos de la semana» (grande, con las barras de lunes a domingo).</p>`;
   }
   async function refresh() {
     if (available()) {
@@ -109,11 +111,13 @@
     await refresh();
     pushWidget();
   }
+  // v3.13.0 · pasos de los 7 días anteriores a hoy para el widget grande de la semana.
+  const lastDays = () => Object.fromEntries(Object.entries(S.stepsLog || {}).filter(([d]) => d >= IsoDate.addDays(todayISO(), -7) && d < todayISO()));
   // Pasa al widget los pasos de hoy, el objetivo y el último peso (para las kcal). Solo en la app Android.
   function pushWidget() {
     if (mock() || !available()) return;
     const s = steps();
-    nativeCall(P, 'widgetSync', { count: s.today || 0, goal: Steps.goalOf(S.stepsGoal), kg: entries.length ? entries[entries.length - 1].kg : 0 })
+    nativeCall(P, 'widgetSync', { count: s.today || 0, goal: Steps.goalOf(S.stepsGoal), kg: entries.length ? entries[entries.length - 1].kg : 0, days: lastDays() })
       .catch(error => console.warn('Widget de pasos (necesita el APK 3.7.0):', error));
   }
   async function connect() {
@@ -199,5 +203,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);
-  window.HealthUI = { available, refresh, sync, steps, connect, hours, pushWidget };
+  window.HealthUI = { available, refresh, sync, steps, connect, hours, pushWidget, call, status: () => status };
 })();

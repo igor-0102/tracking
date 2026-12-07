@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.12.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio); el APK 3.12.0 trae el widget centrado (opcional, se instala desde «Buscar actualizaciones»). Tests: `npm test` → 349/349 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.13.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio); el APK 3.13.0 trae el widget centrado, el widget grande «Pasos de la semana» y escribir en Health Connect (opcionales, se instalan desde «Buscar actualizaciones»). Tests: `npm test` → 359/359 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -157,6 +157,10 @@ Versión actual: **3.12.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   de copia de `app.js`), `storage-size.js`→`storage-ui.js`, `backup-summary.js`. Ajustes nuevos en `S` y en la copia:
   `waterLog`, `shopDone` (`{ dietId: { sig, keys } }`), `deloadHideUntil`, `backupNudgeHide`. Revisión de centrado de
   toda la app con capturas (arreglos en `styles-extra.css`).
+- 3.13.0 (pedido del usuario: «haz todo lo de la lista» y un vídeo tutorial) Claude hizo lo último que quedaba:
+  mandar pesos y entrenos a Health Connect (`health-write.js` → `health-write-ui.js`, `HealthBridgePlugin.write`),
+  widget grande «Pasos de la semana» (`StepsWeekWidget.kt`) y C10e/f (`workout-view.js` → `workout-view-ui.js`).
+  APK compilado desde la rama en Actions. Vídeo tutorial entregado en el chat (no va al repositorio).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -166,7 +170,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
 - Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect; nada de conexiones directas (2026-12-06, D9).
-- Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect solo lectura; sin Strava directo (2026-12-01).
+- Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect: leer y, desde 3.13.0, mandar pesos y entrenos si se activa; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 
 ## Bugs conocidos

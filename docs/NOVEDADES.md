@@ -3,6 +3,15 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.13.0 · 2026-12-07
+- Health Connect: Ajustes → Vinculaciones → Health Connect → «Mandar pesos y entrenos». Desde que lo activas, cada peso y cada entreno terminado van también a Health Connect y los ves en Samsung Health. Si cambias o borras uno en Tracking, se cambia o se borra allí.
+- Health Connect: «Mandar también el historial» manda tus pesos y entrenos anteriores (si ya tenías esos pesos en Samsung Health, alguno puede salir dos veces).
+- Health Connect: lo que manda Tracking no se vuelve a traer al leer, así no se repite nada.
+- Widget nuevo «Pasos de la semana» (grande, 4×2): el velocímetro de hoy y las barras de lunes a domingo con la línea del objetivo (verde el día que lo cumples). El pequeño sigue igual.
+- Entreno: «Ocultar nota» ya no borra lo que escribiste; la nota queda guardada y vuelve con «Ver nota».
+- Ajustes → Entrenamiento → «Pantalla del entreno»: puedes ocultar la columna «Última vez», las sugerencias «Hoy prueba» y las notas para ver el entreno más limpio. No se borra nada.
+- Lo de Health Connect y el widget grande necesitan la app de Android 3.13.0 (Ajustes → «Buscar actualizaciones» → «Instalar»).
+
 ## 3.12.0 · 2026-12-07
 - Widget de pasos bien centrado: el arco y los números van juntos en el centro, crecen a la vez con el widget y el botón ⟳ ya no pisa el arco. Necesita el APK 3.12.0 (Ajustes → «Buscar actualizaciones» → «Instalar»).
 - Pasos: la «Media 7 días» y la de 30 días dicen de cuántos días con datos salen si faltan días; debajo de la racha, tu mejor racha; tocar «Mejor día» abre ese día por horas.
