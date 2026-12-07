@@ -442,10 +442,6 @@ Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-ba
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
-- [ ] Pruebas de pantallas de la dieta (cambiar la cantidad de un alimento → cambian las kcal; borrar una opción; «Tipo de
-  día» cambia el objetivo) y de rutinas (crear a mano con dos ejercicios, reordenar, quitar una serie, guardar). Iban a ser
-  C62–C63 de Codex, pero tocan `tools/`, que Codex no puede tocar. Si el usuario lo aprueba, se puede dejar a Codex tocar
-  solo `tools/smoke-*.cjs` (cambio en `CLAUDE.md` y `tools/check-pr.mjs`) y devolverle estas dos.
 - [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
 - [ ] Widget de pasos: si el usuario lo pide, versión grande (4×2) con las barras de la semana.
 
@@ -466,6 +462,11 @@ Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-ba
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho tras v3.8.2 (pedido del usuario, 2026-12-07, solo pruebas, sin cambiar la app)
+- [x] `tools/smoke-diet-routines.cjs`: dieta (doblar una cantidad sube las kcal del día, «Tipo de día» cambia el objetivo,
+  «Borrar opción» la quita de la base) y rutinas (crear a mano con dos ejercicios, reordenar, quitar una serie, guardar
+  y verla en su página). Iban a ser C62–C63 de Codex; el usuario pidió que las hiciera Claude.
 
 ## Hecho en v3.8.2 (pedido del usuario, 2026-12-07)
 - [x] Fallo: el objetivo de dieta de una copia no se recuperaba al importarla. Fallo: `exercise-images.js` no estaba en
