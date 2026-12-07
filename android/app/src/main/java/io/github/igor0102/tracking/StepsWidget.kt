@@ -117,6 +117,7 @@ class StepsWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.ws_sub, "🔥 ${fmt(kcal)} kcal · ${Math.round(count * 100.0 / goal)} %")
             v.setTextViewText(R.id.ws_time, timeText(p, today))
             v.setOnClickPendingIntent(R.id.ws_root, TrackingNativePlugin.openApp(c, "steps", 22))
+            v.setImageViewBitmap(R.id.ws_refresh, refreshIcon())
             v.setOnClickPendingIntent(R.id.ws_refresh, refreshIntent(c, p.getBoolean("bg", false)))
             return v
         }
@@ -133,6 +134,32 @@ class StepsWidget : AppWidgetProvider() {
             if (!background) return TrackingNativePlugin.openApp(c, "steps", 23)
             val i = Intent(c, StepsWidget::class.java).setAction(ACTION_REFRESH)
             return PendingIntent.getBroadcast(c, 24, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+
+        /** Botón ⟳ dibujado: círculo claro y flecha circular blanca con su punta. */
+        private fun refreshIcon(): Bitmap {
+            val size = 96
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val cv = Canvas(bmp)
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 255, 255, 255) }
+            cv.drawCircle(size / 2f, size / 2f, size / 2f, fill)
+            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = 8f; strokeCap = Paint.Cap.ROUND; color = Color.WHITE
+            }
+            val r = 24f
+            val box = RectF(size / 2f - r, size / 2f - r, size / 2f + r, size / 2f + r)
+            cv.drawArc(box, -60f, 290f, false, line)
+            // Punta de la flecha al final del arco (arriba a la izquierda), apuntando en el sentido del giro.
+            val e = Math.toRadians(230.0)
+            val px = size / 2f + r * Math.cos(e).toFloat(); val py = size / 2f + r * Math.sin(e).toFloat()
+            val tx = -Math.sin(e).toFloat(); val ty = Math.cos(e).toFloat()     // tangente (giro horario)
+            val head = android.graphics.Path().apply {
+                moveTo(px + tx * 14f, py + ty * 14f)
+                lineTo(px - tx * 4f + ty * 12f, py - ty * 4f - tx * 12f)
+                lineTo(px - tx * 4f - ty * 12f, py - ty * 4f + tx * 12f); close()
+            }
+            cv.drawPath(head, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+            return bmp
         }
 
         /** Arco de 240° como el velocímetro de Inicio: gris de fondo y azul (o verde al cumplir) hasta el %. */

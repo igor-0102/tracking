@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.9.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (el botón ⟳ del widget, APK 3.9.0) (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.10.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -130,6 +130,12 @@ Versión actual: **3.9.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
 - 3.9.0 Widget de pasos con botón ⟳ y hora de la última lectura (APK nuevo). Revisión de pasos: los pasos de hoy se leen
   al abrir o volver a la app (`HealthUI.syncToday`), el widget no baja en el mismo día, la página de pasos no se apila y
   el calendario no pasa del mes actual. Lista nueva para Codex: C62–C67 («Pasos: pulido»), tras C56–C61.
+- 3.10.0 (pedido del usuario) El botón ⟳ del widget no se veía: era el carácter «⟳» sobre un círculo casi transparente
+  (algunos móviles no tienen ese símbolo); ahora es un icono dibujado (`StepsWidget.refreshIcon`). `MIN_NATIVE` = 3.10.0.
+  Pasos: Semana/Mes y tocar una barra repintan solo su tarjeta (`paintPart`) y repintar toda la página conserva el
+  desplazamiento (antes volvía arriba). Solapes: kcal debajo del eje del velocímetro (la aguja las tapaba), número grande
+  más abajo (pisaba «0» y «10k»), botones Calendario/Logros/Excel en una línea, «¿Y mi reloj?» en su línea y aire en
+  Logros. Smoke: comprueba que Semana/Mes no mueve la página.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

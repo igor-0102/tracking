@@ -31,6 +31,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await checkWidth(page, 'página de pasos');
     await stepsExtras(page);
     await todayFresh(page);
+    await rangeKeepsScroll(page);
     await page.click('.page.open [data-st-cal]');
     await page.waitForTimeout(400);
     if (await page.locator('.page.open .stc-legend').count()) ok('pasos: se abre el calendario'); else fail('pasos: no se abre el calendario');
@@ -48,6 +49,22 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await closeAll(page);
     await page.evaluate(() => { S.theme = 'dark'; applyTheme(); });
     await page.evaluate(() => { delete window.__healthMock; });
+  }
+
+  // v3.10.0 · tocar «Mes» o «Semana» no lleva la página arriba del todo.
+  async function rangeKeepsScroll(page) {
+    const before = await page.evaluate(() => {
+      const body = document.querySelector('.page.open .page-body');
+      document.querySelector('.page.open [data-st-range]').scrollIntoView({ block: 'center' });
+      return body.scrollTop;
+    });
+    await page.click('.page.open [data-st-range] [data-r="30"]');
+    await page.waitForTimeout(300);
+    await page.click('.page.open [data-st-range] [data-r="7"]');
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => document.querySelector('.page.open .page-body').scrollTop);
+    if (before > 100 && Math.abs(after - before) < 40) ok(`pasos: Semana/Mes no vuelve arriba (${before} → ${after} px)`);
+    else fail(`pasos: Semana/Mes mueve la página (${before} → ${after} px)`);
   }
 
   // v3.9.0 · al volver a la app se leen los pasos de hoy (sin esperar 1 h) y tocar el widget no apila otra página.

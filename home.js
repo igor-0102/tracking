@@ -31,14 +31,15 @@ window.Home = (() => {
   // Datos del cuerpo para los km y kcal aproximados (C40).
   const body = () => ({ cm: S.height, sex: S.sex, kg: entries.length ? entries[entries.length - 1].kg : null });
   // Fueguito pequeño (dibujado, no emoji, para que se vea igual en todos los móviles) a la izquierda de las kcal.
+  // v3.10.0: debajo del eje (antes encima, y la aguja lo tapaba).
   function kcalSVG(kcal) {
-    const label = `${nf(kcal)} kcal`, w = label.length * 6.4 + 14, x = CX - w / 2, y = CY - 24;
+    const label = `${nf(kcal)} kcal`, w = label.length * 6.4 + 14, x = CX - w / 2, y = CY + 32;   // bajo el eje: la aguja nunca pasa por ahí
     return `<g class="gauge-kcal" aria-hidden="true"><path transform="translate(${x.toFixed(1)} ${y - 10}) scale(.5)" d="M10 0C11 6 18 9 18 15a8 8 0 0 1-16 0c0-3 1.5-5 3-6.5C5.5 11 7 12.5 8.5 12 7 8 8 4 10 0Z" class="gauge-fire"/>
       <text x="${(x + 13).toFixed(1)}" y="${y}" class="gauge-kcal-t">${label}</text></g>`;
   }
   function gaugeSVG(v) {
     const a0 = -Steps.SWEEP / 2, a1 = Steps.SWEEP / 2;
-    return `<svg class="gauge" viewBox="0 0 240 196" role="img" aria-label="${nf(v.count)} pasos de ${nf(v.goal)}">
+    return `<svg class="gauge" viewBox="0 0 240 212" role="img" aria-label="${nf(v.count)} pasos de ${nf(v.goal)}">
       <defs><linearGradient id="gauge-grad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5d7bff"/><stop offset=".6" stop-color="#22c3e6"/><stop offset="1" stop-color="#3fd18e"/></linearGradient></defs>
       <path d="${Steps.arcPath(CX, CY, R, a0, a1)}" class="gauge-track"/>
       ${v.frac > 0 ? `<path d="${Steps.arcPath(CX, CY, R, a0, Math.max(a0 + 0.5, v.angle))}" class="gauge-fill${v.done ? ' done' : ''}"/>` : ''}
@@ -46,8 +47,8 @@ window.Home = (() => {
       ${kcalSVG(Steps.walk(v.count, body()).kcal)}
       <g class="gauge-needle" style="--to:${v.angle}deg"><path d="M${CX - 4} ${CY} L${CX} ${CY - (R - 18)} L${CX + 4} ${CY} Z"/></g>
       <circle cx="${CX}" cy="${CY}" r="9" class="gauge-hub"/><circle cx="${CX}" cy="${CY}" r="3.5" class="gauge-hub-in"/>
-      <text x="${CX}" y="${CY + 54}" class="gauge-val">${nf(v.count)}</text>
-      <text x="${CX}" y="${CY + 73}" class="gauge-sub">${v.done ? '¡Objetivo cumplido! 🎉' : `pasos · ${v.pct} % de ${nf(v.goal)}`}</text>
+      <text x="${CX}" y="${CY + 72}" class="gauge-val">${nf(v.count)}</text>
+      <text x="${CX}" y="${CY + 90}" class="gauge-sub">${v.done ? '¡Objetivo cumplido! 🎉' : `pasos · ${v.pct} % de ${nf(v.goal)}`}</text>
     </svg>`;
   }
   function renderSteps() {
