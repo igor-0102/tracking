@@ -282,7 +282,6 @@ function renderHome() {
   const has = entries.length > 0;
   $('#welcome').hidden = has;
   $('#home-content').hidden = !has;
-  renderBackupBanner();
   if (!has) return;
   const n = entries.length, lastT = D.trend[n - 1];
   $('#summary').innerHTML = weightSummaryHTML(lastT);
@@ -357,17 +356,6 @@ function goalHTML(p, lastT) {
     </div>`;
 }
 
-function renderBackupBanner() {
-  const el = $('#backup-banner');
-  if (!entries.length || !S.firstUse) { el.hidden = true; return; }
-  const t = isoToIdx(todayISO());
-  const base = S.lastBackup || S.firstUse;
-  const due = t - isoToIdx(base) >= 30 && !(S.snoozeUntil && t < isoToIdx(S.snoozeUntil));
-  el.hidden = !due;
-  if (due) $('#backup-banner-sub').textContent = S.lastBackup
-    ? `La última fue el ${fmtD(F.dayMonYear, S.lastBackup)}. Expórtala para no perder nada.`
-    : 'Aún no has hecho ninguna. Expórtala para no perder nada.';
-}
 
 function renderAverages() {
   const box = $('#avg-list');
@@ -567,13 +555,6 @@ document.addEventListener('click', e => {
   if (g) { const [tab, block] = g.dataset.goto.split(':'); if (!block || !window.openSettingsBlock?.(block)) showTab(tab); }
 });
 
-$('#backup-now').addEventListener('click', () => exportFile());
-$('#backup-later').addEventListener('click', async () => {
-  S.snoozeUntil = idxToISO(isoToIdx(todayISO()) + 3);
-  await saveSettings();
-  renderBackupBanner();
-  toast('Te lo recordaré en 3 días');
-});
 
 /* ================= Ajustes ================= */
 $('#goal-input').addEventListener('change', async e => {

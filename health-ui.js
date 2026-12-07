@@ -34,6 +34,7 @@
       try { status = await call('status'); }
       catch (error) { console.warn('Health Connect:', error); status = null; }
     }
+    for (const [d, r] of hoursCache) if (!r) hoursCache.delete(d);   // C66: tras conectar o cambiar permisos, se vuelven a pedir
     const box = document.getElementById('health-box');
     if (box) { box.innerHTML = boxHTML(); showOrigin(); }
     renderSteps();

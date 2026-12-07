@@ -9,8 +9,8 @@ async function markBackup() {
   S.lastBackup = todayISO();
   S.snoozeUntil = null;
   await saveSettings();
-  renderBackupBanner();
   renderSettings();
+  if (typeof renderInicio === 'function') renderInicio();   // quita el aviso de copia de Inicio (C80)
 }
 
 function legacyCopy(text) {
@@ -236,10 +236,9 @@ async function importJSON(text, intro = '') {
   try { d = JSON.parse(text); } catch (_) { return toast('El archivo no es una copia válida'); }
   if (!d || d.app !== 'tracking') return toast('El archivo no es una copia de Tracking');
   const ents = (d.entries || []).filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.kg === 'number');
-  const n = k => (Array.isArray(d[k]) ? d[k].length : 0);
   const ok = await ask({
     title: 'Importar copia',
-    message: `${intro}Copia del ${d.exported ? fmtD(F.dayMonYear, d.exported.slice(0, 10)) : '¿?'}: ${ents.length} pesos, ${n('workouts')} entrenos, ${n('routines')} rutinas y ${n('diets')} dietas${d.activeWorkout ? ' y un entreno en curso' : ''}. Se combinará con lo que ya tienes; si ya hay otro entreno activo, se conservará ese.`,
+    message: `${intro}${BackupSummary.text(BackupSummary.count(d), iso => fmtD(F.dayMonYear, iso))}${d.activeWorkout ? ' Si ya hay otro entreno en curso, se conserva ese.' : ''}`,
     ok: 'Importar', cancel: 'Cancelar',
   });
   if (!ok) return;

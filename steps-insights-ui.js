@@ -92,8 +92,9 @@ window.StepsInsightsUI = (() => {
     const past = await Promise.all([1, 2, 3, 4, 5, 6, 7].map(i => HealthUI.hours(Steps.addDays(today, -i))));
     const p = StepsCompare.pace(past.filter(Boolean).map(r => r.hours), hour, now);
     const diff = !p ? '' : Math.abs(p.diff) < 100 ? 'vas igual' : `vas ${nf(Math.abs(p.diff))} ${p.diff > 0 ? 'por delante' : 'por detrás'}`;
-    paceMemo = { key, text: p ? `A esta hora sueles llevar ${nf(p.usual)}; ${diff}` : '' };
-    return paceMemo.text;
+    const text = p ? `A esta hora sueles llevar ${nf(p.usual)}; ${diff}` : '';
+    if (text) paceMemo = { key, text };     // sin resultado no se guarda: los días sin datos ya están guardados en HealthUI
+    return text;
   }
   async function pace(el, now) {
     if (!el || !window.HealthUI) return;

@@ -34,13 +34,6 @@
     <div class="banner-text"><b>Nueva versión disponible</b><span>Toca para actualizar la app.</span></div>
     <button class="btn btn-small btn-primary" id="update-btn">Actualizar</button>
   </div>
-  <div id="backup-banner" class="banner" hidden>
-    <div class="banner-text"><b>Toca hacer copia de seguridad</b><span id="backup-banner-sub">Ha pasado un mes desde la última.</span></div>
-    <div class="banner-actions">
-      <button class="btn btn-small btn-primary" id="backup-now">Hacer copia</button>
-      <button class="btn btn-small btn-ghost" id="backup-later">En 3 días</button>
-    </div>
-  </div>
 
   <!-- INICIO -->
   <section class="tab" id="tab-inicio" data-title="Inicio">
@@ -262,6 +255,7 @@
         <summary><span>Copias de seguridad</span><small>Exportar, importar o borrar datos</small></summary>
         <div class="settings-content card list-card">
           <p class="fine" id="last-backup"></p>
+          <p class="fine" id="storage-info"></p>
           <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
           <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
           <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json) o pesos (.txt)</small></button>
@@ -409,6 +403,8 @@
 <script src="text.js"></script>
 <script src="dates.js"></script>
 <script src="num.js"></script>
+<script src="csv.js"></script>
+<script src="weight-trend.js"></script>
 <script src="nutri.js"></script>
 <script src="foods-db.js"></script>
 <script src="ranges.js"></script>
@@ -532,5 +528,27 @@
 <script src="info-hints-data.js"></script>
 <script src="info-hints.js"></script>
 <script src="changelog-ui.js"></script>
+<script src="water.js"></script>
+<script src="water-ui.js"></script>
+<script src="shop-marks.js"></script>
+<script src="diet-shopping.js"></script>
+<script src="diet-week.js"></script>
+<script src="diet-week-ui.js"></script>
+<script src="diet-export.js"></script>
+<script src="routine-duration.js"></script>
+<script src="muscle-week.js"></script>
+<script src="deload.js"></script>
+<script src="deload-ui.js"></script>
+<script src="gym-month.js"></script>
+<script src="gym-month-ui.js"></script>
+<script src="body-fat.js"></script>
+<script src="body-fat-ui.js"></script>
+<script src="weight-badges.js"></script>
+<script src="weight-cards-ui.js"></script>
+<script src="backup-nudge.js"></script>
+<script src="backup-nudge-ui.js"></script>
+<script src="storage-size.js"></script>
+<script src="storage-ui.js"></script>
+<script src="backup-summary.js"></script>
 </body>
 </html>

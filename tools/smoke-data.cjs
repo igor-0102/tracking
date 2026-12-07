@@ -11,6 +11,7 @@ module.exports = ({ ok, fail }) => {
     ejercicios: (await DB.all('exercises')).length, dietas: (await DB.all('diets')).length, alimentos: (await DB.all('foods')).length,
     medidas: (await DB.all('measures')).length, pasos: Object.keys(S.stepsLog || {}).length, recorridos: (window.TracksStore?.all() || []).length,
     perfil: JSON.stringify([S.sex, S.height, S.birth, S.activity, S.goal, S.stepsGoal, S.dietGoal]),
+    nuevos: JSON.stringify([S.waterLog, S.shopDone, S.deloadHideUntil, S.backupNudgeHide]),   // v3.12.0
   }));
 
   async function roundTrip(page) {
@@ -19,6 +20,7 @@ module.exports = ({ ok, fail }) => {
       window.ask = async () => true;                         // acepta los avisos («¿Borrar todo?», «Importar copia»)
       S.sex = 'm'; S.height = 181; S.birth = '1990-05-04'; S.activity = 'moderada'; S.stepsGoal = 8000;
       S.dietGoal = { train: { pct: 10, prot: 2.2, fat: 0.9 }, rest: { pct: -15, prot: 2, fat: 1 } };
+      S.waterLog = { [todayISO()]: 5 }; S.shopDone = { d1: { sig: '7|a', keys: ['k'] } }; S.deloadHideUntil = '2099-01-01'; S.backupNudgeHide = '2099-01-02';
       await saveSettings();
       await bodyImportBackup({ measures: [{ id: '2026-01-10', date: '2026-01-10', v: { cintura: 84 } }] });
     });
