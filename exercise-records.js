@@ -1,14 +1,13 @@
 /* Tracking · récords de un ejercicio con su historia (C32). Lógica pura, sin interfaz.
    Una sesión es { date (ms), sets: [{ type, kg, reps }] }. Los calentamientos no cuentan. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.ExerciseRecords = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gymcalc.js'), require('./num.js'));
+  else root.ExerciseRecords = factory(root.GymCalc, root.Num);
+})(typeof self !== 'undefined' ? self : globalThis, function (GymCalc, Num) {
   'use strict';
 
-  const e1rm = (kg, reps) => (!kg || !reps ? 0 : reps === 1 ? kg : kg * (1 + reps / 30));
-  const round1 = v => Math.round(v * 10) / 10;
+  const { e1rm } = GymCalc;
+  const { round1 } = Num;
   const loaded = sets => (sets || []).filter(s => s && s.type !== 'warmup' && s.kg > 0 && s.reps > 0);
   const byDate = sessions => [...(sessions || [])].sort((a, b) => a.date - b.date);
 

@@ -3,10 +3,13 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const IsoDate = createRequire(import.meta.url)('../dates.js');
 
 const source = await readFile(new URL('../gym-portability.js', import.meta.url), 'utf8');
 const styleSource = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
-const context = vm.createContext({ window: {}, document: { addEventListener() {} },
+const context = vm.createContext({ window: { IsoDate }, document: { addEventListener() {} },
   showSummary() {}, renderDetail() {}, G: { workouts: [], exercises: [] } });
 const originalSummary = context.showSummary;
 const originalDetail = context.renderDetail;

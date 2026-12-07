@@ -49,8 +49,10 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Siguiente tarea de Codex: C56** (lista «Pruebas y limpieza», 2026-12-07, más abajo); después C62–C67 («Pasos: pulido»).
+**➡ Siguiente tarea de Codex: C62** (lista «Pasos: pulido», más abajo); después C68–C83 (lista nueva de dieta, entreno,
+peso y fiabilidad).
 Una PR por tarea, en orden.
+(Hechas en v3.11.1 por Claude: C56–C61.)
 (Hechas en v3.8.0 por Claude: C48–C55.)
 (Hechas en v3.7.0 por Claude: C39–C47.)
 (Hechas en v3.5.0 por Claude: C31–C38, C26a, C21, C18d y C22.)
@@ -421,27 +423,27 @@ si una captura o un test de antes cambia, algo está mal. Parten de v3.8.2. Ya e
 `tests/assets.test.mjs` (comprueba que `index.html`, `sw.js` y `tools/build-www.mjs` tienen los mismos archivos).
 Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-badges.js` (en Node: `require('./dates.js')`).
 
-- [ ] **C56 · Tests del emparejado de fotos (`exercise-bank-match.js`).** `tests/exercise-bank-match.test.mjs` con casos
+- [x] **C56 · Tests del emparejado de fotos (`exercise-bank-match.js`).** `tests/exercise-bank-match.test.mjs` con casos
   reales de nombres de Hevy en inglés y español: «Bench Press (Barbell)» → press de banca con barra; «Curl de bíceps con
   mancuernas»; mayúsculas, tildes y paréntesis; un nombre que no debe emparejar (debajo de `MIN`); `search` ordena por
   puntuación. Mínimo 8 tests. Sin tocar `exercise-bank-match.js` salvo que un test encuentre un fallo (explícalo en la PR).
-- [ ] **C57 · Tests de `exercise-catalog.js` y `exercise-image-match.js`.** Qué devuelven `key`, `variants`,
+- [x] **C57 · Tests de `exercise-catalog.js` y `exercise-image-match.js`.** Qué devuelven `key`, `variants`,
   `buildIndex` e `imageIdFor` con nombres con tildes, plurales y sinónimos; que cada ejercicio del catálogo con foto en
   `ExerciseImages` tenga su par de archivos en `img/ex/` (`-0.webp` y `-1.webp`). Mínimo 6 tests.
-- [ ] **C58 · Fechas sin copias.** `health-import.js`, `steps-calendar.js` y `gym-portability.js` tienen su propio `pad`
+- [x] **C58 · Fechas sin copias.** `health-import.js`, `steps-calendar.js` y `gym-portability.js` tienen su propio `pad`
   o montan la fecha `AAAA-MM-DD` a mano: que usen `IsoDate`. `run-stats.js` trabaja con días numéricos: déjalo. Los
   tests de esos archivos deben seguir igual sin tocarlos.
-- [ ] **C59 · Un solo 1RM estimado.** `e1rm` (fórmula de Epley) está copiado en `gym.js`, `gymcalc.js`,
+- [x] **C59 · Un solo 1RM estimado.** `e1rm` (fórmula de Epley) está copiado en `gym.js`, `gymcalc.js`,
   `exercise-records.js`, `plateau.js` y `week-summary.js` (este último sin la comprobación de 0). Dejar una sola en
   `gymcalc.js` (`GymCalc.e1rm`) y que los demás la usen (en Node con `require('./gymcalc.js')`, como `dates.js`). En
   `gym.js` solo cambia la línea existente (no puede crecer). Test nuevo: `e1rm(0, 5) === 0`, `e1rm(100, 1) === 100`,
   `e1rm(100, 10) ≈ 133,3`.
-- [ ] **C60 · Un solo redondeo a un decimal.** `round1` está en `exercise-records.js`, `gym-routine-page.js`,
+- [x] **C60 · Un solo redondeo a un decimal.** `round1` está en `exercise-records.js`, `gym-routine-page.js`,
   `run-stats.js`, `shoes.js` y `weight-xlsx.js`. Créalo en un archivo pequeño
   `num.js` (lógica pura, `window.Num`, con `round1` y `fmt1` si hace falta) con su test, y úsalo en esos cinco.
   Archivo nuevo → en `index.html` antes que los que lo usan, en `ASSETS` de `sw.js` y en `files` de `tools/build-www.mjs`
   (el test `assets.test.mjs` te avisa si falta).
-- [ ] **C61 · `esc` más seguro y con test.** `esc` (en `backup.js`) solo cambia `& < > "`: que cambie también `'`
+- [x] **C61 · `esc` más seguro y con test.** `esc` (en `backup.js`) solo cambia `& < > "`: que cambie también `'`
   (por `&#39;`) y acepte números y `null` sin romperse (`esc(5) === '5'`, `esc(null) === ''`). Muévelo a un archivo
   de lógica pura `text.js` (`window.esc` sigue existiendo con el mismo nombre) con tests, incluido un nombre de
   ejercicio con `<img onerror>` y comillas simples.
@@ -473,6 +475,81 @@ Parten de v3.9.0. **Después de C56–C61**, en orden, una PR por tarea. Reutili
   `aria-label` y tapa la línea «A esta hora sueles llevar…». Cuando la línea se rellene, añadirla al `aria-label` del botón
   (sin repetirla si se pinta otra vez). Comprueba que `npm run smoke` sigue en verde.
 
+### Lista nueva: dieta, entreno, peso y fiabilidad (2026-12-07)
+Pedido del usuario: cosas que le vendrían bien a la app. **Después de C62–C67**, en orden, una PR por tarea. Normas de
+siempre: lógica pura en su propio archivo con tests (patrón de `nutri.js`; para fechas `IsoDate` de `dates.js`, para
+redondear `Num.round1` de `num.js`, para escapar `esc` de `text.js`), nada nuevo en `app.js`, `gym.js` ni `diet.js` salvo
+una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en `S`** (`S.algo`): añádelo también a
+`backupData` y a la importación de `backup.js` (la copia solo lleva los ajustes de esa lista) y comprueba con
+`tools/smoke-data.cjs` que va y vuelve en la copia.
+
+#### Dieta
+- [ ] **C68 · Agua del día.** Tarjeta pequeña en Dieta debajo de «Dieta cumplida»: vasos de 250 ml con ＋ y −, y
+  objetivo de 35 ml por kg de peso (redondeado a vasos; sin peso, 8 vasos). Guardar en `S.waterLog` (`{ 'AAAA-MM-DD': vasos }`,
+  solo los últimos 90 días). Lógica pura `water.js` (objetivo, recorte a 90 días, racha de días cumplidos) con tests.
+  Interfaz en `water-ui.js`; en `diet.js` solo una línea en `renderDietTab`.
+- [ ] **C69 · Marcar lo comprado en la lista de la compra.** En `openShopping` (`diet.js`), tocar una fila la tacha (✓) y
+  la manda al final; «Desmarcar todo» arriba. Guardar las marcas en `S.shopDone` por dieta (`{ [dietId]: [claves] }`) y
+  borrarlas al cambiar los días o las opciones elegidas. «Copiar lista» copia solo lo que falta. Como `diet.js` no puede
+  crecer, saca `openShopping` entero a `diet-shopping.js` (mismo comportamiento) y añade ahí lo nuevo.
+- [ ] **C70 · Resumen de la semana de dieta.** En Dieta, bajo la tira de 7 días: «Esta semana: 5 de 6 días cumplidos ·
+  +650 kcal extra · ≈ −0,4 kg previstos». Usa `Dt.log` y `Nutri.weeklyChangeKg`. Lógica pura `diet-week.js` (semana de
+  lunes a hoy, días marcados, extra total, cambio previsto) con tests: semana vacía, solo días ✓, días ✗ con y sin extra.
+- [ ] **C71 · Exportar el registro de dieta a CSV.** Ajustes → Copias de seguridad → «Exportar dieta (CSV)»: una fila
+  por día marcado (fecha, cumplida sí/no, kcal extra, kcal de la dieta de ese día si se guardó). Reutiliza `cell` de
+  `gym-portability.js` (sácalo a un sitio compartido, con su protección contra fórmulas) y `exportBlob` de `file-export.js`.
+
+#### Entreno
+- [ ] **C72 · Duración estimada de cada rutina.** En Entreno → Rutinas, debajo del nombre: «≈ 55 min» con la media de
+  las 3 últimas veces que la hiciste (de `G.workouts`, `start` y `end`); sin historial, nada. Lógica pura
+  `routine-duration.js` con tests (sin datos, una vez, entrenos de más de 4 h que se descartan por olvido de «Terminar»).
+- [ ] **C73 · Series por músculo esta semana, con rango orientativo.** Tarjeta en Entreno → Historial: barras de series
+  efectivas por grupo muscular de lunes a hoy (`GymCalc.setsByMuscle`, sin copiarla), con una zona marcada de 10 a 20
+  series y el texto «Orientativo: entre 10 y 20 series por semana suele bastar para progresar». Sin colores de
+  «bien/mal», solo información. Tests de la parte pura (semana de lunes a hoy, calentamientos fuera).
+- [ ] **C74 · Aviso de semana de descarga.** Si llevas 6 semanas o más entrenando seguido (`GymCalc.streakWeeks`) y 3
+  ejercicios o más estancados (`Plateau`), una tarjeta en Entreno: «Llevas 7 semanas seguidas y 3 ejercicios sin mejorar.
+  Una semana más suave (mitad de series, mismo peso) suele ayudar». Botón «Ahora no» que la esconde 21 días
+  (`S.deloadHideUntil`). Lógica pura `deload.js` con tests. Respeta el interruptor de avisos de progreso de Ajustes (C10d).
+- [ ] **C75 · Resumen del mes de entreno.** En Historial, al tocar el nombre del mes del calendario: entrenos, horas,
+  series, volumen total, récords del mes (de `ExerciseRecords`) y comparación con el mes anterior, con «Compartir» como
+  el resumen de un entreno (C10a; texto, sin notas privadas). Lógica pura `gym-month.js` con tests.
+
+#### Peso y cuerpo
+- [ ] **C76 · % de grasa estimado con la cinta métrica.** En Peso → Medidas, si hay estatura, sexo, cintura y cuello (y
+  cadera en mujeres): tarjeta «Grasa corporal estimada ≈ 18 %» con la fórmula de la Marina de EE. UU. y su evolución en
+  las últimas medidas. Texto claro: «Es una estimación (±3–4 %); sirve para ver la tendencia». Lógica pura `body-fat.js`
+  con tests (hombre, mujer, faltan datos, valores imposibles → nada).
+- [ ] **C77 · Cintura/estatura.** En la misma tarjeta: cintura ÷ estatura con la guía «por debajo de 0,5 suele ser
+  saludable» y la flecha de cómo ha cambiado. En `body-fat.js` con tests. Sin juicios: frases neutras.
+- [ ] **C78 · Hitos de peso.** Insignias como las de pasos (`StepsBadges` como modelo, sin copiar su código de pasos):
+  primer kg, cada 5 kg hacia el objetivo, mitad del camino, 30 días seguidos pesándote, 100 pesos apuntados. Se ven en
+  Peso → Resumen bajo el objetivo (solo las 3 últimas y «Ver todas»). Lógica pura `weight-badges.js` con tests. Funciona
+  igual si el objetivo es subir de peso.
+- [ ] **C79 · «Tu semana de peso».** Tarjeta en Peso → Resumen: media de esta semana contra la anterior («−0,3 kg de
+  media») y una línea que explique que el peso de un día sube y baja por agua y sal, y que la media es lo que cuenta.
+  Lógica pura `weight-week.js` (semanas de lunes a domingo, semanas con menos de 3 pesos no cuentan) con tests.
+
+#### Fiabilidad y datos
+- [ ] **C80 · Aviso de copia de seguridad.** Si `S.lastBackup` tiene más de 30 días (o nunca) y hay más de 20 pesos o 5
+  entrenos: aviso suave en Inicio «Hace 34 días que no guardas una copia» con «Exportar ahora» (llama a `exportFile`) y ✕
+  que lo esconde 14 días (`S.backupNudgeHide`). En la app de Android con copia automática activa, el texto dice que la
+  automática existe pero que conviene tener una fuera del móvil. Lógica pura `backup-nudge.js` con tests (mismo patrón
+  que `weigh-nudge.js`).
+- [ ] **C81 · Espacio usado y almacenamiento protegido.** Ajustes → Copias de seguridad: «Espacio usado: 14 MB (fotos
+  11 MB)» con `navigator.storage.estimate()` y si el navegador ha concedido el almacenamiento persistente
+  (`navigator.storage.persisted()`): «Protegido: el móvil no borrará tus datos para hacer sitio» o, si no, un botón
+  «Proteger» que lo vuelva a pedir. Sin esas funciones (navegadores viejos) no se enseña nada. Interfaz en `storage-ui.js`;
+  la parte que formatea los tamaños, pura y con tests.
+- [ ] **C82 · Revisión de la copia antes de importar.** Al elegir un archivo en «Importar copia», antes de tocar nada:
+  «Esta copia es del 12/11/2026 y tiene 262 pesos, 11 entrenos, 3 dietas, 20 días de pasos y 8 medidas. Se suman a lo que
+  ya tienes (no se borra nada)». Botones «Importar» y «Cancelar». Lógica pura `backup-summary.js` (cuenta lo que trae
+  una copia, también de versiones 1.x y 2.x) con tests; en `backup.js` solo la llamada.
+- [ ] **C83 · Sacar de `app.js` el cálculo de la tendencia de peso.** Mover a `weight-trend.js` (lógica pura, con tests)
+  el ritmo de las últimas 4 semanas y `goalProjection` (cuándo llegarías al objetivo), dejando en `app.js` solo la
+  pintura. **No cambia nada de lo que se ve**: haz capturas de Peso → Resumen antes y después y deben salir iguales. Tests: bajando,
+  subiendo, estable, objetivo alcanzado, más de 3 años y sin datos. `app.js` debe quedar más corto que ahora.
+
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
@@ -498,6 +575,14 @@ Parten de v3.9.0. **Después de C56–C61**, en orden, una PR por tarea. Reutili
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.11.1 (pedido del usuario, 2026-12-07)
+- [x] C56–C61 hechas por Claude: tests del emparejado de fotos (`tests/exercise-bank-match.test.mjs`) y del catálogo
+  (`tests/exercise-catalog.test.mjs`); fechas con `IsoDate` en `health-import.js`, `steps-calendar.js` y
+  `gym-portability.js` (`dates.js` se carga ahora al principio de `index.html`); un solo `e1rm` (`GymCalc.e1rm`); `num.js`
+  (`Num.round1`) en cinco archivos; `text.js` con `esc` que también cambia `'` y acepta números y `null`. Los tests de
+  `weight-xlsx`, `steps-xlsx` y `gym-portability` cargan en su contexto `Num` o `IsoDate` (solo la preparación; las
+  comprobaciones siguen igual). Lista nueva para Codex: C68–C83.
 
 ## Hecho en v3.11.0 (pedido del usuario, 2026-12-07)
 - Actualizar la app de Android desde «Buscar actualizaciones» y desde el aviso de Inicio (descarga en la app e instalador

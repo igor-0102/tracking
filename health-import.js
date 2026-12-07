@@ -4,17 +4,15 @@
    (o de otra del mismo lote). Actividades sin recorrido (v3.6.0): se guardan como entreno de cardio con su tiempo y
    distancia, salvo si se solapan con un entreno que ya tengas. Pasos: uno por día (v3.6.0, historial completo). */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.HealthImport = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.HealthImport = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
 
   // Tipos de ejercicio de Health Connect (ExerciseSessionRecord.EXERCISE_TYPE_*) → tipo de recorrido de la app.
   const TYPE_MAP = { 56: 'run', 57: 'run', 79: 'walk', 37: 'hike', 8: 'ride', 9: 'ride' };
   const SAME_MS = 5 * 60 * 1000;
-  const pad = n => String(n).padStart(2, '0');
-  const localDate = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const localDate = ms => IsoDate.iso(new Date(ms));
 
   function newWeights(entries, weights) {
     const have = new Set((entries || []).map(e => e.date)), byDay = new Map();

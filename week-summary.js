@@ -3,15 +3,15 @@
    Entrada: { log, goal, today, workouts: [{ date, exercises: [{ exId, sets: [{ type, kg, reps }] }] }],
    weights: [{ date, trend }] } (trend = media de 7 días ya calculada). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
-  else root.WeekSummary = factory(root.IsoDate);
-})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'), require('./gymcalc.js'));
+  else root.WeekSummary = factory(root.IsoDate, root.GymCalc);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate, GymCalc) {
   'use strict';
 
   const { addDays, dow, monday } = IsoDate;
 
   const isMonday = date => dow(date) === 0;
-  const e1rm = (kg, reps) => (reps === 1 ? kg : kg * (1 + reps / 30));
+  const { e1rm } = GymCalc;
 
   /* ¿Se enseña hoy? Solo los lunes y si no se cerró ya este lunes. */
   const show = (today, closed) => isMonday(today) && closed !== today;

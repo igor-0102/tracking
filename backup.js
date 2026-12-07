@@ -132,7 +132,6 @@ function parseBackup(text) {
 }
 
 let pendingImport = null;
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function openImport(text = '') {
   $('#import-text').value = text;

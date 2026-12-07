@@ -3,11 +3,14 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const Num = createRequire(import.meta.url)('../num.js');
 
 const weight = await readFile(new URL('../weight-xlsx.js', import.meta.url), 'utf8');
 const steps = await readFile(new URL('../steps-xlsx.js', import.meta.url), 'utf8');
 function load() {
-  const window = {}, ctx = vm.createContext({ window, Blob, TextEncoder, Date });
+  const window = { Num }, ctx = vm.createContext({ window, Blob, TextEncoder, Date });
   vm.runInContext(weight, ctx); vm.runInContext(steps, ctx);
   return window;
 }

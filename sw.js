@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.11.0';
+const VERSION = 'tracking-3.11.1';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const ASSETS = [
   './exercise-bank-picker.js',
   './exercise-bank-filter.js',
   './exercise-muscle-guess.js',
+  './text.js',
   './dates.js',
+  './num.js',
   './steps.js',
   './home.js',
   './steps-page.js',

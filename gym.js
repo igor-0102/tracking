@@ -34,7 +34,7 @@ function guessMuscle(name) {
 
 const fmtN = n => (n == null || isNaN(n) ? '' : String(Math.round(n * 100) / 100).replace('.', ','));
 const fmtInt = n => Math.round(n).toLocaleString('es-ES');
-const e1rm = (kg, reps) => (!kg || !reps ? 0 : reps === 1 ? kg : kg * (1 + reps / 30));
+const e1rm = (kg, reps) => GymCalc.e1rm(kg, reps);
 function fmtClock(sec) {
   sec = Math.max(0, Math.floor(sec));
   const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
