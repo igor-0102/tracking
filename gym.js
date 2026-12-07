@@ -311,14 +311,14 @@ function renderRoutines() {
   let html = `<div class="gym-actions">
     <button class="btn btn-primary btn-block" data-g="empty">Entrenar sin rutina</button>
     ${last ? `<button class="btn btn-ghost btn-block" data-g="repeat"><span>Repetir último: <b>${esc(last.title)}</b> · ${fmtWDate(last.start)}</span></button>` : ''}
-  </div>
+  </div>${window.DeloadUI?.html() || ''}
   <div class="card-head" style="margin-top:20px"><h2>Mis rutinas</h2><button class="link" data-g="new">＋ Nueva</button></div>${window.RoutineTemplatesUI?.buttonHTML() || ''}`;
   if (!G.routines.length) html += `<div class="card empty-card"><p>Aún no tienes rutinas. Una rutina guarda tus ejercicios y series para repetirlos con un toque.</p><button class="btn btn-secondary btn-block" data-g="new">Crear rutina</button><button class="btn btn-ghost btn-block" data-action="import-file">Importar CSV de Hevy</button></div>`;
   html += G.routines.map(r => {
     const sets = r.exercises.reduce((a, e) => a + e.sets.length, 0);
     const lastR = G.workouts.find(w => w.routineId === r.id);
     return `<div class="card routine" data-rid="${r.id}">
-      <div class="routine-head"><div><h3>${esc(r.name)}</h3><small class="sub">${nOf(r.exercises.length, 'ejercicio')} · ${nOf(sets, 'serie')}${lastR ? ` · último ${fmtD(F.dayMon, localISO(lastR.start))}` : ''}</small></div>
+      <div class="routine-head"><div><h3>${esc(r.name)}</h3><small class="sub">${nOf(r.exercises.length, 'ejercicio')} · ${nOf(sets, 'serie')}${lastR ? ` · último ${fmtD(F.dayMon, localISO(lastR.start))}` : ''}${window.RoutineDuration ? ` · ${RoutineDuration.text(RoutineDuration.estimate(G.workouts, r.id))}`.replace(/ · $/, '') : ''}</small></div>
       <button class="icon-btn icon-btn-sm" data-g="rmenu">${dotsIcon}</button></div>
       <p class="routine-ex">${r.exercises.map(e => esc(exName(e.exId))).join(' · ')}</p>
       <button class="btn btn-secondary btn-block btn-small" data-g="start">Empezar</button>

@@ -269,21 +269,15 @@ function openChartFs({ title, pts, opt, view }) {
 /* ================= Calendario y grupos musculares ================= */
 const calendarHTML = () => window.GymCalendar?.renderHTML() || '';
 function muscleHTML() {
-  const ws = weekStartMs(Date.now()), from = ws - 28 * DAY;
-  const cur = [], past = [];
-  for (const w of G.workouts) {
-    if (w.start < from) break;
-    const list = w.start >= ws ? cur : past;
-    w.exercises.forEach(e => list.push({ muscle: (exById.get(e.exId) || {}).muscle, sets: e.sets }));
-  }
-  const c = GymCalc.setsByMuscle(cur), p = GymCalc.setsByMuscle(past);
+  const r = MuscleWeek.split(G.workouts, weekStartMs(Date.now()), id => (exById.get(id) || {}).muscle), c = r.cur, p = r.avg;
   const muscles = MUSCLES.filter(mu => c[mu] || p[mu]);
   if (!muscles.length) return '';
-  const max = Math.max(22, ...muscles.map(mu => Math.max(c[mu] || 0, (p[mu] || 0) / 4)));
-  const pct = v => `${Math.min(100, v / max * 100).toFixed(1)}%`;
-  const rows = muscles.map(mu => `<div class="mg-row"><span>${mu}</span><div class="mg-track"><div class="mg-zone" style="left:${pct(10)};width:${pct(10)}"></div><div class="mg-bar" style="width:${pct(c[mu] || 0)}"></div><i style="left:${pct((p[mu] || 0) / 4)}"></i></div><b>${c[mu] || 0}</b></div>`).join('');
-  return `<div class="card"><div class="card-head"><h2>Series por grupo muscular</h2><span class="sub">esta semana</span></div>${rows}
-    <p class="fine">Barra: series de esta semana (sin calentamiento). Raya: media de las 4 semanas anteriores. Zona sombreada: 10–20 series, un rango habitual para ganar músculo.</p></div>`;
+  const max = Math.max(22, ...muscles.map(mu => Math.max(c[mu] || 0, p[mu] || 0)));
+  const pct = v => `${Math.min(100, v / max * 100).toFixed(1)}%`, lo = MuscleWeek.LOW, hi = MuscleWeek.HIGH;
+  const rows = muscles.map(mu => `<div class="mg-row"><span>${mu}</span><div class="mg-track"><div class="mg-zone" style="left:${pct(lo)};width:${pct(hi - lo)}"></div><div class="mg-bar" style="width:${pct(c[mu] || 0)}"></div><i style="left:${pct(p[mu] || 0)}"></i></div><b>${c[mu] || 0}</b></div>`).join('');
+  return `<div class="card"><div class="card-head"><h2>Series por grupo muscular</h2><span class="sub">de lunes a hoy</span></div>${rows}
+    <p class="fine">Barra: series de esta semana (sin calentamiento). Raya: media de las 4 semanas anteriores. Zona sombreada: ${lo}–${hi} series.
+    Orientativo: entre ${lo} y ${hi} series por semana suele bastar para progresar.</p></div>`;
 }
 $('#gym-historial').addEventListener('click', async e => {
   if (window.GymCalendar?.handleClick(e)) return;

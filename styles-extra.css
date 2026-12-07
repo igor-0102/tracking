@@ -82,3 +82,27 @@
 
 /* C65 · Vista «Año» de pasos: los meses que aún no han llegado, atenuados y sin tocar. */
 .cal-year-month:disabled { opacity: .38; cursor: default; }
+
+/* C68 · Agua del día. */
+.water-card .card-head { margin-bottom: 0; }
+.water-card .progress { margin: 10px 0 6px; }
+.water-card .progress > div { background: linear-gradient(90deg, #5ac8fa, #2f8cff); }
+.water-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; }
+.stepper button:disabled { opacity: .35; }
+
+/* C69 · Lista de la compra: tachar lo comprado. */
+.shop-head { margin: 14px 4px 6px; }
+.shop-row span { flex-direction: row !important; align-items: center; gap: 10px; }
+.shop-check { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); font-style: normal; font-size: 13px; color: #fff; }
+.shop-row.done .shop-check { background: var(--good, #34c759); border-color: transparent; }
+.shop-row.done span, .shop-row.done b { text-decoration: line-through; opacity: .5; }
+
+/* C70 · Resumen de la semana de dieta. */
+.diet-week { margin: 8px 0 0; }
+
+/* C73 · Zona orientativa de 10–20 series: gris neutro (sin colores de «bien/mal»). */
+.mg-zone { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+
+/* C74 · Semana de descarga. */
+.deload-card { margin-top: 14px; }
+.deload-card .sub { margin: 0 0 10px; }

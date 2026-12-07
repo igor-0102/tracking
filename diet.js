@@ -252,7 +252,7 @@ function renderDietTab() {
   const pc = profileCalc(), d = curDiet();
   if (!d) { box.innerHTML = dietHeadHTML(pc) + dietWelcomeHTML(); return; }
   const tot = Nutri.dayMacros(selectedOptions(d));
-  box.innerHTML = dietHeadHTML(pc) + doneCardHTML(d)
+  box.innerHTML = dietHeadHTML(pc) + doneCardHTML(d) + (window.WaterUI?.html() ?? '')
     + `<div class="diet-bar"><button class="diet-pick" data-dt="pick-diet"><span>${esc(d.name)}</span>${downIcon}</button><button class="icon-btn" data-dt="diet-menu" aria-label="Opciones de la dieta">${dotsIcon}</button></div>`
     + dayTotalHTML(tot, pc) + theoryCardHTML(tot.kcal, pc) + adjustCardHTML(pc)
     + d.meals.map(m => mealCardHTML(d, m)).join('')
@@ -287,7 +287,7 @@ function doneCardHTML() {
     </div>
     ${cur && !cur.ok ? `<p class="done-extra">${cur.extra ? `${cur.extra > 0 ? '+' : '−'}${fK(Math.abs(cur.extra))} kcal extra estimadas` : 'Sin calorías extra apuntadas'} · <button class="link" style="padding:0" data-dt="done-extra">cambiar</button></p>` : ''}
     <button class="btn btn-ghost btn-small cheat-meal" data-dt="cheat-meal">🍰 Comida trampa · ${fK(commonExtraCalories())} kcal</button>
-    <div class="wstrip">${strip}</div>
+    <div class="wstrip">${strip}</div>${window.DietWeekUI?.html() ?? ''}
     <p class="fine" style="margin:8px 0 0">${a.marked ? `Últimas 4 semanas: cumplida <b>${a.ok}</b> de ${a.marked} días marcados (${fK(a.pct)} %).` : 'Marca cada día si has seguido la dieta. Toca un día de la semana para marcar uno anterior.'}</p>
   </div>`;
 }
@@ -465,7 +465,7 @@ $('#tab-dieta').addEventListener('click', async e => {
   if (DONE_ACTS.includes(act)) return dietDone(act);
   if (act === 'use-real') { S.getOverride = +b.dataset.real; await saveSettings(); renderAll(); return toast('Objetivo recalculado con tu gasto real'); }
   if (act === 'formula') { S.getOverride = null; await saveSettings(); renderAll(); return toast('Vuelves a usar la fórmula'); }
-  if (act === 'shopping') return openShopping(d);
+  if (act === 'shopping') return DietShopping.open(d);
   if (meal) return dietMealAction(act, b, d, meal);
 });
 
@@ -523,42 +523,4 @@ function editMeals(d) {
 
 /* ================= Editor de una opción: diet-option-editor.js · Alimentos: diet-foods.js ================= */
 
-/* ================= Lista de la compra ================= */
-function openShopping(d) {
-  const pg = openPage();
-  let days = 7;
-  const sel = selectedOptions(d);
-  const portionOf = new Map();
-  sel.filter(Boolean).forEach(o => o.items.forEach(it => { if (it.unit === 'portion' && it.portionG) portionOf.set(it.key, { name: it.portionName, g: it.portionG }); }));
-  const lines = () => Nutri.shoppingList(sel, days).map(x => {
-    const p = portionOf.get(x.key);
-    return { name: x.name, text: Nutri.fmtGrams(x.grams) + (p ? ` (≈ ${fmtN(Math.round(x.grams / p.g * 10) / 10)} × ${p.name})` : '') };
-  });
-  const draw = () => {
-    const ls = lines();
-    pg.el.innerHTML = `
-      <div class="page-bar"><button class="icon-btn" data-s="back">${backIcon}</button><div class="page-bar-title"><b>Lista de la compra</b><small>${esc(d.name)}</small></div><span></span></div>
-      <div class="page-body">
-        <div class="card"><div class="r-row" style="margin:0"><span>Días</span><span class="stepper"><button data-s="minus" aria-label="Un día menos">−</button><b>${days}</b><button data-s="plus" aria-label="Un día más">＋</button></span></div>
-        <p class="fine" style="margin:10px 0 0">Con las opciones elegidas ahora: ${d.meals.map((m, i) => (sel[i] ? `${esc(m.name)} ${esc(sel[i].name)}` : null)).filter(Boolean).join(' · ') || 'ninguna'}.</p></div>
-        ${ls.length ? `<div class="card list-wrap">${ls.map(l => `<div class="pr-row"><span>${esc(l.name)}</span><b>${esc(l.text)}</b></div>`).join('')}</div>
-        <button class="btn btn-secondary btn-block" data-s="copy">Copiar lista</button>` : '<p class="fine center" style="margin-top:30px">No hay ingredientes en las opciones elegidas.</p>'}
-        <div style="height:40px"></div>
-      </div>`;
-  };
-  draw();
-  pg.el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-s]');
-    if (!b) return;
-    const a = b.dataset.s;
-    if (a === 'back') popLayer();
-    else if (a === 'plus') { days = Math.min(31, days + 1); draw(); }
-    else if (a === 'minus') { days = Math.max(1, days - 1); draw(); }
-    else if (a === 'copy') {
-      const text = `Lista de la compra · ${d.name} · ${days} ${days === 1 ? 'día' : 'días'}\n` + lines().map(l => `- ${l.name}: ${l.text}`).join('\n');
-      let ok = false;
-      try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { ok = legacyCopy(text); }
-      toast(ok ? 'Lista copiada' : 'No se pudo copiar');
-    }
-  });
-}
+/* ================= Lista de la compra: diet-shopping.js ================= */
