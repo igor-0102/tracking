@@ -37,3 +37,11 @@ test('fresh: solo los conseguidos que no estaban vistos', () => {
   assert.deepEqual(B.fresh(r.badges, ['day20k']), []);
   assert.equal(B.list({}, 10000).bestMonth, null);
 });
+
+test('C63 · bestStreak: mejor racha con huecos, hasta hoy y sin datos', () => {
+  assert.equal(B.bestStreak({}, 10000), 0);
+  assert.equal(B.bestStreak(days('2026-12-01', [12000, 12000, 12000, 500, 12000]), 10000), 3);           // con un hueco
+  assert.equal(B.bestStreak(days('2026-12-01', [12000, 500, 12000, 12000, 12000, 12000]), 10000), 4);    // acaba hoy
+  const gap = days('2026-12-01', [12000, 12000]); gap['2026-12-05'] = 12000;                              // día sin datos
+  assert.equal(B.bestStreak(gap, 10000), 2);
+});

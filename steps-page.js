@@ -31,6 +31,15 @@ window.StepsPage = (() => {
         ${barsSVG(Steps.lastDays(S.stepsLog || {}, todayISO(), range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>`;
   }
 
+  // Tarjetas de medias, racha y mejor día (C62: de cuántos días es la media; C63: mejor racha; C64: mejor día tocable).
+  function statsHTML(st, log, g, box) {
+    const days = n => `${n} ${n === 1 ? 'día' : 'días'}`, top = StepsBadges.bestStreak(log, g);
+    const best = st.best ? `<button class="card stat stat-btn" data-st-best="${esc(st.best.date)}" aria-label="Ver el mejor día por horas"><div class="label">Mejor día ›</div><div class="val">${nf(st.best.count)}</div><div class="sub">${fmtD(F.dayMonYear, st.best.date)}</div></button>`
+      : box('Mejor día', '—');
+    return `${box('Media 7 días', nf(st.avg7), Steps.avgNote(st.avg7Days, 7))}${box('Media 30 días', nf(st.avg30), `${Steps.avgNote(st.avg30Days, 30)} · objetivo cumplido ${st.goalDays30} de 30`)}
+      ${box('Racha', days(st.streak), `cumpliendo el objetivo${top > st.streak ? `<br>Tu mejor racha: ${days(top)}` : ''}`)}${best}`;
+  }
+
   function bodyHTML() {
     const log = S.stepsLog || {}, today = todayISO(), g = goal(), st = Steps.stats(log, today, g);
     const now = HealthUI.steps().today ?? log[today] ?? 0;
@@ -40,8 +49,7 @@ window.StepsPage = (() => {
       <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-badges>🏅 Logros</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
       <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-week"></div>
       <div id="st-bars">${barsCardHTML()}</div>
-      <div class="stats stats-2">${box('Media 7 días', nf(st.avg7), 'sin contar hoy')}${box('Media 30 días', nf(st.avg30), `objetivo cumplido ${st.goalDays30} de 30`)}
-        ${box('Racha', `${st.streak} ${st.streak === 1 ? 'día' : 'días'}`, 'cumpliendo el objetivo')}${box('Mejor día', st.best ? nf(st.best.count) : '—', st.best ? fmtD(F.dayMonYear, st.best.date) : '')}</div>
+      <div class="stats stats-2">${statsHTML(st, log, g, box)}</div>
       <div id="st-weight"></div>
       <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
       <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Vinculaciones → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
@@ -97,6 +105,8 @@ window.StepsPage = (() => {
       if (e.target.closest('[data-st-cal]')) return StepsCalendarUI.open();
       if (e.target.closest('[data-st-xlsx]')) return exportExcel();
       if (e.target.closest('[data-st-badges]')) return StepsBadgesUI.open();
+      const top = e.target.closest('[data-st-best]');
+      if (top) { openDay(top.dataset.stBest); return page.el.querySelector('#st-day')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       const pick = e.target.closest('[data-st-pick], [data-st-day]');
       if (pick) { day = pick.dataset.stPick || todayISO(); return paintPart(page.el, true); }
       const r = e.target.closest('[data-st-range] [data-r]');

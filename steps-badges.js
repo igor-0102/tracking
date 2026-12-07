@@ -61,8 +61,11 @@
     return { badges: out, bestMonth: bestMonth(days) };
   }
 
+  /* C63 · Mejor racha de días seguidos cumpliendo el objetivo, en todo el registro. */
+  const bestStreak = (log, goal) => streakInfo(sorted(log), Number(goal) > 0 ? goal : 10000, Infinity).best;
+
   /* Logros conseguidos que aún no estaban en `seen` (lista de ids). */
   const fresh = (badges, seen) => badges.filter(b => b.got && !(seen || []).includes(b.id));
 
-  return { list, fresh };
+  return { list, fresh, bestStreak };
 });

@@ -84,14 +84,27 @@ window.StepsInsightsUI = (() => {
   }
 
   /* ---------- C49 · Inicio: «A esta hora sueles llevar…» ---------- */
-  async function pace(el, now) {
-    if (!el || !window.HealthUI) return;
-    const today = todayISO(), hour = new Date().getHours();
+  // C66 · El resultado se guarda por fecha, hora y pasos de hoy: al repintar Inicio no se vuelve a calcular.
+  let paceMemo = { key: '', text: '' };
+  async function paceText(now) {
+    const today = todayISO(), hour = new Date().getHours(), key = `${today}|${hour}|${now}`;
+    if (paceMemo.key === key) return paceMemo.text;
     const past = await Promise.all([1, 2, 3, 4, 5, 6, 7].map(i => HealthUI.hours(Steps.addDays(today, -i))));
     const p = StepsCompare.pace(past.filter(Boolean).map(r => r.hours), hour, now);
-    if (!p || !el.isConnected) return;
-    const diff = Math.abs(p.diff) < 100 ? 'vas igual' : `vas ${nf(Math.abs(p.diff))} ${p.diff > 0 ? 'por delante' : 'por detrás'}`;
-    el.textContent = `A esta hora sueles llevar ${nf(p.usual)}; ${diff}`;
+    const diff = !p ? '' : Math.abs(p.diff) < 100 ? 'vas igual' : `vas ${nf(Math.abs(p.diff))} ${p.diff > 0 ? 'por delante' : 'por detrás'}`;
+    paceMemo = { key, text: p ? `A esta hora sueles llevar ${nf(p.usual)}; ${diff}` : '' };
+    return paceMemo.text;
+  }
+  async function pace(el, now) {
+    if (!el || !window.HealthUI) return;
+    const text = await paceText(now);
+    if (!text || !el.isConnected) return;
+    el.textContent = text;
+    // C67 · El velocímetro es un botón y su aria-label tapa esta línea: se añade al final (una sola vez).
+    const btn = el.closest('[aria-label]');
+    if (!btn) return;
+    btn.dataset.baseLabel ??= btn.getAttribute('aria-label');
+    btn.setAttribute('aria-label', `${btn.dataset.baseLabel}. ${text}`);
   }
 
   return { render, pace, weekHTML, goalHTML, weightHTML };

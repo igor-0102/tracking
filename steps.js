@@ -47,13 +47,25 @@
     return n;
   }
 
-  /* Resumen: media de 7 y 30 días (sin contar hoy, que va a medias), mejor día y días con objetivo en 30. */
+  /* Resumen: media de 7 y 30 días (sin contar hoy, que va a medias), mejor día y días con objetivo en 30.
+     La media es solo de los días con pasos; C62: avg7Days y avg30Days dicen cuántos días entraron en cada una. */
   function stats(log, today, goal) {
     const g = goalOf(goal), before = lastDays(log, addDays(today, -1), 30);
-    const avg = list => { const has = list.filter(d => d.count > 0); return has.length ? Math.round(has.reduce((a, d) => a + d.count, 0) / has.length) : 0; };
+    const has = list => list.filter(d => d.count > 0);
+    const avg = list => { const h = has(list); return h.length ? Math.round(h.reduce((a, d) => a + d.count, 0) / h.length) : 0; };
     let best = null;
-    for (const [date, count] of Object.entries(log || {})) if (!best || count > best.count) best = { date, count };
-    return { avg7: avg(before.slice(-7)), avg30: avg(before), best, goalDays30: before.filter(d => d.count >= g).length, streak: streak(log, today, g), days: Object.keys(log || {}).length };
+    for (const [date, count] of Object.entries(log || {})) if (count > 0 && (!best || count > best.count)) best = { date, count };
+    return {
+      avg7: avg(before.slice(-7)), avg30: avg(before), avg7Days: has(before.slice(-7)).length, avg30Days: has(before).length,
+      best, goalDays30: before.filter(d => d.count >= g).length, streak: streak(log, today, g), days: Object.keys(log || {}).length,
+    };
+  }
+
+  /* C62 · Texto bajo la media: «sin contar hoy» y, si faltan días, de cuántos días con datos es. */
+  function avgNote(days, of) {
+    if (days >= of) return 'sin contar hoy';
+    if (!days) return 'sin contar hoy · aún sin datos';
+    return `sin contar hoy · de ${days} ${days === 1 ? 'día' : 'días'} con datos`;
   }
 
   /* C40 · Distancia y calorías aproximadas de los pasos. Paso = estatura × 0,415 (hombre) o × 0,413 (mujer),
@@ -67,5 +79,5 @@
   // 5.12 → «5,1»
   const fmtKm = km => (Math.round((Number(km) || 0) * 10) / 10).toFixed(1).replace('.', ',');
 
-  return { walk, fmtKm, fmt, DEFAULT_GOAL, SWEEP, goalOf, gauge, polar, arcPath, lastDays, streak, stats, addDays };
+  return { walk, fmtKm, fmt, DEFAULT_GOAL, SWEEP, goalOf, gauge, polar, arcPath, lastDays, streak, stats, avgNote, addDays };
 });

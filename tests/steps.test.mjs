@@ -49,3 +49,24 @@ test('walk (C40): km y kcal aproximados', () => {
   assert.equal(St.walk(5000, { cm: 20, kg: 3 }).stride, 0.75);                      // datos absurdos: valores por defecto
   assert.equal(St.fmtKm(5.12), '5,1'); assert.equal(St.fmtKm(0), '0,0');
 });
+
+test('C62 · stats: cuántos días entran en las medias', () => {
+  const today = '2026-12-07';
+  const none = St.stats({}, today, 10000);
+  assert.equal(none.avg7, 0); assert.equal(none.avg7Days, 0); assert.equal(none.avg30Days, 0);
+  const two = St.stats({ '2026-12-06': 4000, '2026-12-05': 6000, '2026-12-07': 99999 }, today, 10000);
+  assert.equal(two.avg7, 5000); assert.equal(two.avg7Days, 2);      // hoy no cuenta
+  const week = {};
+  for (let i = 1; i <= 7; i++) week[St.addDays(today, -i)] = 7000;
+  const w = St.stats(week, today, 10000);
+  assert.equal(w.avg7Days, 7); assert.equal(w.avg30Days, 7); assert.equal(w.avg7, 7000);
+  const zeros = St.stats({ '2026-12-06': 0, '2026-12-05': 8000 }, today, 10000);
+  assert.equal(zeros.avg7Days, 1); assert.equal(zeros.avg7, 8000);     // los días con 0 no cuentan
+});
+
+test('C62 · avgNote: el texto avisa si la media es de menos días', () => {
+  assert.equal(St.avgNote(7, 7), 'sin contar hoy');
+  assert.equal(St.avgNote(4, 7), 'sin contar hoy · de 4 días con datos');
+  assert.equal(St.avgNote(1, 30), 'sin contar hoy · de 1 día con datos');
+  assert.equal(St.avgNote(0, 7), 'sin contar hoy · aún sin datos');
+});

@@ -75,3 +75,10 @@
 #run-type { display: flex; }
 #run-type button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { #run-type button { font-size: 12px; } }
+
+/* C64 · «Mejor día» tocable en la página de pasos: tarjeta-botón del mismo aspecto que las demás. */
+.stat-btn { display: block; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stat-btn:active { transform: scale(.98); }
+
+/* C65 · Vista «Año» de pasos: los meses que aún no han llegado, atenuados y sin tocar. */
+.cal-year-month:disabled { opacity: .38; cursor: default; }

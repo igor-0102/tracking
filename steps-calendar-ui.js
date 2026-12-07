@@ -23,6 +23,8 @@ window.StepsCalendarUI = (() => {
   }
   // v3.9.0 · No se puede pasar del mes actual (los meses futuros siempre están vacíos).
   const isNow = (y, m) => { const n = new Date(); return y * 12 + m >= n.getFullYear() * 12 + n.getMonth(); };
+  // C65 · Meses que aún no han llegado: en la vista «Año» salen atenuados y no se pueden tocar.
+  const isFuture = (y, m) => { const n = new Date(); return y * 12 + m > n.getFullYear() * 12 + n.getMonth(); };
   function monthHTML() {
     const y = cur.getFullYear(), m = cur.getMonth(), d = StepsCalendar.month(S.stepsLog, y, m, goal(), todayISO());
     const cells = '<span></span>'.repeat(d.offset) + d.days.map(x => `<button class="cal-d stc-t${x.tone}${x.today ? ' today' : ''}${x.date === picked ? ' picked' : ''}" data-stc-day="${x.date}" aria-label="${x.day}: ${x.count ? `${nf(x.count)} pasos, ${StepsCalendar.TONES[x.tone].toLowerCase()}` : 'sin datos'}"><b>${x.day}${x.tone === 4 ? '<i class="stc-ok" aria-hidden="true">✓</i>' : ''}</b>${x.count ? `<small>${x.count >= 1000 ? `${Math.round(x.count / 1000)}k` : x.count}</small>` : ''}</button>`).join('');
@@ -38,7 +40,8 @@ window.StepsCalendarUI = (() => {
     const months = Array.from({ length: 12 }, (_, m) => {
       const d = StepsCalendar.month(S.stepsLog, y, m, goal(), todayISO());
       const days = '<span class="cal-year-day"></span>'.repeat(d.offset) + d.days.map(x => `<span class="cal-year-day stc-t${x.tone}${x.today ? ' today' : ''}">${x.day}</span>`).join('');
-      return `<button class="cal-year-month" data-stc-month="${m}" aria-label="Ver ${monName(m)} de ${y}"><span class="cal-year-month-title">${monName(m)}</span><span class="cal-year-month-grid">${days}</span></button>`;
+      const off = isFuture(y, m) ? ' disabled aria-disabled="true"' : '';
+      return `<button class="cal-year-month" data-stc-month="${m}" aria-label="Ver ${monName(m)} de ${y}${off ? ' (aún no ha llegado)' : ''}"${off}><span class="cal-year-month-title">${monName(m)}</span><span class="cal-year-month-grid">${days}</span></button>`;
     }).join('');
     return `<div class="card cal-year-card"><div class="cal-year-head">
       <button class="icon-btn icon-btn-sm" data-stc-year="-1" aria-label="Año anterior" ${ys[0] >= y ? 'disabled' : ''}>‹</button><h2>${y}</h2>
@@ -53,6 +56,7 @@ window.StepsCalendarUI = (() => {
     if (ds.stcNav) { if (Number(ds.stcNav) > 0 && isNow(cur.getFullYear(), cur.getMonth())) return false; cur = new Date(cur.getFullYear(), cur.getMonth() + Number(ds.stcNav), 1); }
     else if (ds.stcView || ds.stcMode) view = ds.stcView || ds.stcMode;
     else if (ds.stcYear) cur = new Date(cur.getFullYear() + Number(ds.stcYear), cur.getMonth(), 1);
+    else if (ds.stcMonth && isFuture(cur.getFullYear(), Number(ds.stcMonth))) return false;
     else if (ds.stcMonth) { cur = new Date(cur.getFullYear(), Number(ds.stcMonth), 1); view = 'month'; }
     else if (ds.stcDay) picked = picked === ds.stcDay ? null : ds.stcDay;
     return true;
