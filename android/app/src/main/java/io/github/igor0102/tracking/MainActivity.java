@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PhotoFolderPlugin.class);
         registerPlugin(GpsBridgePlugin.class);
         registerPlugin(HealthBridgePlugin.class);
+        registerPlugin(ApkUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         handleAction(getIntent());
     }

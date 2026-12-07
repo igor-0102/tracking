@@ -9,6 +9,12 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.11.0', date: '2026-12-07', items: [
+      'Actualizar la app de Android sin entrar en GitHub: Ajustes → «Buscar actualizaciones» también mira si hay app nueva y, con «Instalar», la descarga aquí mismo (con el % de la descarga) y abre la pantalla de Android, donde solo tocas «Actualizar».',
+      'La app busca sola si hay app de Android nueva al abrirla, como mucho una vez al día, y te avisa en Inicio con el botón «Instalar». Solo pregunta qué versión hay: no envía ningún dato tuyo.',
+      'La primera vez, Android te pide permitir que Tracking instale actualizaciones («Permitir de esta fuente»).',
+      'Importante: esta versión (APK 3.11.0) hay que instalarla una última vez a mano; las siguientes ya se instalan desde la app.',
+    ] },
     { version: '3.10.0', date: '2026-12-07', items: [
       'Widget de pasos: el botón ⟳ ya se ve en todos los móviles (ahora es un icono dibujado; antes era un símbolo de texto que algunos móviles no tienen). Necesita el APK 3.10.0: la app te avisa en Inicio para instalarlo.',
       'Pasos: tocar «Semana» o «Mes» (o una barra del gráfico) ya no te lleva arriba del todo; la página se queda donde estabas.',

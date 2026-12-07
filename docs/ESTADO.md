@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.10.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.11.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -136,6 +136,11 @@ Versión actual: **3.10.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   desplazamiento (antes volvía arriba). Solapes: kcal debajo del eje del velocímetro (la aguja las tapaba), número grande
   más abajo (pisaba «0» y «10k»), botones Calendario/Logros/Excel en una línea, «¿Y mi reloj?» en su línea y aire en
   Logros. Smoke: comprueba que Semana/Mes no mueve la página.
+- 3.11.0 (pedido del usuario) Actualizar el APK desde la app: plugin nativo `ApkUpdaterPlugin` (descarga solo de
+  `github.com/igor-0102/tracking/releases/`, comprueba que el APK es de Tracking y abre el instalador; permiso
+  `REQUEST_INSTALL_PACKAGES`). Web: `apk-update-ui.js` (busca en la API de publicaciones de GitHub al tocar «Buscar
+  actualizaciones» y sola una vez al día; guarda `S.apkLatest` y `S.apkCheckAt`), aviso de Inicio con «Instalar»
+  (`apk-notice.js`, `ApkVersion.notice`). Con APKs anteriores a 3.11.0 «Instalar» abre la descarga en el navegador.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.10.0';
+const VERSION = 'tracking-3.11.0';
 const ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const ASSETS = [
   './gym-hevy.js',
   './gym-exercise-page.js',
   './apk-notice.js',
+  './apk-update-ui.js',
   './apk-version.js',
   './health-ui.js',
   './links-ui.js',
