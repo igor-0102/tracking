@@ -1,17 +1,19 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.8.1';
+const VERSION = 'tracking-3.8.2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './styles-extra.css',
+  './exercise-images.js',
   './weight-chart.js',
   './exercise-bank.js',
   './exercise-bank-match.js',
   './exercise-bank-picker.js',
   './exercise-bank-filter.js',
   './exercise-muscle-guess.js',
+  './dates.js',
   './steps.js',
   './home.js',
   './steps-page.js',
@@ -68,6 +70,7 @@ const ASSETS = [
   './changelog.js',
   './changelog-ui.js',
   './app.js',
+  './file-export.js',
   './backup.js',
   './weight-history.js',
   './settings-blocks.js',

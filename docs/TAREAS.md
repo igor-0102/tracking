@@ -29,6 +29,8 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
 - [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
 - [?] v3.7.0: calendario de entrenos con círculos de colores por grupo muscular (¿se parece a lo que querías de Simetry?).
+- [?] v3.8.2: Ajustes → Copias de seguridad → Exportar copia completa y abrirla en otro móvil (o tras «Borrar todos los
+  datos»): que vuelva todo, también el objetivo de dieta.
 - [?] v3.8.1: la app abre algo más rápido; Peso → Historial con «Ver más»; Entreno y Ajustes sin cortes en el móvil.
 - [?] v3.8.0: página de pasos → «Esta semana», «Logros», «Pasos y peso» y la tarjeta de objetivo inteligente (sale si cumples
   el objetivo 10 de 14 días o menos de 3); calendario → «Ver por horas»; Inicio → «A esta hora sueles llevar…» (APK 3.7.0)
@@ -40,7 +42,7 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Sin tareas pendientes para Codex** (C48–C55 las hizo Claude en v3.8.0, pedido del usuario). Claude añadirá una lista nueva.
+**➡ Siguiente tarea de Codex: C56** (lista nueva «Pruebas y limpieza», 2026-12-07, más abajo). Una PR por tarea, en orden.
 (Hechas en v3.8.0 por Claude: C48–C55.)
 (Hechas en v3.7.0 por Claude: C39–C47.)
 (Hechas en v3.5.0 por Claude: C31–C38, C26a, C21, C18d y C22.)
@@ -404,11 +406,46 @@ funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (
   `aria-label` con el número de pasos en cada día y barra, leyenda que no dependa solo del color (texto o patrón en el
   tono «cumplido»), botones de 44 px, y que `npm run smoke` compruebe que no hay botones sin nombre en esas páginas.
 
+### Pruebas y limpieza (lista nueva, 2026-12-07)
+Pedido del usuario: más pruebas y menos código repetido. **Ninguna tarea cambia lo que se ve ni los datos guardados**:
+si una captura o un test de antes cambia, algo está mal. Parten de v3.8.2. Ya existen y hay que reutilizar:
+`IsoDate` (`dates.js`: `pad`, `iso`, `at`, `addDays`, `dow`, `monday`), `exportBlob` / `downloadBlob` (`file-export.js`),
+`tests/assets.test.mjs` (comprueba que `index.html`, `sw.js` y `tools/build-www.mjs` tienen los mismos archivos).
+Para usar `IsoDate` en un archivo de lógica pura, copia cómo lo hace `steps-badges.js` (en Node: `require('./dates.js')`).
+
+- [ ] **C56 · Tests del emparejado de fotos (`exercise-bank-match.js`).** `tests/exercise-bank-match.test.mjs` con casos
+  reales de nombres de Hevy en inglés y español: «Bench Press (Barbell)» → press de banca con barra; «Curl de bíceps con
+  mancuernas»; mayúsculas, tildes y paréntesis; un nombre que no debe emparejar (debajo de `MIN`); `search` ordena por
+  puntuación. Mínimo 8 tests. Sin tocar `exercise-bank-match.js` salvo que un test encuentre un fallo (explícalo en la PR).
+- [ ] **C57 · Tests de `exercise-catalog.js` y `exercise-image-match.js`.** Qué devuelven `key`, `variants`,
+  `buildIndex` e `imageIdFor` con nombres con tildes, plurales y sinónimos; que cada ejercicio del catálogo con foto en
+  `ExerciseImages` tenga su par de archivos en `img/ex/` (`-0.webp` y `-1.webp`). Mínimo 6 tests.
+- [ ] **C58 · Fechas sin copias.** `health-import.js`, `steps-calendar.js` y `gym-portability.js` tienen su propio `pad`
+  o montan la fecha `AAAA-MM-DD` a mano: que usen `IsoDate`. `run-stats.js` trabaja con días numéricos: déjalo. Los
+  tests de esos archivos deben seguir igual sin tocarlos.
+- [ ] **C59 · Un solo 1RM estimado.** `e1rm` (fórmula de Epley) está copiado en `gym.js`, `gymcalc.js`,
+  `exercise-records.js`, `plateau.js` y `week-summary.js` (este último sin la comprobación de 0). Dejar una sola en
+  `gymcalc.js` (`GymCalc.e1rm`) y que los demás la usen (en Node con `require('./gymcalc.js')`, como `dates.js`). En
+  `gym.js` solo cambia la línea existente (no puede crecer). Test nuevo: `e1rm(0, 5) === 0`, `e1rm(100, 1) === 100`,
+  `e1rm(100, 10) ≈ 133,3`.
+- [ ] **C60 · Un solo redondeo a un decimal.** `round1` está en `exercise-records.js`, `gym-routine-page.js`,
+  `run-stats.js`, `shoes.js` y `weight-xlsx.js`. Créalo en un archivo pequeño
+  `num.js` (lógica pura, `window.Num`, con `round1` y `fmt1` si hace falta) con su test, y úsalo en esos cinco.
+  Archivo nuevo → en `index.html` antes que los que lo usan, en `ASSETS` de `sw.js` y en `files` de `tools/build-www.mjs`
+  (el test `assets.test.mjs` te avisa si falta).
+- [ ] **C61 · `esc` más seguro y con test.** `esc` (en `backup.js`) solo cambia `& < > "`: que cambie también `'`
+  (por `&#39;`) y acepte números y `null` sin romperse (`esc(5) === '5'`, `esc(null) === ''`). Muévelo a un archivo
+  de lógica pura `text.js` (`window.esc` sigue existiendo con el mismo nombre) con tests, incluido un nombre de
+  ejercicio con `<img onerror>` y comillas simples.
 ### En espera
 - [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
   Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
 
 ## Tareas para Claude
+- [ ] Pruebas de pantallas de la dieta (cambiar la cantidad de un alimento → cambian las kcal; borrar una opción; «Tipo de
+  día» cambia el objetivo) y de rutinas (crear a mano con dos ejercicios, reordenar, quitar una serie, guardar). Iban a ser
+  C62–C63 de Codex, pero tocan `tools/`, que Codex no puede tocar. Si el usuario lo aprueba, se puede dejar a Codex tocar
+  solo `tools/smoke-*.cjs` (cambio en `CLAUDE.md` y `tools/check-pr.mjs`) y devolverle estas dos.
 - [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
 - [ ] Widget de pasos: si el usuario lo pide, versión grande (4×2) con las barras de la semana.
 
@@ -429,6 +466,13 @@ funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.8.2 (pedido del usuario, 2026-12-07)
+- [x] Fallo: el objetivo de dieta de una copia no se recuperaba al importarla. Fallo: `exercise-images.js` no estaba en
+  `ASSETS` de `sw.js`.
+- [x] Sin copias: `dates.js` (`IsoDate`) y `file-export.js` (`exportBlob`). CSS sin reglas muertas ni pisadas.
+- [x] Pruebas: `tests/assets.test.mjs`, `tests/dates.test.mjs`, `tools/smoke-data.cjs`, `tools/smoke-actions.cjs`.
+- [x] Lista nueva para Codex: C56–C61.
 
 ## Hecho en v3.8.1 (pedido del usuario, 2026-12-07)
 - [x] Arranque más rápido: historial de peso por tandas («Ver más»), cargas en paralelo, caché del service worker abierta

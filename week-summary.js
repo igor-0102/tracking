@@ -3,16 +3,14 @@
    Entrada: { log, goal, today, workouts: [{ date, exercises: [{ exId, sets: [{ type, kg, reps }] }] }],
    weights: [{ date, trend }] } (trend = media de 7 días ya calculada). */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.WeekSummary = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.WeekSummary = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
 
-  const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return iso(d); };
-  const isMonday = date => new Date(`${date}T12:00:00`).getDay() === 1;
+  const { addDays, dow, monday } = IsoDate;
+
+  const isMonday = date => dow(date) === 0;
   const e1rm = (kg, reps) => (reps === 1 ? kg : kg * (1 + reps / 30));
 
   /* ¿Se enseña hoy? Solo los lunes y si no se cerró ya este lunes. */
@@ -58,7 +56,7 @@
   }
 
   function build({ log, goal, today, workouts, weights }) {
-    const to = addDays(today, -1 - ((new Date(`${today}T12:00:00`).getDay() + 6) % 7)), from = addDays(to, -6);
+    const to = addDays(monday(today), -1), from = addDays(to, -6);
     const ws = (workouts || []).filter(w => w.date >= from && w.date <= to);
     const t1 = trendAt(weights, to), t0 = trendAt(weights, addDays(from, -1));
     return { from, to, steps: stepsPart(log, goal, from, to), workouts: ws.length,

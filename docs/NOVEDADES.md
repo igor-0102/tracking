@@ -3,6 +3,13 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.8.2 · 2026-12-07
+- Arreglo importante: al importar una copia de seguridad en un móvil nuevo ya se recupera tu objetivo de dieta (calorías y macros de días de entreno y de descanso); antes se quedaba el de por defecto.
+- Arreglo: la lista de fotos del catálogo de ejercicios ya se guarda para usar la app sin conexión desde el primer momento.
+- Exportar (copia, Excel de pesos y de pasos, fotos en ZIP, GPX y entrenos en CSV) funciona igual en todas partes: en Android se abre «Compartir» y en el navegador se descarga. Exportar un GPX en Android ahora también avisa al terminar.
+- Código más ordenado y algo más ligero: fechas y exportar en un solo sitio, estilos sin usar y reglas repetidas quitados (se ve exactamente igual).
+- Pruebas nuevas en cada cambio: copia de seguridad completa (exportar, borrar todo e importar debe dejarlo todo igual), copias de versiones antiguas, terminar un entreno, editar, borrar y deshacer un peso, «Ver más» del historial, cambiar el tema y que ningún archivo de la app falte para usarla sin conexión.
+
 ## 3.8.1 · 2026-12-07
 - La app abre más rápido con muchos datos: el historial de peso pinta solo los últimos meses (≈120 pesos) y «Ver más» carga los anteriores. Con años de pesos, la pantalla tiene 3 veces menos elementos y el arranque pinta todo en la mitad de tiempo.
 - Al abrir, la app lee a la vez entrenos, dieta, medidas y recorridos (antes uno detrás de otro).

@@ -56,20 +56,6 @@
       .filter(Boolean).join('\n');
   }
 
-  async function shareFile(name, text) {
-    if (typeof isNative === 'function' && isNative() && typeof nativeCall === 'function') {
-      const encoded = btoa(unescape(encodeURIComponent(text)));
-      const file = await nativeCall('Filesystem', 'writeFile', { path: name, data: encoded, directory: 'CACHE', encoding: 'base64' });
-      await nativeCall('Share', 'share', { title: 'Entrenos de Tracking', dialogTitle: 'Guardar o enviar el CSV', files: [file.uri] });
-      return;
-    }
-    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
-    const anchor = document.createElement('a');
-    anchor.href = URL.createObjectURL(blob); anchor.download = name;
-    document.body.appendChild(anchor); anchor.click(); anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
-  }
-
   async function copySummary(text) {
     if (navigator.clipboard) return navigator.clipboard.writeText(text);
     const input = document.createElement('textarea');
@@ -84,12 +70,8 @@
 
   async function exportWorkouts() {
     if (!G.workouts.length) return toast('No hay entrenos que exportar');
-    try {
-      await shareFile(`tracking-entrenos-${todayISO()}.csv`, makeWorkoutCsv(G.workouts, G.exercises));
-      toast('Entrenos exportados');
-    } catch (error) {
-      if (!cancelled(error)) toast('No se pudo exportar el CSV');
-    }
+    const blob = new Blob([makeWorkoutCsv(G.workouts, G.exercises)], { type: 'text/csv;charset=utf-8' });
+    await exportBlob(blob, `tracking-entrenos-${todayISO()}.csv`, { title: 'Entrenos de Tracking', dialogTitle: 'Guardar o enviar el CSV', shared: 'Entrenos exportados', downloaded: 'Entrenos exportados', failed: 'No se pudo exportar el CSV' });
   }
 
   function openPreview(workout) {

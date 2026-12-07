@@ -57,15 +57,7 @@ window.StepsPage = (() => {
   async function exportExcel() {
     if (!Object.keys(S.stepsLog || {}).length) return toast('No hay pasos que exportar');
     const blob = StepsXlsx.create(S.stepsLog, goal()), name = `tracking-pasos-${todayISO()}.xlsx`;
-    if (isNative()) {
-      try { await shareNativeBlob(blob, name, 'Pasos de Tracking'); toast('Excel exportado'); }
-      catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast('No se pudo exportar el Excel'); }
-      return;
-    }
-    const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast('Excel descargado');
+    await exportBlob(blob, name, { title: 'Pasos de Tracking', dialogTitle: 'Guardar o enviar Excel', shared: 'Excel exportado', downloaded: 'Excel descargado', failed: 'No se pudo exportar el Excel' });
   }
 
   function open() {
