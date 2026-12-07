@@ -3,6 +3,18 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.8.1 · 2026-12-07
+- La app abre más rápido con muchos datos: el historial de peso pinta solo los últimos meses (≈120 pesos) y «Ver más» carga los anteriores. Con años de pesos, la pantalla tiene 3 veces menos elementos y el arranque pinta todo en la mitad de tiempo.
+- Al abrir, la app lee a la vez entrenos, dieta, medidas y recorridos (antes uno detrás de otro).
+- Sin conexión, los archivos de la app se sirven algo más rápido (la caché se abre una sola vez).
+- Peso → Fotos: las miniaturas se cargan a medida que bajas, no todas de golpe.
+- Entreno: «Entrenar sin rutina» y «Repetir último» ya no se salen por la derecha en móviles estrechos (el nombre largo se corta con «…»).
+- Entreno → Ejercicios: el grupo muscular va debajo del nombre y «26 veces» en una sola línea.
+- Entreno → Correr: «Senderismo» ya cabe en los tipos de actividad.
+- Entreno → Historial: en móviles estrechos, las fechas bajo las barras de «Últimas 12 semanas» ya no se montan.
+- Ajustes: «Temporizador / Cronómetro» cabe dentro de la tarjeta y «20 kg» de la barra ya no se parte en dos líneas.
+- Textos: «1 ejercicio», «1 serie» y «1 entreno» en singular (antes ponía «1 ejercicios · 1 series»).
+
 ## 3.8.0 · 2026-12-07
 - Pasos → «Esta semana»: tus pasos de lunes a hoy contra los mismos días de la semana pasada, con el % de subida o bajada (solo días ya acabados) y barras dobles día a día.
 - Inicio: debajo del velocímetro, «A esta hora sueles llevar 5.200; vas 1.100 por delante», con la media de los 7 días anteriores a la misma hora (APK 3.7.0 o posterior).

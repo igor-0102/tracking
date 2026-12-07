@@ -29,6 +29,7 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
 - [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
 - [?] v3.7.0: calendario de entrenos con círculos de colores por grupo muscular (¿se parece a lo que querías de Simetry?).
+- [?] v3.8.1: la app abre algo más rápido; Peso → Historial con «Ver más»; Entreno y Ajustes sin cortes en el móvil.
 - [?] v3.8.0: página de pasos → «Esta semana», «Logros», «Pasos y peso» y la tarjeta de objetivo inteligente (sale si cumples
   el objetivo 10 de 14 días o menos de 3); calendario → «Ver por horas»; Inicio → «A esta hora sueles llevar…» (APK 3.7.0)
   y el resumen de la semana los lunes.
@@ -429,11 +430,19 @@ funcionar igual sin ellos), `StepsPage`, `StepsDayUI`, `Home`, `GymMotivation` (
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
 
+## Hecho en v3.8.1 (pedido del usuario, 2026-12-07)
+- [x] Arranque más rápido: historial de peso por tandas («Ver más»), cargas en paralelo, caché del service worker abierta
+  una vez, miniaturas de fotos diferidas.
+- [x] Pulido de interfaz a 360/412 px y en tema claro (Entreno, Ejercicios, Correr, Historial, Ajustes, plurales).
+- [x] `npm run smoke` a 360 px y con detección de botones cortados (`cutOff` en `tools/smoke.cjs`).
+- [ ] Idea para más adelante (Claude): juntar los ~130 scripts en menos archivos al publicar, si el arranque en el
+  móvil sigue pareciendo lento (hoy se sirven desde la caché del móvil).
+
 ## Hecho en v3.8.0 (pedido del usuario, 2026-12-07)
 - [x] Todas las tareas de Codex C48–C55, hechas por Claude. Lógica pura con tests: `steps-compare.js` (C48, C49; el % solo
   compara días ya acabados), `steps-badges.js` (C50), `steps-goal.js` (C51; necesita pasos en 10 de los 14 días),
   `week-summary.js` (C53), `steps-weight.js` (C54). Interfaz: `steps-insights-ui.js`, `steps-badges-ui.js`,
-  `week-summary-ui.js` y estilos en `steps.css` (aparte de `styles.css`, que pasa de 800 líneas).
+  `week-summary-ui.js` y estilos en `styles-extra.css` (antes `steps.css`) (aparte de `styles.css`, que pasa de 800 líneas).
   Ajustes nuevos en `S` (no van en la copia: son del móvil): `stepsGoalHint`, `stepsBadgesSeen`, `weekSummaryClosed`.
   `npm run smoke` prueba «Esta semana», el ritmo de Inicio, Logros, calendario → horas y botones sin nombre.
 

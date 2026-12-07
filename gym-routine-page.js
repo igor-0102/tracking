@@ -54,7 +54,7 @@
     const prSet = new Set(last ? workoutPRs(last).map(p => p.exId) : []);
     const sets = routine.exercises.reduce((n, e) => n + e.sets.length, 0);
     return `<div class="page-bar"><button class="icon-btn" data-rp="back" aria-label="Volver">${backIcon}</button>
-        <div class="page-bar-title"><b>${esc(routine.name)}</b><small>${routine.exercises.length} ejercicios · ${sets} series</small></div>
+        <div class="page-bar-title"><b>${esc(routine.name)}</b><small>${nOf(routine.exercises.length, 'ejercicio')} · ${nOf(sets, 'serie')}</small></div>
         <button class="btn btn-small btn-ghost" data-rp="edit">Editar</button></div>
       <div class="page-body">${lastTimeCard(last)}<div data-rp-comparison></div>
         <h3 class="section-title">${last ? 'Lo que hiciste la última vez' : 'Ejercicios'}</h3>

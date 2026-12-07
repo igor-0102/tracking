@@ -617,8 +617,8 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .p10 { height: 60px; background: #2fa86b; } .p5 { height: 50px; background: #e8e8e8; color: #222; } .p2_5 { height: 42px; background: #555; } .p1_25 { height: 36px; background: #888; }
 
 /* Rutinas */
-.gym-actions { display: grid; gap: 10px; }
-.gym-actions .btn-ghost span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.gym-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gym-actions .btn-ghost span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; min-width: 0; }
 .routine h3 { margin: 0; font-size: 19px; }
 .routine-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .routine-ex { color: var(--muted); font-size: 14px; margin: 8px 0 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

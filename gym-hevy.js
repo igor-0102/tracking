@@ -102,8 +102,8 @@
     return `<div class="page-bar"><button class="icon-btn" data-h="back">${backIcon}</button>
         <div class="page-bar-title"><b>Importar de Hevy</b><small>Se guarda solo en este móvil</small></div><span></span></div>
       <div class="page-body">
-        <div class="card"><div class="quick-val">${list.length} entrenos</div>
-          <p class="sub" style="margin:4px 0 0">${totalSets} series · ${nameCount.size} ejercicios · ${fmtWDate(dates[0])} → ${fmtWDate(dates[dates.length - 1])}</p>
+        <div class="card"><div class="quick-val">${nOf(list.length, 'entreno')}</div>
+          <p class="sub" style="margin:4px 0 0">${nOf(totalSets, 'serie')} · ${nOf(nameCount.size, 'ejercicio')} · ${fmtWDate(dates[0])} → ${fmtWDate(dates[dates.length - 1])}</p>
           ${newCount < list.length ? `<p class="sub">${list.length - newCount} ya estaban importados y se saltarán.</p>` : ''}
           ${bad ? `<p class="sub bad">${bad} filas no se han entendido y se ignorarán.</p>` : ''}</div>
         ${merges.length ? `<h3 class="section-title">Unificar nombres duplicados</h3>
@@ -113,8 +113,8 @@
         <h3 class="section-title">Crear rutinas</h3>
         <p class="fine">A partir del último entreno de cada tipo. Desmarca las que no quieras.</p>
         <div class="card list-wrap">${routineOpts.map((r, i) => `<label class="check-row"><input type="checkbox" class="switch" data-rt="${i}" ${r.on ? 'checked' : ''}>
-          <span>${esc(r.title)}<small class="sub">${r.n} entrenos · último ${fmtWDate(r.last.start)}</small></span></label>`).join('')}</div>
-        <button class="btn btn-primary btn-block btn-big" data-h="go" style="margin-top:18px">Importar ${newCount} entrenos</button>
+          <span>${esc(r.title)}<small class="sub">${nOf(r.n, 'entreno')} · último ${fmtWDate(r.last.start)}</small></span></label>`).join('')}</div>
+        <button class="btn btn-primary btn-block btn-big" data-h="go" style="margin-top:18px">Importar ${nOf(newCount, 'entreno')}</button>
         <div style="height:40px"></div></div>`;
   }
 
