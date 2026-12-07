@@ -78,6 +78,7 @@ class HealthBridgePlugin : Plugin() {
         scope.launch {
             try {
                 val granted = client().permissionController.getGrantedPermissions()
+                StepsWidget.setBackground(context, background in granted)
                 call.resolve(JSObject().put("available", true).put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted)
                     .put("background", background in granted).put("widgets", StepsWidget.hasWidgets(context)))
             } catch (e: Exception) {
@@ -124,6 +125,7 @@ class HealthBridgePlugin : Plugin() {
                 val granted = client().permissionController.getGrantedPermissions()
                 call.resolve(JSObject().put("granted", JSArray(granted.toList())).put("all", granted.containsAll(permissions)).put("history", history in granted)
                     .put("background", background in granted))
+                StepsWidget.setBackground(context, background in granted)
                 if (background in granted) StepsWidgetWorker.runNow(context)
             } catch (e: Exception) {
                 call.reject("Health Connect no responde: ${e.message}")

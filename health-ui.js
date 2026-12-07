@@ -164,10 +164,32 @@
     const i = e.target.closest('[data-health-opt]');
     if (i) { setCfg({ [i.dataset.healthOpt]: i.checked }); renderSteps(); }
   });
-  // Al abrir la app y al volver a ella: trae lo nuevo como mucho una vez cada hora, si ya diste permiso.
+  // v3.9.0 · Solo los pasos de hoy (una lectura rápida): al abrir la app y al volver a ella, para que Inicio, la página
+  // de pasos y el widget no enseñen pasos de hace una hora ni 0 al pasar la medianoche.
+  let todayBusy = false;
+  async function syncToday() {
+    const c = cfg();
+    if (todayBusy || busy || !c.steps || !steps().connected) return;
+    todayBusy = true;
+    try {
+      const today = todayISO(), since = new Date(`${today}T00:00:00`).getTime();
+      const r = await call('read', { since, types: { weight: false, steps: true, sessions: false } }) || {};
+      if (Array.isArray(r.steps)) {
+        S.stepsLog = HealthImport.mergeSteps(S.stepsLog, r.steps);
+        setCfg({ stepsToday: { date: today, count: HealthImport.stepsOn(r.steps, today) } });
+        renderSteps();
+        window.StepsPage?.refresh();
+        pushWidget();
+      }
+    } catch (error) { console.warn('Health Connect, pasos de hoy:', error); }
+    todayBusy = false;
+  }
+  // Al abrir la app y al volver a ella: los pasos de hoy siempre; el resto, como mucho una vez cada hora.
   async function auto() {
     await refresh();
-    if (status && status.granted && status.granted.length && Date.now() - (cfg().last || 0) > HOUR) sync({ quiet: true });
+    if (!(status && status.granted && status.granted.length)) return;
+    if (Date.now() - (cfg().last || 0) > HOUR) sync({ quiet: true });
+    else syncToday();
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);

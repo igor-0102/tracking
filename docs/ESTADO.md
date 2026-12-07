@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.8.2** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.9.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (el botón ⟳ del widget, APK 3.9.0) (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -126,6 +126,10 @@ Versión actual: **3.8.2** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   tema). Las fotos (≈10 MB de ≈11) no se tocan: el usuario prefiere seguir viéndolas sin conexión. Lista nueva para
   Codex: C56–C61 (pruebas y limpieza).
 - Tras 3.8.2 (sin cambiar la app): pruebas de pantallas de dieta y rutinas en `tools/smoke-diet-routines.cjs`.
+
+- 3.9.0 Widget de pasos con botón ⟳ y hora de la última lectura (APK nuevo). Revisión de pasos: los pasos de hoy se leen
+  al abrir o volver a la app (`HealthUI.syncToday`), el widget no baja en el mismo día, la página de pasos no se apila y
+  el calendario no pasa del mes actual. Lista nueva para Codex: C62–C67 («Pasos: pulido»), tras C56–C61.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

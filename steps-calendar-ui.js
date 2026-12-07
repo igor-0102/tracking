@@ -21,13 +21,15 @@ window.StepsCalendarUI = (() => {
     return `<p class="stc-picked"><b>${esc(cap(fmtD(F.dayMonYear, picked)))}</b>${n ? `${nf(n)} pasos · ${Math.round((n / goal()) * 100)} % · ≈ ${Steps.fmtKm(wk.km)} km` : 'Sin datos'}</p>
       <button class="btn btn-small stc-hours" data-stc-hours="${picked}">Ver por horas</button>`;
   }
+  // v3.9.0 · No se puede pasar del mes actual (los meses futuros siempre están vacíos).
+  const isNow = (y, m) => { const n = new Date(); return y * 12 + m >= n.getFullYear() * 12 + n.getMonth(); };
   function monthHTML() {
     const y = cur.getFullYear(), m = cur.getMonth(), d = StepsCalendar.month(S.stepsLog, y, m, goal(), todayISO());
     const cells = '<span></span>'.repeat(d.offset) + d.days.map(x => `<button class="cal-d stc-t${x.tone}${x.today ? ' today' : ''}${x.date === picked ? ' picked' : ''}" data-stc-day="${x.date}" aria-label="${x.day}: ${x.count ? `${nf(x.count)} pasos, ${StepsCalendar.TONES[x.tone].toLowerCase()}` : 'sin datos'}"><b>${x.day}${x.tone === 4 ? '<i class="stc-ok" aria-hidden="true">✓</i>' : ''}</b>${x.count ? `<small>${x.count >= 1000 ? `${Math.round(x.count / 1000)}k` : x.count}</small>` : ''}</button>`).join('');
     return `<div class="card cal-card"><div class="card-head cal-month-head">
       <button class="icon-btn icon-btn-sm" data-stc-nav="-1" aria-label="Mes anterior">‹</button>
       <button class="cal-month-title" data-stc-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${y}-${pad2(m + 1)}-01`))}</button>
-      <button class="icon-btn icon-btn-sm" data-stc-nav="1" aria-label="Mes siguiente">›</button></div>
+      <button class="icon-btn icon-btn-sm" data-stc-nav="1" aria-label="Mes siguiente" ${isNow(y, m) ? 'disabled' : ''}>›</button></div>
       <div class="cal-grid">${WD.map(w => `<span class="cal-h">${w}</span>`).join('')}${cells}</div>
       ${pickedHTML()}<p class="fine center">${sumLine(d.sum, 'este mes')}</p></div>`;
   }
@@ -48,7 +50,7 @@ window.StepsCalendarUI = (() => {
     const t = e.target.closest('[data-stc-nav],[data-stc-view],[data-stc-year],[data-stc-month],[data-stc-day],[data-stc-mode]');
     if (!t) return false;
     const ds = t.dataset;
-    if (ds.stcNav) cur = new Date(cur.getFullYear(), cur.getMonth() + Number(ds.stcNav), 1);
+    if (ds.stcNav) { if (Number(ds.stcNav) > 0 && isNow(cur.getFullYear(), cur.getMonth())) return false; cur = new Date(cur.getFullYear(), cur.getMonth() + Number(ds.stcNav), 1); }
     else if (ds.stcView || ds.stcMode) view = ds.stcView || ds.stcMode;
     else if (ds.stcYear) cur = new Date(cur.getFullYear() + Number(ds.stcYear), cur.getMonth(), 1);
     else if (ds.stcMonth) { cur = new Date(cur.getFullYear(), Number(ds.stcMonth), 1); view = 'month'; }

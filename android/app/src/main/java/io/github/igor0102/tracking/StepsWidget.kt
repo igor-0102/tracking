@@ -1,9 +1,11 @@
 package io.github.igor0102.tracking
 
 import android.appwidget.AppWidgetManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -13,7 +15,9 @@ import android.widget.RemoteViews
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.text.SimpleDateFormat
 import java.time.LocalDate
+import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -21,6 +25,9 @@ import java.util.concurrent.TimeUnit
  * Widget de pasos (v3.7.0): velocímetro pequeño, pasos de hoy y kcal aproximadas. Tocarlo abre la página de pasos.
  * Se actualiza solo cada ~30 min con StepsWidgetWorker (lee Health Connect en segundo plano si hay permiso) y cada vez
  * que la app trae pasos (HealthBridge.widgetSync). Los datos viven en las preferencias «steps_widget».
+ * v3.9.0: botón ⟳ arriba a la derecha. Con el permiso «en segundo plano» lee los pasos sin abrir nada; sin él abre
+ * la app, que los trae al abrirse. Debajo de las kcal, la hora de la última lectura. Dentro del mismo día los pasos
+ * nunca bajan (una lectura vieja no pisa una más nueva).
  */
 class StepsWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -33,6 +40,14 @@ class StepsWidget : AppWidgetProvider() {
         StepsWidgetWorker.runNow(context)
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action != ACTION_REFRESH) return
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("busy", true).apply()
+        updateAll(context)
+        StepsWidgetWorker.runNow(context)
+    }
+
     override fun onDisabled(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK)
     }
@@ -41,6 +56,7 @@ class StepsWidget : AppWidgetProvider() {
         const val PREFS = "steps_widget"
         private const val WORK = "steps-widget"
         private const val SWEEP = 240f
+        const val ACTION_REFRESH = "io.github.igor0102.tracking.STEPS_REFRESH"
 
         fun schedule(c: Context) {
             val req = PeriodicWorkRequestBuilder<StepsWidgetWorker>(30, TimeUnit.MINUTES).build()
@@ -50,13 +66,32 @@ class StepsWidget : AppWidgetProvider() {
         fun hasWidgets(c: Context): Boolean =
             AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, StepsWidget::class.java)).isNotEmpty()
 
-        /** Guarda los pasos de hoy (y, si llegan, el objetivo y el peso) y repinta los widgets. */
+        /** Guarda los pasos de hoy (y, si llegan, el objetivo y el peso) y repinta los widgets.
+         *  En el mismo día no baja: si llega una cifra menor (lectura vieja), se queda la que había. */
         fun save(c: Context, count: Long, goal: Int? = null, kg: Double? = null) {
-            val e = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putLong("count", count).putString("date", LocalDate.now().toString()).putLong("at", System.currentTimeMillis())
+            val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val today = LocalDate.now().toString()
+            val e = p.edit().putBoolean("busy", false)
+            if (p.getString("date", "") != today || count >= p.getLong("count", 0)) {
+                e.putLong("count", count).putString("date", today).putLong("at", System.currentTimeMillis())
+            }
             if (goal != null && goal >= 1000) e.putInt("goal", goal)
             if (kg != null && kg in 25.0..400.0) e.putFloat("kg", kg.toFloat())
             e.apply()
+            updateAll(c)
+        }
+
+        /** Apunta si hay permiso para leer en segundo plano: decide qué hace el botón ⟳. */
+        fun setBackground(c: Context, ok: Boolean) {
+            val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (p.contains("bg") && p.getBoolean("bg", false) == ok) return
+            p.edit().putBoolean("bg", ok).apply()
+            updateAll(c)
+        }
+
+        /** Termina el giro del botón ⟳ aunque no se haya podido leer nada. */
+        fun done(c: Context) {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("busy", false).apply()
             updateAll(c)
         }
 
@@ -80,8 +115,24 @@ class StepsWidget : AppWidgetProvider() {
             v.setImageViewBitmap(R.id.ws_gauge, gauge(count.toFloat() / goal))
             v.setTextViewText(R.id.ws_count, fmt(count))
             v.setTextViewText(R.id.ws_sub, "🔥 ${fmt(kcal)} kcal · ${Math.round(count * 100.0 / goal)} %")
+            v.setTextViewText(R.id.ws_time, timeText(p, today))
             v.setOnClickPendingIntent(R.id.ws_root, TrackingNativePlugin.openApp(c, "steps", 22))
+            v.setOnClickPendingIntent(R.id.ws_refresh, refreshIntent(c, p.getBoolean("bg", false)))
             return v
+        }
+
+        // «Actualizando…», «a las 10:42» o nada si aún no hay lectura de hoy.
+        private fun timeText(p: android.content.SharedPreferences, today: Boolean): String {
+            if (p.getBoolean("busy", false)) return "Actualizando…"
+            val at = p.getLong("at", 0L)
+            return if (today && at > 0) "a las " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(at)) else ""
+        }
+
+        // Con permiso «en segundo plano»: aviso al propio widget, que lee los pasos sin abrir nada. Sin él: abre la app.
+        private fun refreshIntent(c: Context, background: Boolean): PendingIntent {
+            if (!background) return TrackingNativePlugin.openApp(c, "steps", 23)
+            val i = Intent(c, StepsWidget::class.java).setAction(ACTION_REFRESH)
+            return PendingIntent.getBroadcast(c, 24, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
         /** Arco de 240° como el velocímetro de Inicio: gris de fondo y azul (o verde al cumplir) hasta el %. */

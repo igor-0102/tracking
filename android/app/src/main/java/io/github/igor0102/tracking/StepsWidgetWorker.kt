@@ -23,7 +23,7 @@ class StepsWidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
     override suspend fun doWork(): Result {
         if (!StepsWidget.hasWidgets(applicationContext)) return Result.success()
         val count = readToday(applicationContext)
-        if (count != null) StepsWidget.save(applicationContext, count) else StepsWidget.updateAll(applicationContext)
+        if (count != null) StepsWidget.save(applicationContext, count) else StepsWidget.done(applicationContext)
         return Result.success()
     }
 
@@ -38,6 +38,8 @@ class StepsWidgetWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
             if (Build.VERSION.SDK_INT < 26 || HealthConnectClient.getSdkStatus(c) != HealthConnectClient.SDK_AVAILABLE) return null
             return try {
                 val client = HealthConnectClient.getOrCreate(c)
+                val bg = BACKGROUND in client.permissionController.getGrantedPermissions()
+                StepsWidget.setBackground(c, bg)
                 val start = LocalDate.now().atStartOfDay()
                 val r = client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, LocalDateTime.now())))
                 r[StepsRecord.COUNT_TOTAL] ?: 0L

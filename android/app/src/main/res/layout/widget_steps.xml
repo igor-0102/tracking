@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget de pasos (v3.7.0): velocímetro pequeño con los pasos de hoy dentro y las kcal debajo. -->
+<!-- Widget de pasos (v3.7.0): velocímetro pequeño con los pasos de hoy dentro y las kcal debajo.
+     v3.9.0: botón ⟳ arriba a la derecha para actualizar y hora de la última lectura. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ws_root"
     android:layout_width="match_parent"
@@ -45,5 +46,26 @@
             android:maxLines="1"
             android:textColor="#E6FFFFFF"
             android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/ws_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="#99FFFFFF"
+            android:textSize="9sp" />
     </LinearLayout>
+
+    <!-- Botón pequeño de actualizar: zona táctil de 36 dp con el icono centrado -->
+    <TextView
+        android:id="@+id/ws_refresh"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:background="@drawable/widget_refresh_bg"
+        android:contentDescription="Actualizar los pasos"
+        android:gravity="center"
+        android:text="⟳"
+        android:textColor="#E6FFFFFF"
+        android:textSize="17sp" />
 </FrameLayout>
