@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.12.0';
+const VERSION = 'tracking-3.13.0';
 const ASSETS = [
   './',
   './index.html',
@@ -40,6 +40,8 @@ const ASSETS = [
   './apk-update-ui.js',
   './apk-version.js',
   './health-ui.js',
+  './health-write.js',
+  './health-write-ui.js',
   './links-ui.js',
   './links-guide.js',
   './health-import.js',
@@ -68,6 +70,8 @@ const ASSETS = [
   './warmup-ui.js',
   './warmup.js',
   './gym-motivation.js',
+  './workout-view.js',
+  './workout-view-ui.js',
   './tracks-store.js',
   './app-update.js',
   './changelog.js',

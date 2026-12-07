@@ -166,3 +166,9 @@
 .ws-list li > span { white-space: nowrap; flex: none; }
 .ws-list li > b { text-align: right; min-width: 0; }
 .backup-nudge [data-bn-hide] { align-self: start; margin-top: -4px; }
+
+/* C10e/f · pantalla del entreno: ocultar columna «Última vez», sugerencias y notas (Ajustes → Entrenamiento) */
+.wk-no-prev .set-head, .wk-no-prev .set-row { grid-template-columns: 40px 1fr 1fr 46px; }
+.wk-no-prev .set-head span:nth-child(2), .wk-no-prev .set-prev { display: none; }
+.wk-no-sug .sug, .wk-no-notes .ex-notes { display: none; }
+@media (max-width: 370px) { .wk-no-prev .set-head, .wk-no-prev .set-row { grid-template-columns: 34px 1fr 1fr 42px; } }

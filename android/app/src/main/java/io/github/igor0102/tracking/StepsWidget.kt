@@ -28,6 +28,8 @@ import java.util.concurrent.TimeUnit
  * v3.9.0: botón ⟳ arriba a la derecha. Con el permiso «en segundo plano» lee los pasos sin abrir nada; sin él abre
  * la app, que los trae al abrirse. Debajo de las kcal, la hora de la última lectura. Dentro del mismo día los pasos
  * nunca bajan (una lectura vieja no pisa una más nueva).
+ * v3.13.0: guarda también los pasos de los últimos días («days», JSON fecha → pasos) para el widget grande de la
+ * semana (StepsWeekWidget), que se repinta junto a este.
  */
 class StepsWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -64,11 +66,11 @@ class StepsWidget : AppWidgetProvider() {
         }
 
         fun hasWidgets(c: Context): Boolean =
-            AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, StepsWidget::class.java)).isNotEmpty()
+            AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, StepsWidget::class.java)).isNotEmpty() || StepsWeekWidget.has(c)
 
         /** Guarda los pasos de hoy (y, si llegan, el objetivo y el peso) y repinta los widgets.
          *  En el mismo día no baja: si llega una cifra menor (lectura vieja), se queda la que había. */
-        fun save(c: Context, count: Long, goal: Int? = null, kg: Double? = null) {
+        fun save(c: Context, count: Long, goal: Int? = null, kg: Double? = null, days: org.json.JSONObject? = null) {
             val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val today = LocalDate.now().toString()
             val e = p.edit().putBoolean("busy", false)
@@ -77,6 +79,7 @@ class StepsWidget : AppWidgetProvider() {
             }
             if (goal != null && goal >= 1000) e.putInt("goal", goal)
             if (kg != null && kg in 25.0..400.0) e.putFloat("kg", kg.toFloat())
+            e.putString("days", StepsWeekWidget.mergeDays(p.getString("days", null), days, today, if (p.getString("date", "") != today) count else maxOf(count, p.getLong("count", 0))))
             e.apply()
             updateAll(c)
         }
@@ -96,6 +99,7 @@ class StepsWidget : AppWidgetProvider() {
         }
 
         fun updateAll(c: Context) {
+            StepsWeekWidget.updateAll(c)
             val m = AppWidgetManager.getInstance(c)
             val ids = m.getAppWidgetIds(ComponentName(c, StepsWidget::class.java))
             if (ids.isEmpty()) return
@@ -103,7 +107,7 @@ class StepsWidget : AppWidgetProvider() {
             for (id in ids) m.updateAppWidget(id, v)
         }
 
-        private fun fmt(n: Long): String = String.format(Locale.GERMANY, "%,d", n)   // 7342 → «7.342»
+        fun fmt(n: Long): String = String.format(Locale.GERMANY, "%,d", n)   // 7342 → «7.342»
 
         fun views(c: Context): RemoteViews {
             val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -123,21 +127,21 @@ class StepsWidget : AppWidgetProvider() {
         }
 
         // «Actualizando…», «a las 10:42» o nada si aún no hay lectura de hoy.
-        private fun timeText(p: android.content.SharedPreferences, today: Boolean): String {
+        fun timeText(p: android.content.SharedPreferences, today: Boolean): String {
             if (p.getBoolean("busy", false)) return "Actualizando…"
             val at = p.getLong("at", 0L)
             return if (today && at > 0) "a las " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(at)) else ""
         }
 
         // Con permiso «en segundo plano»: aviso al propio widget, que lee los pasos sin abrir nada. Sin él: abre la app.
-        private fun refreshIntent(c: Context, background: Boolean): PendingIntent {
+        fun refreshIntent(c: Context, background: Boolean): PendingIntent {
             if (!background) return TrackingNativePlugin.openApp(c, "steps", 23)
             val i = Intent(c, StepsWidget::class.java).setAction(ACTION_REFRESH)
             return PendingIntent.getBroadcast(c, 24, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
         /** Botón ⟳ dibujado: círculo claro y flecha circular blanca con su punta. */
-        private fun refreshIcon(): Bitmap {
+        fun refreshIcon(): Bitmap {
             val size = 96
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val cv = Canvas(bmp)
@@ -166,7 +170,7 @@ class StepsWidget : AppWidgetProvider() {
          *  v3.12.0: arco y textos van en el mismo dibujo, recortado a lo que ocupan. Así crecen juntos con el widget y
          *  quedan centrados: el número en el centro del arco y las kcal entre sus dos puntas. Antes el arco iba en un
          *  cuadrado con un hueco vacío abajo (salía subido) y los textos, de tamaño fijo, iban aparte. */
-        private fun gauge(frac: Float, count: String, sub: String, time: String): Bitmap {
+        fun gauge(frac: Float, count: String, sub: String, time: String): Bitmap {
             val k = 3f                                           // resolución: 3 px por unidad para que el texto sea nítido
             val bmp = Bitmap.createBitmap((G_W * k).toInt(), (G_H * k).toInt(), Bitmap.Config.ARGB_8888)
             val cv = Canvas(bmp)
@@ -188,7 +192,7 @@ class StepsWidget : AppWidgetProvider() {
         }
 
         // Reduce el tamaño de letra si el texto no cabe en el ancho dado.
-        private fun fitText(p: Paint, s: String, size: Float, max: Float) {
+        fun fitText(p: Paint, s: String, size: Float, max: Float) {
             p.textSize = size
             val w = p.measureText(s)
             if (w > max) p.textSize = size * max / w

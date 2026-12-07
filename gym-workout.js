@@ -45,7 +45,7 @@ function exCardHTML(ex, idx) {
       <button class="ex-name" data-act="ex-open">${window.ExerciseThumb?.byId(ex.exId) || ''}${esc(exName(ex.exId))}</button>
       <button class="icon-btn icon-btn-sm" data-act="ex-menu" aria-label="Opciones">${dotsIcon}</button>
     </div>
-    ${ex.showNotes || ex.notes ? `<textarea class="ex-notes" data-act="notes" rows="1" placeholder="Notas del ejercicio">${esc(ex.notes || '')}</textarea>` : ''}
+    ${WorkoutView.noteVisible(ex) ? `<textarea class="ex-notes" data-act="notes" rows="1" placeholder="Notas del ejercicio">${esc(ex.notes || '')}</textarea>` : ''}
     ${exExtrasHTML(ex)}
     <div class="set-head">${GymUnits.setHeadings(ex.exId)}</div>
     ${rows}
@@ -75,6 +75,8 @@ function renderWk() {
       <div style="height:120px"></div>
     </div>`;
   wkPage.el.querySelector('.page-body').scrollTop = scroll;
+  const hide = WorkoutView.pageClasses(S);
+  for (const c of ['wk-no-prev', 'wk-no-sug', 'wk-no-notes']) wkPage.el.classList.toggle(c, hide.includes(c));
 }
 function updateWkHeader() {
   if (!wkPage) return;
@@ -135,14 +137,14 @@ async function wkExMenu(ex, card) {
   const i = +card.dataset.ex;
   const lastKg = [...ex.sets].reverse().find(s => s.kg || s.ph?.kg);
   const v = await actionSheet(exName(ex.exId), [
-    { label: ex.showNotes || ex.notes ? 'Ocultar notas' : 'Añadir nota', value: 'notes' },
+    ...(WorkoutView.prefs(S).notes ? [{ label: WorkoutView.noteMenuLabel(ex), value: 'notes' }] : []),
     { label: 'Calculadora de discos', value: 'plates' }, ...(window.GymWarmup?.menuItem(ex) || []),
     ...(i > 0 ? [{ label: 'Subir', value: 'up' }] : []),
     ...(i < wkData.exercises.length - 1 ? [{ label: 'Bajar', value: 'down' }] : []),
     ...supMenuItems(i), { label: 'Reemplazar ejercicio', value: 'replace' },
     { label: 'Quitar ejercicio', value: 'remove', danger: true },
   ]);
-  if (v === 'notes') { ex.showNotes = !(ex.showNotes || ex.notes); if (!ex.showNotes) ex.notes = ''; }
+  if (v === 'notes') WorkoutView.toggleNote(ex);
   else if (v === 'plates') { plateCalc(lastKg ? (lastKg.kg || lastKg.ph.kg) : null); return; } else if (v === 'warmup') return GymWarmup.add(ex);
   else if (v === 'up' || v === 'down') { const j = v === 'up' ? i - 1 : i + 1; [wkData.exercises[i], wkData.exercises[j]] = [wkData.exercises[j], wkData.exercises[i]]; }
   else if (v === 'replace') {

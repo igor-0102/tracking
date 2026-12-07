@@ -193,7 +193,7 @@
       </details>
 
       <details class="settings-block" id="settings-training">
-        <summary><span>Entrenamiento</span><small>Descansos, sonido, barra, unidades y avisos</small></summary>
+        <summary><span>Entrenamiento</span><small>Descansos, sonido, barra, unidades, avisos y pantalla</small></summary>
         <div class="settings-content card form-card">
           <div class="field">
             <span>Descanso</span>
@@ -224,6 +224,11 @@
             <input type="checkbox" class="switch" id="set-motivation" checked disabled>
           </label>
           <p class="fine">Desactívalos para ocultar las celebraciones de peso y los mensajes de récord.</p>
+          <h3 class="links-title">Pantalla del entreno</h3>
+          <label class="field"><span>Columna «Última vez»</span><input type="checkbox" class="switch" id="set-wk-prev" checked disabled></label>
+          <label class="field"><span>Sugerencias «Hoy prueba»</span><input type="checkbox" class="switch" id="set-wk-sug" checked disabled></label>
+          <label class="field"><span>Notas de los ejercicios</span><input type="checkbox" class="switch" id="set-wk-notes" checked disabled></label>
+          <p class="fine">Apágalas para ver el entreno más limpio. No se borra nada: al encenderlas vuelve todo.</p>
           <button class="row-btn" id="set-ex-missing"><span>Fotos de los ejercicios</span><small id="set-ex-missing-n"></small></button>
         </div>
       </details>
@@ -409,6 +414,8 @@
 <script src="foods-db.js"></script>
 <script src="ranges.js"></script>
 <script src="gym-motivation.js"></script>
+<script src="workout-view.js"></script>
+<script src="workout-view-ui.js"></script>
 <script src="tracks-store.js"></script>
 <script src="app-update.js"></script>
 <script src="changelog.js"></script>
@@ -493,6 +500,8 @@
 <script src="health-import.js"></script>
 <script src="health-note.js"></script>
 <script src="health-ui.js"></script>
+<script src="health-write.js"></script>
+<script src="health-write-ui.js"></script>
 <script src="links-ui.js"></script>
 <script src="links-guide.js"></script>
 <script src="steps.js"></script>
