@@ -1,16 +1,13 @@
 /* Tracking · C54 · pasos y peso por semanas (últimos 3 meses). Lógica pura con tests.
    Semanas de lunes a domingo. weights: [{ date, kg }] ordenados por fecha. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.StepsWeight = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.StepsWeight = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
 
-  const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return iso(d); };
-  const monday = date => addDays(date, -((new Date(`${date}T12:00:00`).getDay() + 6) % 7));
+  const { addDays, monday } = IsoDate;
+
   const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
   const r1 = v => Math.round(v * 10) / 10;
 

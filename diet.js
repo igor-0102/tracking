@@ -41,7 +41,7 @@ async function dietImportBackup(d) {
   Dt.templates = up(Dt.templates, tpls);
   if (d.dietLog && typeof d.dietLog === 'object') { Dt.log = { ...Dt.log, ...d.dietLog }; await saveLog(); }
   const p = d.settings || {};
-  for (const k of ['sex', 'birth', 'age', 'activity', 'activityDetail', 'goalType', 'dietGoal']) if (p[k] != null && (S[k] == null || S[k] === '')) S[k] = p[k];
+  for (const k of ['sex', 'birth', 'age', 'activity', 'activityDetail', 'goalType', 'dietGoal']) if (p[k] != null && (S[k] == null || S[k] === '' || (k === 'dietGoal' && JSON.stringify(S[k]) === JSON.stringify(DEFAULTS.dietGoal)))) S[k] = JSON.parse(JSON.stringify(p[k]));   // dietGoal: siempre tiene uno por defecto
   dietDerive();
 }
 async function dietWipe() {

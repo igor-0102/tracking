@@ -108,13 +108,7 @@ async function exportFile() {
   } catch (e) {
     if (e && e.name === 'AbortError') return;
   }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  downloadBlob(blob, name);
   toast('Archivo descargado');
   markBackup();
 }

@@ -13,15 +13,8 @@
     for (const p of all) files.push({ name: PhotosZip.zipName(p), data: new Uint8Array(await p.blob.arrayBuffer()) });
     const blob = new Blob([PhotosZip.buildZip(files)], { type: 'application/zip' });
     const name = `tracking-fotos-${todayISO()}.zip`;
-    if (isNative()) {
-      try { await shareNativeBlob(blob, name, 'Fotos de Tracking', 'Guardar o enviar las fotos'); toast('Fotos exportadas'); }
-      catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast('No se pudieron exportar las fotos'); }
-      return;
-    }
-    const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast(`${all.length} ${all.length === 1 ? 'foto exportada' : 'fotos exportadas'}`);
+    const done = `${all.length} ${all.length === 1 ? 'foto exportada' : 'fotos exportadas'}`;
+    await exportBlob(blob, name, { title: 'Fotos de Tracking', dialogTitle: 'Guardar o enviar las fotos', shared: done, downloaded: done, failed: 'No se pudieron exportar las fotos' });
   }
 
   async function unpack(entry) {

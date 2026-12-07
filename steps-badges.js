@@ -1,16 +1,13 @@
 /* Tracking · C50 · logros de pasos: rachas, días, semanas, total y mejor mes. Lógica pura con tests.
    Cada logro: { id, icon, title, desc, got, date (cuándo se consiguió), left (lo que falta, texto) }. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.StepsBadges = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.StepsBadges = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
 
-  const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return iso(d); };
-  const monday = date => addDays(date, -((new Date(`${date}T12:00:00`).getDay() + 6) % 7));
+  const { addDays, monday } = IsoDate;
+
   const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const sorted = log => Object.entries(log || {}).map(([d, n]) => [d, Math.max(0, Number(n) || 0)]).filter(([, n]) => n > 0).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 

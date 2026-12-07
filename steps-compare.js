@@ -1,17 +1,13 @@
 /* Tracking · C48 y C49 · comparar pasos: esta semana contra la anterior y «a esta hora sueles llevar…».
    Lógica pura con tests. Semanas de lunes a domingo; el registro es S.stepsLog = { 'AAAA-MM-DD': pasos }. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.StepsCompare = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.StepsCompare = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
 
-  const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return iso(d); };
-  const dow = date => (new Date(`${date}T12:00:00`).getDay() + 6) % 7;       // 0 = lunes … 6 = domingo
-  const monday = date => addDays(date, -dow(date));
+  const { addDays, dow, monday } = IsoDate;
+
   const count = (log, date) => Math.max(0, Math.round(Number((log || {})[date]) || 0));
   const LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 

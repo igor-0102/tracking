@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.8.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 274/274 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.8.2** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -116,6 +116,15 @@ Versión actual: **3.8.1** (`sw.js`, `app.js` y `package.json`). **Necesita el A
   13.900 → 4.100 elementos. Interfaz revisada a 360 y 412 px en claro y oscuro: arreglos en Entreno (botones de arriba,
   Ejercicios, Correr, barras del Historial), Ajustes y plurales (`nOf` en `app.js`). Estilos nuevos en `styles-extra.css`.
   `npm run smoke` ahora va a 360 px y detecta botones cortados por la derecha (antes no: en móvil la página «se aleja»).
+- 3.8.2 (pedido del usuario) Limpieza y pruebas. Fallo arreglado: al importar una copia, `S.dietGoal` nunca se
+  recuperaba (siempre tiene valor por defecto; `dietImportBackup` en `diet.js`). `exercise-images.js` faltaba en `ASSETS`.
+  Nuevo `dates.js` (`IsoDate`, fechas compartidas por la lógica de pasos y el resumen semanal) y `file-export.js`
+  (`exportBlob`, `downloadBlob`, `shareNativeBlob`; antes copiado en 6 sitios). CSS: 11 reglas de clases sin usar y 15
+  propiedades pisadas quitadas (36 capturas idénticas a las de antes). Tests: `tests/assets.test.mjs` (index.html,
+  sw.js y build-www con los mismos archivos) y `tests/dates.test.mjs`; smoke: `tools/smoke-data.cjs` (copia completa
+  ida y vuelta y copias antiguas) y `tools/smoke-actions.cjs` (terminar entreno, editar/borrar/deshacer peso, «Ver más»,
+  tema). Las fotos (≈10 MB de ≈11) no se tocan: el usuario prefiere seguir viéndolas sin conexión. Lista nueva para
+  Codex: C56–C61 (pruebas y limpieza).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

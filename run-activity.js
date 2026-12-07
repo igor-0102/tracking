@@ -76,15 +76,7 @@ window.RunActivity = (() => {
   }
   async function exportGpx(t) {
     const text = Gpx.toGpx({ name: t.name, type: t.type, points: Gpx.unpack(t.points) }), name = `tracking-${t.date}-${t.type}.gpx`;
-    if (isNative()) {
-      try { await shareNativeBlob(new Blob([text], { type: 'application/gpx+xml' }), name, 'Actividad de Tracking', 'Guardar o enviar el GPX'); }
-      catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast('No se pudo exportar'); }
-      return;
-    }
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/gpx+xml' })), link = document.createElement('a');
-    link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast('GPX descargado');
+    await exportBlob(new Blob([text], { type: 'application/gpx+xml' }), name, { title: 'Actividad de Tracking', dialogTitle: 'Guardar o enviar el GPX', shared: 'GPX exportado', downloaded: 'GPX descargado' });
   }
   async function remove(t, w) {
     if (!(await ask({ title: '¿Borrar esta actividad?', message: `${w.title} · ${fmtD(F.dayMonYear, t.date)}. Se borra el entreno y su recorrido.`, ok: 'Borrar', cancel: 'Cancelar', danger: true }))) return;

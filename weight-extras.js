@@ -29,25 +29,10 @@ function weightSavedToast(kg, date, wasEdit, before) {
 }
 
 /* ---------- Exportar los pesos a Excel ---------- */
-async function shareNativeBlob(blob, name, title = 'Pesos de Tracking', dialogTitle = 'Guardar o enviar Excel') {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  const file = await nativeCall('Filesystem', 'writeFile', { path: name, data: btoa(binary), directory: 'CACHE', encoding: 'base64' });
-  await nativeCall('Share', 'share', { title, dialogTitle, files: [file.uri] });
-}
 async function exportWeightExcel() {
   if (!entries.length) return toast('No hay pesos que exportar');
   const blob = createWeightWorkbook(entries);
   const name = `tracking-pesos-${todayISO()}.xlsx`;
-  if (isNative()) {
-    try { await shareNativeBlob(blob, name); toast('Excel exportado'); }
-    catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) toast('No se pudo exportar el Excel'); }
-    return;
-  }
-  const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast('Excel descargado');
+  await exportBlob(blob, name, { title: 'Pesos de Tracking', dialogTitle: 'Guardar o enviar Excel', shared: 'Excel exportado', downloaded: 'Excel descargado', failed: 'No se pudo exportar el Excel' });
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-action="export-excel"]')) exportWeightExcel(); });

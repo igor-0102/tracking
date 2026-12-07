@@ -1,17 +1,15 @@
 /* Tracking · pasos (v3.6.0): cálculos del velocímetro de Inicio y del resumen de pasos. Lógica pura con tests.
    El registro es { 'AAAA-MM-DD': pasos } (S.stepsLog), lo llena Health Connect. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Steps = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./dates.js'));
+  else root.Steps = factory(root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (IsoDate) {
   'use strict';
+
+  const { addDays } = IsoDate;
 
   const DEFAULT_GOAL = 10000;
   const SWEEP = 240;                    // grados del arco del velocímetro (de −120° a +120°, 0° = arriba)
-  const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return iso(d); };
   // 7342 → «7.342» (siempre con punto, también con 4 cifras).
   const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const goalOf = g => (Number.isFinite(g) && g >= 1000 ? Math.round(g) : DEFAULT_GOAL);

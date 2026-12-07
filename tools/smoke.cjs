@@ -237,6 +237,13 @@ async function run() {
     const home = require('./smoke-home.cjs')({ ok, fail, checkWidth, unnamedButtons });
     await step(page, 'Inicio y pasos', () => home.homeFlow(page));
     await step(page, 'fotos de ejercicios', () => home.exercisePhotosFlow(page));
+    const acts = require('./smoke-actions.cjs')({ ok, fail, checkWidth });
+    await step(page, 'terminar entreno', () => acts.finishFlow(page));
+    await step(page, 'editar y borrar peso', () => acts.editWeightFlow(page));
+    await step(page, 'historial de peso largo', () => acts.historyMoreFlow(page));
+    await step(page, 'tema', () => acts.themeFlow(page));
+    const data = require('./smoke-data.cjs')({ ok, fail });
+    await step(page, 'copias de seguridad', () => data.dataFlow(page));
   } catch (e) {
     fail(e.message);
   } finally {
