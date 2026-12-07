@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.8.1';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -38,6 +38,7 @@ const F = {
   tip: dtf({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
 };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const nOf = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;   // 1 serie · 3 series
 const fmtD = (f, iso) => f.format(new Date(isoToIdx(iso) * DAY)).replace(/\./g, '');
 const fmtDi = (f, idx) => f.format(new Date(idx * DAY)).replace(/\./g, '');
 
@@ -429,31 +430,7 @@ function renderAverages() {
   box.innerHTML = html + '</div>';
 }
 
-function renderHistory() {
-  const box = $('#history-list');
-  if (!entries.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay registros.</p>'; return; }
-  let html = '', month = null;
-  const chev = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  for (let i = entries.length - 1; i >= 0; i--) {
-    const e = entries[i];
-    const m = e.date.slice(0, 7);
-    if (m !== month) {
-      if (month) html += '</div>';
-      const cnt = entries.filter(x => x.date.startsWith(m)).length;
-      html += `<div class="month-head"><span>${cap(fmtD(F.monYear, m + '-01'))}</span><span>${cnt}</span></div><div class="card list-wrap">`;
-      month = m;
-    }
-    const prev = entries[i - 1];
-    const diff = prev ? e.kg - prev.kg : null;
-    html += `<button class="hist-row" data-date="${e.date}">
-      <span class="hist-date">${cap(fmtD(F.wdDay, e.date))}<small>${fmtD(F.mon, e.date)}</small></span>
-      <span class="hist-kg">${fmtKg(e.kg)}</span>
-      <span class="hist-diff ${diff == null ? 'sub' : tone(diff)}">${diff == null ? '' : fmtSigned(diff)}</span>
-      ${chev}
-    </button>`;
-  }
-  box.innerHTML = html + '</div>';
-}
+/* ================= Historial de peso: weight-history.js ================= */
 
 function renderSettings() {
   const gi = $('#goal-input');
@@ -588,10 +565,6 @@ async function deleteWithUndo(date) {
   });
 }
 
-$('#history-list').addEventListener('click', e => {
-  const row = e.target.closest('.hist-row');
-  if (row) openEdit(row.dataset.date);
-});
 
 /* ================= Copias de seguridad, importar y app nativa: backup.js ================= */
 
@@ -714,9 +687,7 @@ async function init() {
     if (!S.dietGoal || !S.dietGoal.train || !S.dietGoal.rest) S.dietGoal = DEFAULTS.dietGoal;
     S.dietGoal = JSON.parse(JSON.stringify(S.dietGoal));       // copia propia: no tocar los valores por defecto
     if (!S.firstUse) { S.firstUse = todayISO(); await saveSettings(); }
-    await gymLoad();
-    await dietLoad();
-    await bodyLoad(); await window.TracksStore?.load();
+    await Promise.all([gymLoad(), dietLoad(), bodyLoad(), window.TracksStore?.load()]);   // a la vez: abre antes
     dbReady = true;
   } catch (err) {
     console.error(err);

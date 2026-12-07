@@ -242,7 +242,7 @@ async function startWorkout({ routine = null, from = null } = {}) {
 }
 async function gymStartMenu() {
   if (G.active) return openActive();
-  const items = G.routines.map(r => ({ label: r.name, sub: `${r.exercises.length} ejercicios`, value: { routine: r } }));
+  const items = G.routines.map(r => ({ label: r.name, sub: nOf(r.exercises.length, 'ejercicio'), value: { routine: r } }));
   const last = G.workouts[0];
   if (last) items.push({ label: 'Repetir último entreno', sub: `${last.title} · ${fmtWDate(last.start)}`, value: { from: last } });
   items.push({ label: 'Entreno vacío', sub: 'Añade los ejercicios sobre la marcha', value: {} });
@@ -318,7 +318,7 @@ function renderRoutines() {
     const sets = r.exercises.reduce((a, e) => a + e.sets.length, 0);
     const lastR = G.workouts.find(w => w.routineId === r.id);
     return `<div class="card routine" data-rid="${r.id}">
-      <div class="routine-head"><div><h3>${esc(r.name)}</h3><small class="sub">${r.exercises.length} ejercicios · ${sets} series${lastR ? ` · último ${fmtD(F.dayMon, localISO(lastR.start))}` : ''}</small></div>
+      <div class="routine-head"><div><h3>${esc(r.name)}</h3><small class="sub">${nOf(r.exercises.length, 'ejercicio')} · ${nOf(sets, 'serie')}${lastR ? ` · último ${fmtD(F.dayMon, localISO(lastR.start))}` : ''}</small></div>
       <button class="icon-btn icon-btn-sm" data-g="rmenu">${dotsIcon}</button></div>
       <p class="routine-ex">${r.exercises.map(e => esc(exName(e.exId))).join(' · ')}</p>
       <button class="btn btn-secondary btn-block btn-small" data-g="start">Empezar</button>
@@ -468,7 +468,7 @@ function renderGymHistory() {
     if (m !== month) { html += `<div class="month-head"><span>${cap(fmtD(F.monYear, m + '-01'))}</span></div>`; month = m; }
     html += `<button class="card wk-item" data-wid="${w.id}">
       <div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>
-      <div class="wk-item-stats"><span>⏱ ${fmtDur(w.end - w.start)}</span><span>🏋️ ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}</span><span>${wSetCount(w)} series</span></div>
+      <div class="wk-item-stats"><span>⏱ ${fmtDur(w.end - w.start)}</span><span>🏋️ ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}</span><span>${nOf(wSetCount(w), 'serie')}</span></div>
       <div class="wk-item-ex">${w.exercises.slice(0, 4).map(e => `${workSets(e.sets).length}× ${esc(exName(e.exId))}`).join('<br>')}${w.exercises.length > 4 ? `<br><span class="sub">+${w.exercises.length - 4} más</span>` : ''}</div>
     </button>`;
   }

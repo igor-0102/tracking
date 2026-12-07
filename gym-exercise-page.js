@@ -63,7 +63,7 @@ async function exMerge(ex) {
   toast('Ejercicios fusionados');
 }
 async function exDelete(ex, used) {
-  const ok = await ask({ title: `¿Borrar «${ex.name}»?`, message: used ? `Se quitará de ${used} entrenos y de tus rutinas. Si es un duplicado, mejor usa «Fusionar».` : 'Se quitará también de tus rutinas.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
+  const ok = await ask({ title: `¿Borrar «${ex.name}»?`, message: used ? `Se quitará de ${nOf(used, 'entreno')} y de tus rutinas. Si es un duplicado, mejor usa «Fusionar».` : 'Se quitará también de tus rutinas.', ok: 'Borrar', cancel: 'Cancelar', danger: true });
   if (!ok) return;
   await deleteExercise(ex.id);
   popLayer();

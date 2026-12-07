@@ -1,5 +1,5 @@
-/* Tracking · v3.8.0 · estilos de lo nuevo de pasos (C48–C55) y del resumen semanal de Inicio.
-   Aparte de styles.css, que ya pasa de 800 líneas. */
+/* Tracking · estilos añadidos desde v3.8.0 (styles.css ya pasa de 800 líneas: lo nuevo va aquí).
+   Secciones: pasos (C48–C55), resumen semanal de Inicio y pulido de interfaz (3.8.1). */
 
 /* C48 / C54 · barras dobles, línea de peso y leyenda */
 .stw-prev { fill: var(--muted); opacity: .45; }
@@ -56,3 +56,22 @@
 /* Etiquetas del eje pegadas a los bordes (el CSS de .st-axis centra y cortaba «23h» o la fecha). */
 .st-axis.st-start { text-anchor: start; }
 .st-axis.st-end { text-anchor: end; }
+
+/* ---------- 3.8.1 · pulido de interfaz ---------- */
+/* Entreno → Historial: en móviles estrechos, una fecha sí y otra no bajo las barras (antes se montaban). */
+@media (max-width: 400px) { .bar-col:nth-child(even) span { visibility: hidden; } }
+/* Ajustes: los botones de valor («20 kg», «1:30») nunca se parten y los selectores caben en 360 px. */
+.pill-btn { white-space: nowrap; flex: none; }
+.field > .seg { flex: none; max-width: 62%; }
+@media (max-width: 380px) {
+  .field > .seg-small button { padding: 0 7px; font-size: 12.5px; }
+  .field > span:first-child { min-width: 0; }
+}
+/* Entreno → Ejercicios: el grupo muscular debajo del nombre y «26 veces» en una línea. */
+#ex-list .hist-date { min-width: 0; overflow-wrap: anywhere; }
+#ex-list .hist-date small { display: block; margin-left: 0; }
+#ex-list .hist-row > .sub { white-space: nowrap; flex: none; }
+/* Entreno → Correr: los tipos de actividad caben en 360 px («Senderismo» se cortaba). */
+#run-type { display: flex; }
+#run-type button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { #run-type button { font-size: 12px; } }

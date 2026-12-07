@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.8.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 274/274 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.8.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.7.0** para el widget de pasos y los pasos por horas (`ApkVersion.MIN_NATIVE` = 3.7.0, la app avisa en Inicio). Tests: `npm test` → 274/274 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -109,8 +109,13 @@ Versión actual: **3.8.0** (`sw.js`, `app.js` y `package.json`). **Necesita el A
 - 3.8.0 (pedido del usuario) Claude hizo las tareas de Codex C48–C55 (pasos: semana contra la anterior, «a esta hora
   sueles llevar…», logros, objetivo inteligente, calendario → horas, resumen de los lunes en Inicio, pasos y peso por
   semanas, accesibilidad). Archivos nuevos `steps-compare.js`, `steps-badges.js`, `steps-goal.js`, `week-summary.js`,
-  `steps-weight.js` (con tests) y sus pantallas; estilos nuevos en `steps.css`. No necesita APK nuevo. Codex sin tareas.
-  Siguiente (pedido del usuario): 3.8.1 con arranque más rápido y pulido de la interfaz.
+  `steps-weight.js` (con tests) y sus pantallas; estilos nuevos en `styles-extra.css` (antes `steps.css`). No necesita APK nuevo. Codex sin tareas.
+- 3.8.1 (pedido del usuario) Arranque más rápido y pulido sin cambiar el diseño: historial de peso por tandas de ~120
+  (`weight-history.js`, sale de `app.js`; «Ver más»), cargas de la base a la vez en `init`, caché del service worker abierta una vez,
+  miniaturas de fotos con `loading="lazy"`. Con 1.500 pesos y 700 entrenos (CPU ×4): `renderAll` 143 → 62 ms y
+  13.900 → 4.100 elementos. Interfaz revisada a 360 y 412 px en claro y oscuro: arreglos en Entreno (botones de arriba,
+  Ejercicios, Correr, barras del Historial), Ajustes y plurales (`nOf` en `app.js`). Estilos nuevos en `styles-extra.css`.
+  `npm run smoke` ahora va a 360 px y detecta botones cortados por la derecha (antes no: en móvil la página «se aleja»).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

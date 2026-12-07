@@ -1,11 +1,11 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.8.0';
+const VERSION = 'tracking-3.8.1';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './steps.css',
+  './styles-extra.css',
   './weight-chart.js',
   './exercise-bank.js',
   './exercise-bank-match.js',
@@ -69,6 +69,7 @@ const ASSETS = [
   './changelog-ui.js',
   './app.js',
   './backup.js',
+  './weight-history.js',
   './settings-blocks.js',
   './info-hints-data.js',
   './info-hints.js',
@@ -187,12 +188,16 @@ async function tile(req) {
   return res;
 }
 
+// v3.8.1: la caché de la app se abre una sola vez (antes, una vez por cada uno de los ~130 archivos al abrir).
+let appCacheP = null;
+const appCache = () => (appCacheP ||= caches.open(VERSION));
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method === 'GET' && new URL(req.url).hostname === 'tile.openstreetmap.org') { e.respondWith(tile(req)); return; }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
-    const cache = await caches.open(VERSION);
+    const cache = await appCache();
     if (req.mode === 'navigate') {
       return (await cache.match('./index.html')) || fetch(req);
     }

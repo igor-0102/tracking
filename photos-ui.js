@@ -24,7 +24,7 @@
       gallery.innerHTML = photos.length ? photos.map(group => {
         const thumbs = group.photos.map(photo => {
           const url = URL.createObjectURL(photo.blob); galleryUrls.push(url);
-          return `<button class="photo-thumb" data-photo-id="${esc(photo.id)}" aria-label="Ver foto de ${postureName(photo.posture)} del ${fmtD(F.dayMonYear, photo.date)}"><img src="${url}" alt="${postureName(photo.posture)} · ${fmtD(F.dayMonYear, photo.date)}"><span>${photo.folder ? '📁 ' : ''}${postureName(photo.posture)}</span></button>`;
+          return `<button class="photo-thumb" data-photo-id="${esc(photo.id)}" aria-label="Ver foto de ${postureName(photo.posture)} del ${fmtD(F.dayMonYear, photo.date)}"><img src="${url}" alt="${postureName(photo.posture)} · ${fmtD(F.dayMonYear, photo.date)}" loading="lazy" decoding="async"><span>${photo.folder ? '📁 ' : ''}${postureName(photo.posture)}</span></button>`;
         }).join('');
         return `<div class="photos-day"><h3>${cap(fmtD(F.wdDayMon, group.date))} ${group.date.slice(0, 4)}</h3><div class="photos-grid">${thumbs}</div><p class="fine photos-day-summary">${weightText(group.date)}</p></div>`;
       }).join('') : '<p class="fine center">Tus fotos aparecerán aquí, ordenadas por fecha.</p>';

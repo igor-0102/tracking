@@ -248,7 +248,7 @@ async function showSummary(w, prs, restByEx) {
       </div>${window.GymPortability?.buttonHTML(w.id) || ''}
       ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}
       <h3 class="section-title">Ejercicios</h3>
-      <div class="card list-wrap">${w.exercises.map(e => `<div class="pr-row"><span>${esc(exName(e.exId))}<small>${workSets(e.sets).length} series · mejor ${esc(fmtSet(bestSet(e.sets)))}</small></span></div>`).join('')}</div>
+      <div class="card list-wrap">${w.exercises.map(e => `<div class="pr-row"><span>${esc(exName(e.exId))}<small>${nOf(workSets(e.sets).length, 'serie')} · mejor ${esc(fmtSet(bestSet(e.sets)))}</small></span></div>`).join('')}</div>
     </div>`;
   pg.el.querySelector('[data-x]').onclick = () => popLayer();
   // ¿Actualizar la rutina?

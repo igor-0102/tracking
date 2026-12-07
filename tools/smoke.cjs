@@ -43,9 +43,24 @@ async function alive(page) {
   return answer === 'ok';
 }
 
+// v3.8.1: botones o textos que se salen de la pantalla aunque la página no se haga más ancha (antes no se veía).
+// No cuenta lo que está dentro de una fila que se desliza de lado (overflow-x auto o scroll), que es a propósito.
+function cutOff(page) {
+  return page.evaluate(W => [...document.querySelectorAll('button, a, input, .seg, h1, h2, h3')].filter(el => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.right <= W + 1 || r.left >= W) return false;
+    if (getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden], .sheet:not(.open), .page:not(.open)')) return false;
+    for (let p = el.parentElement; p; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowX)) return false;
+    return true;
+  }).slice(0, 3).map(el => `${el.tagName.toLowerCase()} «${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24)}»`), page.viewportSize().width);
+}
+
 async function checkWidth(page, where) {
-  const [doc, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
-  if (doc > screen) fail(`${where}: la página mide ${doc}px y la pantalla ${screen}px (se sale por la derecha)`);
+  // Ancho de la pantalla según Playwright: en móvil innerWidth crece si algo se sale (la página «se aleja»).
+  const screen = page.viewportSize().width, doc = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (doc > screen) return fail(`${where}: la página mide ${doc}px y la pantalla ${screen}px (se sale por la derecha)`);
+  const cut = await cutOff(page);
+  if (cut.length) fail(`${where}: se corta por la derecha: ${cut.join(' · ')}`);
   else ok(`${where}: cabe en la pantalla`);
 }
 
@@ -194,7 +209,8 @@ async function run() {
   const gpxPath = csvPath.replace(/\.csv$/, '.gpx');
   fs.writeFileSync(gpxPath, gpxSample());
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  // v3.8.1: a 360 px, el móvil estrecho más común: si cabe aquí, cabe en los más anchos.
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await serve(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => fail(`error en la página: ${e.message}`));
