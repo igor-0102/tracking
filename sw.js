@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.11.1';
+const VERSION = 'tracking-3.12.0';
 const ASSETS = [
   './',
   './index.html',
@@ -72,6 +72,30 @@ const ASSETS = [
   './app-update.js',
   './changelog.js',
   './changelog-ui.js',
+  './csv.js',
+  './weight-trend.js',
+  './water.js',
+  './water-ui.js',
+  './shop-marks.js',
+  './diet-shopping.js',
+  './diet-week.js',
+  './diet-week-ui.js',
+  './diet-export.js',
+  './routine-duration.js',
+  './muscle-week.js',
+  './deload.js',
+  './deload-ui.js',
+  './gym-month.js',
+  './gym-month-ui.js',
+  './body-fat.js',
+  './body-fat-ui.js',
+  './weight-badges.js',
+  './weight-cards-ui.js',
+  './backup-nudge.js',
+  './backup-nudge-ui.js',
+  './storage-size.js',
+  './storage-ui.js',
+  './backup-summary.js',
   './app.js',
   './file-export.js',
   './backup.js',

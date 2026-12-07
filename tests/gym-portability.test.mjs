@@ -9,7 +9,8 @@ const IsoDate = createRequire(import.meta.url)('../dates.js');
 
 const source = await readFile(new URL('../gym-portability.js', import.meta.url), 'utf8');
 const styleSource = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
-const context = vm.createContext({ window: { IsoDate }, document: { addEventListener() {} },
+const Csv = createRequire(import.meta.url)('../csv.js');
+const context = vm.createContext({ window: { IsoDate, Csv }, document: { addEventListener() {} },
   showSummary() {}, renderDetail() {}, G: { workouts: [], exercises: [] } });
 const originalSummary = context.showSummary;
 const originalDetail = context.renderDetail;

@@ -75,3 +75,94 @@
 #run-type { display: flex; }
 #run-type button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { #run-type button { font-size: 12px; } }
+
+/* C64 · «Mejor día» tocable en la página de pasos: tarjeta-botón del mismo aspecto que las demás. */
+.stat-btn { display: block; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stat-btn:active { transform: scale(.98); }
+
+/* C65 · Vista «Año» de pasos: los meses que aún no han llegado, atenuados y sin tocar. */
+.cal-year-month:disabled { opacity: .38; cursor: default; }
+
+/* C68 · Agua del día. */
+.water-card .card-head { margin-bottom: 0; }
+.water-card .progress { margin: 10px 0 6px; }
+.water-card .progress > div { background: linear-gradient(90deg, #5ac8fa, #2f8cff); }
+.water-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; }
+.stepper button:disabled { opacity: .35; }
+
+/* C69 · Lista de la compra: tachar lo comprado. */
+.shop-head { margin: 14px 4px 6px; }
+.shop-row span { flex-direction: row !important; align-items: center; gap: 10px; }
+.shop-check { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); font-style: normal; font-size: 13px; color: #fff; }
+.shop-row.done .shop-check { background: var(--good, #34c759); border-color: transparent; }
+
+/* C70 · Resumen de la semana de dieta. */
+.diet-week { margin: 8px 0 0; }
+
+/* C73 · Zona orientativa de 10–20 series: gris neutro (sin colores de «bien/mal»). */
+.mg-zone { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+
+/* C74 · Semana de descarga. */
+.deload-card { margin-top: 14px; }
+.deload-card .sub { margin: 0 0 10px; }
+
+/* C76–C77 · Grasa corporal estimada y cintura ÷ estatura (Peso → Medidas). */
+.bf-card { margin-top: 12px; }
+.bf-val { font-size: 20px; font-variant-numeric: tabular-nums; }
+.bf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 600; }
+#measure-list > .card + .card, #measure-list > .bf-card + .card { margin-top: 12px; }
+
+/* C78–C79 · Peso → Resumen: tu semana de peso e hitos. */
+#pace > .card + .card { margin-top: 12px; }
+.wk-weight .card-head b { font-size: 15px; text-align: right; }
+.wk-badges .badge-list { margin: 4px 0 0; }
+
+/* C80 · Aviso de copia de seguridad en Inicio. */
+.backup-nudge { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 12px 12px 14px; }
+.bn-ico { font-size: 24px; }
+.bn-text b { display: block; }
+.bn-text small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; margin-top: 2px; }
+.bn-go { grid-column: 2 / 4; justify-self: start; margin-top: 6px; }
+#storage-info:empty { display: none; }
+
+/* v3.12.0 · Calendario de entrenos: con el botón ⤢ a la derecha, el título del mes (o el año) quedaba corrido a la
+   izquierda. Rejilla simétrica: ‹ y un hueco a la izquierda, › y ⤢ a la derecha, título justo en el centro. */
+.cal-month-head:has([data-cal-full]), .cal-year-head:has([data-cal-full]) { display: grid; grid-template-columns: 40px 40px minmax(0, 1fr) 40px 40px; align-items: center; justify-items: center; gap: 0; }
+.cal-month-head:has([data-cal-full]) > :first-child, .cal-year-head:has([data-cal-full]) > :first-child { grid-column: 1; }
+.cal-month-head:has([data-cal-full]) > .cal-month-title, .cal-year-head:has([data-cal-full]) > h2 { grid-column: 3; width: 100%; }
+.cal-month-head:has([data-cal-full]) > [data-cal-full], .cal-year-head:has([data-cal-full]) > [data-cal-full] { grid-column: 5; }
+
+/* v3.12.0 · Ajustes (Perfil, Objetivo de la dieta) y resúmenes de carrera: si una etiqueta ocupa dos líneas, las dos
+   cifras de la fila quedaban a distinta altura. Ahora la cifra va siempre abajo, alineada con la de al lado. */
+.pf-result > div { justify-content: space-between; gap: 2px; }
+.storage-protect { margin-top: 8px; }
+
+/* v3.12.0 · Cifras dentro de una tarjeta (Última vez de una rutina, Análisis del ejercicio): quedaban metidas 12 px
+   respecto al título de la tarjeta. Ahora empiezan en el mismo borde. */
+.card .stats > .stat:not(.card) { padding-left: 0; padding-right: 0; }
+
+/* Lista de la compra: el ✓ verde se veía tachado y apagado; solo se tacha el texto. */
+.shop-name { font-style: normal; }
+.shop-row.done .shop-name, .shop-row.done b { text-decoration: line-through; opacity: .5; }
+
+/* v3.12.0 · Calendario de pasos: el ✓ de los días cumplidos empujaba el número a la izquierda. Ahora va encima, a la
+   derecha, sin mover el número, que queda centrado como los demás días. La leyenda, separada de la tarjeta. */
+.cal-d b:has(.stc-ok) { position: relative; }
+.cal-d .stc-ok { position: absolute; left: 100%; top: -2px; margin-left: 1px; }
+.cal-card + .stc-legend, .cal-year-card + .stc-legend { margin-top: 10px; }
+.val-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* v3.12.0 · Añadir peso: el número se centraba en una caja de 220 px y «kg» quedaba lejos, a la derecha: el conjunto
+   no se veía centrado. Ahora la caja mide lo que el número (navegadores modernos) y «kg» va pegado a él. */
+@supports (field-sizing: content) {
+  .weight-input input { field-sizing: content; width: auto; min-width: 2.5ch; }
+}
+
+.cal-month-head:has([data-cal-full]) > .icon-btn-sm, .cal-year-head:has([data-cal-full]) > .icon-btn-sm { width: 40px; }
+.cal-month-head:has([data-cal-full]) > .cal-month-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+
+/* v3.12.0 · Inicio: en «Tu semana pasada» la etiqueta no se parte («Mejor marca») y el valor largo se reparte a la
+   derecha; la ✕ del aviso de copia va arriba, alineada con el título. */
+.ws-list li > span { white-space: nowrap; flex: none; }
+.ws-list li > b { text-align: right; min-width: 0; }
+.backup-nudge [data-bn-hide] { align-self: start; margin-top: -4px; }

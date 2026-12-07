@@ -34,6 +34,7 @@
       try { status = await call('status'); }
       catch (error) { console.warn('Health Connect:', error); status = null; }
     }
+    for (const [d, r] of hoursCache) if (!r) hoursCache.delete(d);   // C66: tras conectar o cambiar permisos, se vuelven a pedir
     const box = document.getElementById('health-box');
     if (box) { box.innerHTML = boxHTML(); showOrigin(); }
     renderSteps();
@@ -142,16 +143,21 @@
   }
 
   // v3.7.0 · pasos de un día hora a hora y de qué apps vienen (APK 3.7.0). null si no se puede.
+  // C66 · Los días pasados se recuerdan hasta volver a abrir la app, también los que dieron null (sin APK 3.7.0 o
+  // sin datos): así no se vuelven a pedir cada vez que se pinta Inicio. Hoy siempre se pide de nuevo.
   const hoursCache = new Map();
   async function hours(date) {
     const st = steps();
     if (!st.available || !st.connected || !st.enabled) return null;
-    if (date !== todayISO() && hoursCache.has(date)) return hoursCache.get(date);
+    const past = date !== todayISO();
+    if (past && hoursCache.has(date)) return hoursCache.get(date);
+    let out = null;
     try {
       const r = await call('hours', { date });
-      if (r && Array.isArray(r.hours)) { hoursCache.set(date, r); return r; }
+      if (r && Array.isArray(r.hours)) out = r;
     } catch (error) { console.warn('Health Connect, pasos por horas (necesita el APK 3.7.0):', error); }
-    return null;
+    if (past) hoursCache.set(date, out);
+    return out;
   }
 
   document.addEventListener('click', e => {

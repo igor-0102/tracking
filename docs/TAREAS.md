@@ -7,6 +7,12 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.12.0 (APK 3.12.0, se instala desde Ajustes → «Buscar actualizaciones»): widget de pasos centrado (número en el
+  centro del arco, kcal entre sus puntas, ⟳ sin pisar el arco), también al cambiarle el tamaño.
+- [?] v3.12.0: Dieta → Agua y resumen de la semana; lista de la compra tachando; Ajustes → «Exportar dieta (CSV)»,
+  espacio usado y «Proteger mis datos»; importar una copia (resumen antes de importar).
+- [?] v3.12.0: Entreno → duración de rutinas, «Resumen de …» del mes y compartirlo; Peso → Medidas (grasa estimada) y
+  Resumen (Hitos, Tu semana de peso); aviso de copia en Inicio.
 - [?] Notificación del entreno con botón «Hecha» (Android, APK 2.5.2).
 - [?] v2.9.0: widget nuevo, solo el botón «＋ Añadir peso» (necesita el APK 2.9.0; quita y vuelve a poner el widget).
 - [?] Recordatorio diario para pesarse (Ajustes → Peso).
@@ -49,9 +55,9 @@ Leer antes `CLAUDE.md` → «Codex (becario): cómo trabaja». **Una tarea por e
 y `npm run smoke`; GitHub lo repite en la PR y debe salir en verde. Si una tarea es grande, entrega una parte que funcione
 sola (por ejemplo C19a y luego C19b) y explica en la PR qué falta.
 
-**➡ Siguiente tarea de Codex: C62** (lista «Pasos: pulido», más abajo); después C68–C83 (lista nueva de dieta, entreno,
-peso y fiabilidad).
+**➡ Codex no tiene tareas pendientes ahora** (C62–C83 las hizo Claude en v3.12.0). Claude preparará una lista nueva.
 Una PR por tarea, en orden.
+(Hechas en v3.12.0 por Claude: C62–C83.)
 (Hechas en v3.11.1 por Claude: C56–C61.)
 (Hechas en v3.8.0 por Claude: C48–C55.)
 (Hechas en v3.7.0 por Claude: C39–C47.)
@@ -453,25 +459,25 @@ Parten de v3.9.0. **Después de C56–C61**, en orden, una PR por tarea. Reutili
 `refresh`), `StepsBadges`, `StepsInsightsUI`, `HealthUI.hours`. Los pasos viven en `S.stepsLog` y el objetivo en
 `S.stepsGoal`: **no cambies su formato**. Nada de la parte nativa (el widget lo lleva Claude).
 
-- [ ] **C62 · «Media 7 días» sin engañar.** `Steps.stats` hace la media solo de los días con pasos: con 2 días de datos
+- [x] **C62 · «Media 7 días» sin engañar.** `Steps.stats` hace la media solo de los días con pasos: con 2 días de datos
   sale la media de 2 y pone «Media 7 días». Que `stats` devuelva también cuántos días usó (`avg7Days`, `avg30Days`) y la
   tarjeta diga «sin contar hoy · de 4 días con datos» cuando sean menos de 7 (o de 30). Tests en `tests/steps.test.mjs`
   (sin datos, 2 días, 7 días, días con 0).
-- [ ] **C63 · Racha más larga.** En la tarjeta «Racha» de la página de pasos, debajo: «Tu mejor racha: 23 días» (si es
+- [x] **C63 · Racha más larga.** En la tarjeta «Racha» de la página de pasos, debajo: «Tu mejor racha: 23 días» (si es
   mayor que la actual). Saca la mejor racha de `StepsBadges` (`streakInfo` ya la calcula: expórtala, no la copies).
   Tests: racha con un hueco, racha que acaba hoy, sin datos.
-- [ ] **C64 · «Mejor día» tocable.** En la página de pasos, tocar la tarjeta «Mejor día» abre ese día por horas
+- [x] **C64 · «Mejor día» tocable.** En la página de pasos, tocar la tarjeta «Mejor día» abre ese día por horas
   (`StepsPage.openDay(fecha)`, sin copiar código). Que sea un botón de verdad (44 px, `aria-label`
   «Ver el mejor día por horas»). Sin datos por horas (sin APK 3.7.0) sigue funcionando: la tarjeta «Por horas» ya lo explica.
-- [ ] **C65 · Calendario por años: meses futuros sin tocar.** En `steps-calendar-ui.js`, vista «Año» del año actual:
+- [x] **C65 · Calendario por años: meses futuros sin tocar.** En `steps-calendar-ui.js`, vista «Año» del año actual:
   los meses que aún no han llegado salen atenuados y no se pueden tocar (`disabled`), igual que la flecha «›» del mes
   (v3.9.0 ya no deja pasar del mes actual; reutiliza su `isNow`).
-- [ ] **C66 · «A esta hora sueles llevar…» sin lecturas de más.** Hoy, cada vez que se pinta Inicio, `StepsInsightsUI.pace`
+- [x] **C66 · «A esta hora sueles llevar…» sin lecturas de más.** Hoy, cada vez que se pinta Inicio, `StepsInsightsUI.pace`
   pide 7 días por horas; los días que fallan (sin APK 3.7.0 o sin datos) no se guardan y se vuelven a pedir. Guardar en
   memoria el resultado de `pace` por fecha y hora (se recalcula al cambiar la hora o los pasos de hoy) y en `HealthUI.hours`
   recordar también los días pasados que devolvieron `null` hasta que se vuelva a abrir la app. Explica en la PR cómo lo
   has probado (con `window.__healthMock`).
-- [ ] **C67 · Inicio: el lector de pantalla lee el «A esta hora…».** El velocímetro de Inicio es un botón con
+- [x] **C67 · Inicio: el lector de pantalla lee el «A esta hora…».** El velocímetro de Inicio es un botón con
   `aria-label` y tapa la línea «A esta hora sueles llevar…». Cuando la línea se rellene, añadirla al `aria-label` del botón
   (sin repetirla si se pinta otra vez). Comprueba que `npm run smoke` sigue en verde.
 
@@ -484,68 +490,68 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 `tools/smoke-data.cjs` que va y vuelve en la copia.
 
 #### Dieta
-- [ ] **C68 · Agua del día.** Tarjeta pequeña en Dieta debajo de «Dieta cumplida»: vasos de 250 ml con ＋ y −, y
+- [x] **C68 · Agua del día.** Tarjeta pequeña en Dieta debajo de «Dieta cumplida»: vasos de 250 ml con ＋ y −, y
   objetivo de 35 ml por kg de peso (redondeado a vasos; sin peso, 8 vasos). Guardar en `S.waterLog` (`{ 'AAAA-MM-DD': vasos }`,
   solo los últimos 90 días). Lógica pura `water.js` (objetivo, recorte a 90 días, racha de días cumplidos) con tests.
   Interfaz en `water-ui.js`; en `diet.js` solo una línea en `renderDietTab`.
-- [ ] **C69 · Marcar lo comprado en la lista de la compra.** En `openShopping` (`diet.js`), tocar una fila la tacha (✓) y
+- [x] **C69 · Marcar lo comprado en la lista de la compra.** En `openShopping` (`diet.js`), tocar una fila la tacha (✓) y
   la manda al final; «Desmarcar todo» arriba. Guardar las marcas en `S.shopDone` por dieta (`{ [dietId]: [claves] }`) y
   borrarlas al cambiar los días o las opciones elegidas. «Copiar lista» copia solo lo que falta. Como `diet.js` no puede
   crecer, saca `openShopping` entero a `diet-shopping.js` (mismo comportamiento) y añade ahí lo nuevo.
-- [ ] **C70 · Resumen de la semana de dieta.** En Dieta, bajo la tira de 7 días: «Esta semana: 5 de 6 días cumplidos ·
+- [x] **C70 · Resumen de la semana de dieta.** En Dieta, bajo la tira de 7 días: «Esta semana: 5 de 6 días cumplidos ·
   +650 kcal extra · ≈ −0,4 kg previstos». Usa `Dt.log` y `Nutri.weeklyChangeKg`. Lógica pura `diet-week.js` (semana de
   lunes a hoy, días marcados, extra total, cambio previsto) con tests: semana vacía, solo días ✓, días ✗ con y sin extra.
-- [ ] **C71 · Exportar el registro de dieta a CSV.** Ajustes → Copias de seguridad → «Exportar dieta (CSV)»: una fila
+- [x] **C71 · Exportar el registro de dieta a CSV.** Ajustes → Copias de seguridad → «Exportar dieta (CSV)»: una fila
   por día marcado (fecha, cumplida sí/no, kcal extra, kcal de la dieta de ese día si se guardó). Reutiliza `cell` de
   `gym-portability.js` (sácalo a un sitio compartido, con su protección contra fórmulas) y `exportBlob` de `file-export.js`.
 
 #### Entreno
-- [ ] **C72 · Duración estimada de cada rutina.** En Entreno → Rutinas, debajo del nombre: «≈ 55 min» con la media de
+- [x] **C72 · Duración estimada de cada rutina.** En Entreno → Rutinas, debajo del nombre: «≈ 55 min» con la media de
   las 3 últimas veces que la hiciste (de `G.workouts`, `start` y `end`); sin historial, nada. Lógica pura
   `routine-duration.js` con tests (sin datos, una vez, entrenos de más de 4 h que se descartan por olvido de «Terminar»).
-- [ ] **C73 · Series por músculo esta semana, con rango orientativo.** Tarjeta en Entreno → Historial: barras de series
+- [x] **C73 · Series por músculo esta semana, con rango orientativo.** Tarjeta en Entreno → Historial: barras de series
   efectivas por grupo muscular de lunes a hoy (`GymCalc.setsByMuscle`, sin copiarla), con una zona marcada de 10 a 20
   series y el texto «Orientativo: entre 10 y 20 series por semana suele bastar para progresar». Sin colores de
   «bien/mal», solo información. Tests de la parte pura (semana de lunes a hoy, calentamientos fuera).
-- [ ] **C74 · Aviso de semana de descarga.** Si llevas 6 semanas o más entrenando seguido (`GymCalc.streakWeeks`) y 3
+- [x] **C74 · Aviso de semana de descarga.** Si llevas 6 semanas o más entrenando seguido (`GymCalc.streakWeeks`) y 3
   ejercicios o más estancados (`Plateau`), una tarjeta en Entreno: «Llevas 7 semanas seguidas y 3 ejercicios sin mejorar.
   Una semana más suave (mitad de series, mismo peso) suele ayudar». Botón «Ahora no» que la esconde 21 días
   (`S.deloadHideUntil`). Lógica pura `deload.js` con tests. Respeta el interruptor de avisos de progreso de Ajustes (C10d).
-- [ ] **C75 · Resumen del mes de entreno.** En Historial, al tocar el nombre del mes del calendario: entrenos, horas,
+- [x] **C75 · Resumen del mes de entreno.** En Historial, al tocar el nombre del mes del calendario: entrenos, horas,
   series, volumen total, récords del mes (de `ExerciseRecords`) y comparación con el mes anterior, con «Compartir» como
   el resumen de un entreno (C10a; texto, sin notas privadas). Lógica pura `gym-month.js` con tests.
 
 #### Peso y cuerpo
-- [ ] **C76 · % de grasa estimado con la cinta métrica.** En Peso → Medidas, si hay estatura, sexo, cintura y cuello (y
+- [x] **C76 · % de grasa estimado con la cinta métrica.** En Peso → Medidas, si hay estatura, sexo, cintura y cuello (y
   cadera en mujeres): tarjeta «Grasa corporal estimada ≈ 18 %» con la fórmula de la Marina de EE. UU. y su evolución en
   las últimas medidas. Texto claro: «Es una estimación (±3–4 %); sirve para ver la tendencia». Lógica pura `body-fat.js`
   con tests (hombre, mujer, faltan datos, valores imposibles → nada).
-- [ ] **C77 · Cintura/estatura.** En la misma tarjeta: cintura ÷ estatura con la guía «por debajo de 0,5 suele ser
+- [x] **C77 · Cintura/estatura.** En la misma tarjeta: cintura ÷ estatura con la guía «por debajo de 0,5 suele ser
   saludable» y la flecha de cómo ha cambiado. En `body-fat.js` con tests. Sin juicios: frases neutras.
-- [ ] **C78 · Hitos de peso.** Insignias como las de pasos (`StepsBadges` como modelo, sin copiar su código de pasos):
+- [x] **C78 · Hitos de peso.** Insignias como las de pasos (`StepsBadges` como modelo, sin copiar su código de pasos):
   primer kg, cada 5 kg hacia el objetivo, mitad del camino, 30 días seguidos pesándote, 100 pesos apuntados. Se ven en
   Peso → Resumen bajo el objetivo (solo las 3 últimas y «Ver todas»). Lógica pura `weight-badges.js` con tests. Funciona
   igual si el objetivo es subir de peso.
-- [ ] **C79 · «Tu semana de peso».** Tarjeta en Peso → Resumen: media de esta semana contra la anterior («−0,3 kg de
+- [x] **C79 · «Tu semana de peso».** Tarjeta en Peso → Resumen: media de esta semana contra la anterior («−0,3 kg de
   media») y una línea que explique que el peso de un día sube y baja por agua y sal, y que la media es lo que cuenta.
   Lógica pura `weight-week.js` (semanas de lunes a domingo, semanas con menos de 3 pesos no cuentan) con tests.
 
 #### Fiabilidad y datos
-- [ ] **C80 · Aviso de copia de seguridad.** Si `S.lastBackup` tiene más de 30 días (o nunca) y hay más de 20 pesos o 5
+- [x] **C80 · Aviso de copia de seguridad.** Si `S.lastBackup` tiene más de 30 días (o nunca) y hay más de 20 pesos o 5
   entrenos: aviso suave en Inicio «Hace 34 días que no guardas una copia» con «Exportar ahora» (llama a `exportFile`) y ✕
   que lo esconde 14 días (`S.backupNudgeHide`). En la app de Android con copia automática activa, el texto dice que la
   automática existe pero que conviene tener una fuera del móvil. Lógica pura `backup-nudge.js` con tests (mismo patrón
   que `weigh-nudge.js`).
-- [ ] **C81 · Espacio usado y almacenamiento protegido.** Ajustes → Copias de seguridad: «Espacio usado: 14 MB (fotos
+- [x] **C81 · Espacio usado y almacenamiento protegido.** Ajustes → Copias de seguridad: «Espacio usado: 14 MB (fotos
   11 MB)» con `navigator.storage.estimate()` y si el navegador ha concedido el almacenamiento persistente
   (`navigator.storage.persisted()`): «Protegido: el móvil no borrará tus datos para hacer sitio» o, si no, un botón
   «Proteger» que lo vuelva a pedir. Sin esas funciones (navegadores viejos) no se enseña nada. Interfaz en `storage-ui.js`;
   la parte que formatea los tamaños, pura y con tests.
-- [ ] **C82 · Revisión de la copia antes de importar.** Al elegir un archivo en «Importar copia», antes de tocar nada:
+- [x] **C82 · Revisión de la copia antes de importar.** Al elegir un archivo en «Importar copia», antes de tocar nada:
   «Esta copia es del 12/11/2026 y tiene 262 pesos, 11 entrenos, 3 dietas, 20 días de pasos y 8 medidas. Se suman a lo que
   ya tienes (no se borra nada)». Botones «Importar» y «Cancelar». Lógica pura `backup-summary.js` (cuenta lo que trae
   una copia, también de versiones 1.x y 2.x) con tests; en `backup.js` solo la llamada.
-- [ ] **C83 · Sacar de `app.js` el cálculo de la tendencia de peso.** Mover a `weight-trend.js` (lógica pura, con tests)
+- [x] **C83 · Sacar de `app.js` el cálculo de la tendencia de peso.** Mover a `weight-trend.js` (lógica pura, con tests)
   el ritmo de las últimas 4 semanas y `goalProjection` (cuándo llegarías al objetivo), dejando en `app.js` solo la
   pintura. **No cambia nada de lo que se ve**: haz capturas de Peso → Resumen antes y después y deben salir iguales. Tests: bajando,
   subiendo, estable, objetivo alcanzado, más de 3 años y sin datos. `app.js` debe quedar más corto que ahora.
@@ -575,6 +581,15 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.12.0 (pedido del usuario, 2026-12-07)
+- [x] C62–C83 hechas por Claude (pasos, dieta, entreno, peso y fiabilidad). Diferencias con lo pedido: C75 se abre con
+  el botón «Resumen de …» bajo el calendario (tocar el título del mes ya abría la vista por años de C17); C73 ya existía
+  en parte: se sacó el cálculo a `muscle-week.js` con tests y la zona 10–20 pasó a gris; C80 sustituye al banner de copia
+  que salía en todas las pestañas.
+- [x] Widget de pasos centrado (APK 3.12.0) y revisión de centrado de toda la app con capturas: título del calendario
+  de entrenos, «Añadir peso», cifras de Ajustes → Perfil y Objetivo de la dieta, «Última vez» de la rutina, ✓ del
+  calendario de pasos, volumen con «kg», «Tu semana pasada» de Inicio, lista de la compra y «Buscar» por músculo.
 
 ## Hecho en v3.11.1 (pedido del usuario, 2026-12-07)
 - [x] C56–C61 hechas por Claude: tests del emparejado de fotos (`tests/exercise-bank-match.test.mjs`) y del catálogo

@@ -4,13 +4,7 @@
 (() => {
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
-  // Nombres importados no deben convertirse en fórmulas al abrir el CSV en una hoja de cálculo.
-  const cell = value => {
-    const text = String(value ?? '').replace(/[\r\n]+/g, ' ');
-    const numeric = typeof value === 'number' || /^\s*-?\d+(?:[.,]\d+)?\s*$/.test(text);
-    const safe = !numeric && /^[\s\u0000-\u001f]*[=+@-]/.test(text) ? `'${text}` : text;
-    return `"${safe.replace(/"/g, '""')}"`;
-  };
+  // Celdas protegidas contra fórmulas: csv.js (compartido con el CSV de dieta).
   const dateOf = time => window.IsoDate.iso(new Date(time));
 
   function makeWorkoutCsv(workouts, exercises) {
@@ -22,7 +16,7 @@
         set.kg ?? '', set.reps ?? '', set.km ?? '', set.sec ?? '',
       ]);
     }
-    return `\uFEFF${rows.map(row => row.map(cell).join(';')).join('\r\n')}`;
+    return window.Csv.make(rows);
   }
 
   function duration(ms) {

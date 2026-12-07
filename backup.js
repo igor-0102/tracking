@@ -9,8 +9,8 @@ async function markBackup() {
   S.lastBackup = todayISO();
   S.snoozeUntil = null;
   await saveSettings();
-  renderBackupBanner();
   renderSettings();
+  if (typeof renderInicio === 'function') renderInicio();   // quita el aviso de copia de Inicio (C80)
 }
 
 function legacyCopy(text) {
@@ -49,7 +49,8 @@ function backupData() {
   return {
     app: 'tracking', version: 3, exported: new Date().toISOString(),
     entries, activeWorkout: window.GymActiveBackup?.capture(G.active) ?? null,
-    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal, shoes: S.shoes, runIntervals: S.runIntervals, exImgPick: S.exImgPick, stepsGoal: S.stepsGoal, stepsLog: S.stepsLog },
+    settings: { goal: S.goal, height: S.height, rest: S.rest, bar: S.bar, sex: S.sex, birth: S.birth, age: S.age, activity: S.activity, activityDetail: S.activityDetail, goalType: S.goalType, dietGoal: S.dietGoal, shoes: S.shoes, runIntervals: S.runIntervals, exImgPick: S.exImgPick, stepsGoal: S.stepsGoal, stepsLog: S.stepsLog,
+      waterLog: S.waterLog, shopDone: S.shopDone, deloadHideUntil: S.deloadHideUntil, backupNudgeHide: S.backupNudgeHide },
     ...gym, ...diet, ...(typeof bodyBackupData === 'function' ? bodyBackupData() : {}), ...(window.TracksStore?.backupData() ?? {}),
   };
 }
@@ -235,10 +236,9 @@ async function importJSON(text, intro = '') {
   try { d = JSON.parse(text); } catch (_) { return toast('El archivo no es una copia válida'); }
   if (!d || d.app !== 'tracking') return toast('El archivo no es una copia de Tracking');
   const ents = (d.entries || []).filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.kg === 'number');
-  const n = k => (Array.isArray(d[k]) ? d[k].length : 0);
   const ok = await ask({
     title: 'Importar copia',
-    message: `${intro}Copia del ${d.exported ? fmtD(F.dayMonYear, d.exported.slice(0, 10)) : '¿?'}: ${ents.length} pesos, ${n('workouts')} entrenos, ${n('routines')} rutinas y ${n('diets')} dietas${d.activeWorkout ? ' y un entreno en curso' : ''}. Se combinará con lo que ya tienes; si ya hay otro entreno activo, se conservará ese.`,
+    message: `${intro}${BackupSummary.text(BackupSummary.count(d), iso => fmtD(F.dayMonYear, iso))}${d.activeWorkout ? ' Si ya hay otro entreno en curso, se conserva ese.' : ''}`,
     ok: 'Importar', cancel: 'Cancelar',
   });
   if (!ok) return;
@@ -253,6 +253,7 @@ async function importJSON(text, intro = '') {
   if (st.rest) S.rest = st.rest;
   if (st.bar) S.bar = st.bar; if (Array.isArray(st.shoes) && !(S.shoes || []).length) S.shoes = st.shoes; if (Array.isArray(st.runIntervals) && !(S.runIntervals || []).length) S.runIntervals = st.runIntervals;
   if (st.exImgPick) S.exImgPick = { ...st.exImgPick, ...(S.exImgPick || {}) }; if (st.stepsLog) S.stepsLog = { ...st.stepsLog, ...(S.stepsLog || {}) }; if (st.stepsGoal && !S.stepsGoal) S.stepsGoal = st.stepsGoal;
+  importNewSettings(st);
   await saveSettings();
   if (typeof gymImportBackup === 'function') { await gymImportBackup(d); await window.GymActiveBackup?.restore(d.activeWorkout); }
   if (typeof dietImportBackup === 'function') await dietImportBackup(d);
@@ -260,6 +261,13 @@ async function importJSON(text, intro = '') {
   await saveSettings();
   renderAll();
   toast('Copia importada');
+}
+
+// v3.12.0 · Ajustes nuevos (agua C68, compra C69, descarga C74, aviso de copia C80): se suman sin pisar lo de este móvil.
+function importNewSettings(st) {
+  if (st.waterLog && typeof st.waterLog === 'object') S.waterLog = { ...st.waterLog, ...(S.waterLog || {}) };
+  if (st.shopDone && typeof st.shopDone === 'object') S.shopDone = { ...st.shopDone, ...(S.shopDone || {}) };
+  for (const k of ['deloadHideUntil', 'backupNudgeHide']) if (st[k] && !S[k]) S[k] = st[k];
 }
 
 async function wipeAll() {

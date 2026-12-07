@@ -126,6 +126,7 @@ window.Home = (() => {
     if (window.WeighNudge?.show(S.reminder, entries.length ? entries[entries.length - 1].date : null, todayISO(), new Date())) {
       html += '<div class="card home-nudge"><span>⚖️ Hoy aún no te has pesado</span><button class="btn btn-small btn-primary" data-action="add-weight">Añadir</button></div>';
     }
+    html += window.BackupNudgeUI?.html() ?? '';   // C80 · aviso de copia de seguridad
     html += window.WeekSummaryUI ? WeekSummaryUI.html() : '';
     if (entries.length) html += weightHTML();
     if (G.workouts.length) html += gymHTML();

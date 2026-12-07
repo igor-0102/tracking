@@ -112,10 +112,10 @@ class StepsWidget : AppWidgetProvider() {
             val goal = p.getInt("goal", 10000)
             val kcal = Math.round(count * 0.04 * (p.getFloat("kg", 70f) / 70.0))
             val v = RemoteViews(c.packageName, R.layout.widget_steps)
-            v.setImageViewBitmap(R.id.ws_gauge, gauge(count.toFloat() / goal))
-            v.setTextViewText(R.id.ws_count, fmt(count))
-            v.setTextViewText(R.id.ws_sub, "🔥 ${fmt(kcal)} kcal · ${Math.round(count * 100.0 / goal)} %")
-            v.setTextViewText(R.id.ws_time, timeText(p, today))
+            val sub = "🔥 ${fmt(kcal)} kcal · ${Math.round(count * 100.0 / goal)} %"
+            val time = timeText(p, today)
+            v.setImageViewBitmap(R.id.ws_gauge, gauge(count.toFloat() / goal, fmt(count), sub, time))
+            v.setContentDescription(R.id.ws_gauge, "${fmt(count)} pasos hoy, ${fmt(kcal)} kcal. $time")
             v.setOnClickPendingIntent(R.id.ws_root, TrackingNativePlugin.openApp(c, "steps", 22))
             v.setImageViewBitmap(R.id.ws_refresh, refreshIcon())
             v.setOnClickPendingIntent(R.id.ws_refresh, refreshIntent(c, p.getBoolean("bg", false)))
@@ -162,22 +162,54 @@ class StepsWidget : AppWidgetProvider() {
             return bmp
         }
 
-        /** Arco de 240° como el velocímetro de Inicio: gris de fondo y azul (o verde al cumplir) hasta el %. */
-        private fun gauge(frac: Float): Bitmap {
-            val size = 220
-            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        /** Velocímetro como el de Inicio: arco de 240° gris y azul (o verde al cumplir) hasta el %, con los textos dentro.
+         *  v3.12.0: arco y textos van en el mismo dibujo, recortado a lo que ocupan. Así crecen juntos con el widget y
+         *  quedan centrados: el número en el centro del arco y las kcal entre sus dos puntas. Antes el arco iba en un
+         *  cuadrado con un hueco vacío abajo (salía subido) y los textos, de tamaño fijo, iban aparte. */
+        private fun gauge(frac: Float, count: String, sub: String, time: String): Bitmap {
+            val k = 3f                                           // resolución: 3 px por unidad para que el texto sea nítido
+            val bmp = Bitmap.createBitmap((G_W * k).toInt(), (G_H * k).toInt(), Bitmap.Config.ARGB_8888)
             val cv = Canvas(bmp)
-            val stroke = 26f
-            val box = RectF(stroke, stroke, size - stroke, size - stroke)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND }
+            cv.scale(k, k)
+            drawArcs(cv, frac)
+            val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = Color.WHITE }
+            val cx = G_W / 2
+            t.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            fitText(t, count, 42f, G_R * 1.5f)
+            cv.drawText(count, cx, G_CY + 8f, t)
+            t.typeface = android.graphics.Typeface.DEFAULT
+            t.textSize = 15f; t.color = Color.argb(179, 255, 255, 255)
+            cv.drawText("pasos", cx, G_CY + 30f, t)
+            fitText(t, sub, 16f, G_W - 8f); t.color = Color.argb(230, 255, 255, 255)
+            cv.drawText(sub, cx, G_CY + 60f, t)
+            t.textSize = 13f; t.color = Color.argb(153, 255, 255, 255)
+            if (time.isNotEmpty()) cv.drawText(time, cx, G_CY + 80f, t)
+            return bmp
+        }
+
+        // Reduce el tamaño de letra si el texto no cabe en el ancho dado.
+        private fun fitText(p: Paint, s: String, size: Float, max: Float) {
+            p.textSize = size
+            val w = p.measureText(s)
+            if (w > max) p.textSize = size * max / w
+        }
+
+        private fun drawArcs(cv: Canvas, frac: Float) {
+            val box = RectF(G_STROKE / 2, G_STROKE / 2, G_STROKE / 2 + 2 * G_R, G_STROKE / 2 + 2 * G_R)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = G_STROKE; strokeCap = Paint.Cap.ROUND }
             paint.color = Color.argb(70, 255, 255, 255)
             cv.drawArc(box, 150f, SWEEP, false, paint)
             val f = frac.coerceIn(0f, 1f)
-            if (f > 0f) {
-                paint.color = if (f >= 1f) Color.rgb(63, 209, 142) else Color.rgb(34, 195, 230)
-                cv.drawArc(box, 150f, SWEEP * f, false, paint)
-            }
-            return bmp
+            if (f <= 0f) return
+            paint.color = if (f >= 1f) Color.rgb(63, 209, 142) else Color.rgb(34, 195, 230)
+            cv.drawArc(box, 150f, SWEEP * f, false, paint)
         }
+
+        // Medidas del dibujo (en unidades; se multiplican por k): radio, grosor, centro del arco, ancho y alto total.
+        private const val G_R = 84f
+        private const val G_STROKE = 22f
+        private const val G_CY = G_STROKE / 2 + G_R
+        private const val G_W = 2 * G_R + G_STROKE
+        private const val G_H = G_CY + 86f
     }
 }
