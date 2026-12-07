@@ -83,6 +83,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v3.11.0: actualizar la app desde «Buscar actualizaciones» (abre el instalador de Android) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- GPS para grabar carreras y rutas (también con la pantalla apagada, con aviso fijo) -->
