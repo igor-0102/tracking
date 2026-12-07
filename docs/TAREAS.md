@@ -7,6 +7,12 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.13.0 (APK 3.13.0, se instala desde Ajustes → «Buscar actualizaciones»): Vinculaciones → Health Connect →
+  «Mandar pesos y entrenos»; guardar un peso y terminar un entreno y verlos en Samsung Health (cambiar o borrar uno
+  en Tracking lo cambia o borra allí). Probar también «Mandar también el historial».
+- [?] v3.13.0 (APK 3.13.0): widget «Pasos de la semana» (4×2) con el velocímetro y las barras de lunes a domingo.
+- [?] v3.13.0: Ajustes → Entrenamiento → «Pantalla del entreno» (ocultar «Última vez», «Hoy prueba» y notas) y
+  «Ocultar nota» en un ejercicio sin que se borre el texto.
 - [?] v3.12.0 (APK 3.12.0, se instala desde Ajustes → «Buscar actualizaciones»): widget de pasos centrado (número en el
   centro del arco, kcal entre sus puntas, ⟳ sin pisar el arco), también al cambiarle el tamaño.
 - [?] v3.12.0: Dieta → Agua y resumen de la semana; lista de la compra tachando; Ajustes → «Exportar dieta (CSV)»,
@@ -557,14 +563,15 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   subiendo, estable, objetivo alcanzado, más de 3 años y sin datos. `app.js` debe quedar más corto que ahora.
 
 ### En espera
-- [ ] **C10e/f · Notas visibles y pantalla del entreno personalizable** (`gym-note-visibility.js`, `gym-workout-layout.js`).
-  Sin hacer: añaden tres interruptores a Ajustes y van contra el objetivo de una interfaz más limpia. Solo si el usuario los pide.
+(Nada: C10e/f la hizo Claude en v3.13.0 a petición del usuario.)
 
 ## Tareas para Claude
-- [ ] Más adelante, si el usuario lo pide: escribir en Health Connect (que tus pesos y entrenos salgan en Samsung Health).
-- [ ] Widget de pasos: si el usuario lo pide, versión grande (4×2) con las barras de la semana.
+(Ninguna pendiente: escribir en Health Connect y el widget grande de pasos se hicieron en v3.13.0.)
 
 ## Decisiones del usuario
+- **D11 · Escribir en Health Connect:** pesos y entrenos; solo a partir de activarlo, con botón para el historial (2026-12-07).
+- **D12 · Pantalla del entreno:** se pueden ocultar «Última vez», «Hoy prueba» y notas; encendidas por defecto (2026-12-07).
+- **D13 · Widget grande de pasos:** hoy + barras de 7 días, aparte del pequeño (2026-12-07).
 - **D1 · Mapa:** OpenStreetMap (2026-12-01).
 - **D2 · Health Connect:** sí; de momento solo leer datos (2026-12-01).
 - **D3 · Strava directo:** no. Se usa exportar/importar GPX (C19b) (2026-12-01).
@@ -581,6 +588,20 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.13.0 (pedido del usuario, 2026-12-07: «haz todo lo que haya en la lista de tareas»)
+- [x] Escribir en Health Connect (decisiones D11 y D12): pesos y entrenos de gimnasio desde que se activa, con
+  «Mandar también el historial». Lógica pura en `health-write.js` (tests), interfaz en `health-write-ui.js`, nativo en
+  `HealthBridgePlugin.kt` (`connectWrite`, `write`, permisos WRITE_WEIGHT y WRITE_EXERCISE). Cada registro lleva
+  `clientRecordId` «tracking-w-<fecha>» o «tracking-g-<id>»: al cambiarlo se sustituye y al borrarlo se borra; al leer se
+  saltan los de Tracking. No se mandan carreras con GPS ni lo traído de Health Connect.
+- [x] Widget grande «Pasos de la semana» (4×2, `StepsWeekWidget.kt`, D13): velocímetro de hoy y barras de lunes a
+  domingo con la línea del objetivo. La app pasa los 7 días anteriores en `widgetSync` (`days`).
+- [x] C10e/f: «Ocultar nota» no borra el texto; Ajustes → Entrenamiento → «Pantalla del entreno» con tres interruptores
+  (`workout-view.js` con tests y `workout-view-ui.js`). Ajustes antiguos: todo encendido.
+- [x] APK compilado en GitHub Actions desde la rama (sin publicar) para comprobar el código nativo.
+- [x] Vídeo tutorial de la app (~2,5 min, móvil simulado con datos inventados): con subtítulos, y aparte otro con voz
+  (espeak-ng) para que el usuario decida. No se guardan en el repositorio.
 
 ## Hecho en v3.12.0 (pedido del usuario, 2026-12-07)
 - [x] C62–C83 hechas por Claude (pasos, dieta, entreno, peso y fiabilidad). Diferencias con lo pedido: C75 se abre con
