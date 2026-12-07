@@ -6,7 +6,7 @@
 (() => {
   const metrics = window.GymDashboardAnalysis;
   const history = window.RoutineHistory;
-  const round1 = n => Math.round(n * 10) / 10;
+  const { round1 } = window.Num;
 
   function exerciseAnalysisCard(id) {
     const data = metrics.analyzeExercise(exHist.get(id) || []);

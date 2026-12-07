@@ -9,7 +9,7 @@
   const u16 = n => new Uint8Array([n & 255, (n >>> 8) & 255]);
   const u32 = n => new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
   const join = parts => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
-  const round1 = n => Math.round(n * 10) / 10;
+  const { round1 } = window.Num;
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';

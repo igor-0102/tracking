@@ -1,15 +1,14 @@
 /* Tracking · zapatillas: km por par (C38). Lógica pura, sin interfaz.
    Zapatilla: { id, name, startKm, alertKm, retired, isDefault }. Recorrido: { id, type, shoeId?, summary: { km } }. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Shoes = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./num.js'));
+  else root.Shoes = factory(root.Num);
+})(typeof self !== 'undefined' ? self : globalThis, function (Num) {
   'use strict';
 
   const DEFAULT_ALERT_KM = 700, WARN_AT = 0.95;
   const USES_SHOES = ['run', 'walk', 'hike'];
-  const round1 = v => Math.round(v * 10) / 10;
+  const { round1 } = Num;
 
   /* Km de cada par: los iniciales más los de las actividades que existen y lo llevan. */
   function kmByShoe(shoes, tracks) {

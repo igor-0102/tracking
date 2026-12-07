@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.11.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 279/279 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.11.1** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio). Tests: `npm test` → 307/307 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -141,6 +141,11 @@ Versión actual: **3.11.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   `REQUEST_INSTALL_PACKAGES`). Web: `apk-update-ui.js` (busca en la API de publicaciones de GitHub al tocar «Buscar
   actualizaciones» y sola una vez al día; guarda `S.apkLatest` y `S.apkCheckAt`), aviso de Inicio con «Instalar»
   (`apk-notice.js`, `ApkVersion.notice`). Con APKs anteriores a 3.11.0 «Instalar» abre la descarga en el navegador.
+- 3.11.1 (pedido del usuario) Claude hizo las tareas de Codex C56–C61 (pruebas y limpieza, sin cambios visibles):
+  tests nuevos del emparejado de fotos y del catálogo; archivos nuevos `num.js` (`Num.round1`) y `text.js` (`esc`, ahora
+  también con `'`, números y `null`; antes en `backup.js`); `GymCalc.e1rm` único; `IsoDate` en `health-import.js`,
+  `steps-calendar.js` y `gym-portability.js`. `text.js`, `dates.js` y `num.js` van los primeros en `index.html`.
+  Lista nueva para Codex: C68–C83 (dieta, entreno, peso y fiabilidad), después de C62–C67.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

@@ -3,6 +3,11 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.11.1 · 2026-12-07
+- Más seguridad: los nombres que escribes o importas (ejercicios, alimentos, rutinas) se protegen también frente a comillas simples antes de enseñarlos en pantalla.
+- Mejoras internas: las fechas, el 1RM estimado y el redondeo a un decimal se calculan en un solo sitio (antes había copias en varios archivos). Todo funciona y se ve igual.
+- Más pruebas automáticas: el emparejado de tus ejercicios con su foto, el catálogo de ejercicios y el 1RM estimado.
+
 ## 3.11.0 · 2026-12-07
 - Actualizar la app de Android sin entrar en GitHub: Ajustes → «Buscar actualizaciones» también mira si hay app nueva y, con «Instalar», la descarga aquí mismo (con el % de la descarga) y abre la pantalla de Android, donde solo tocas «Actualizar».
 - La app busca sola si hay app de Android nueva al abrirla, como mucho una vez al día, y te avisa en Inicio con el botón «Instalar». Solo pregunta qué versión hay: no envía ningún dato tuyo.

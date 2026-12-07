@@ -1,12 +1,12 @@
 /* Tracking · C39 · calendario de pasos por meses y años: tono de cada día según el % del objetivo y recuentos.
    Lógica pura con tests. Las fechas (huecos del mes, días del mes, años) salen de GymCalendarCalc. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gym-calendar-calc.js'));
-  else root.StepsCalendar = factory(root.GymCalendarCalc);
-})(typeof self !== 'undefined' ? self : globalThis, function (Cal) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gym-calendar-calc.js'), require('./dates.js'));
+  else root.StepsCalendar = factory(root.GymCalendarCalc, root.IsoDate);
+})(typeof self !== 'undefined' ? self : globalThis, function (Cal, IsoDate) {
   'use strict';
 
-  const pad = n => String(n).padStart(2, '0');
+  const { pad } = IsoDate;
   const goalOf = g => (Number.isFinite(g) && g >= 1000 ? Math.round(g) : 10000);
   // Leyenda: 0 = sin datos; 1 = menos del 50 %; 2 = menos del 75 %; 3 = menos del 100 %; 4 = objetivo cumplido.
   const TONES = ['Sin datos', 'Menos del 50 %', 'Del 50 al 75 %', 'Del 75 al 100 %', 'Objetivo cumplido'];

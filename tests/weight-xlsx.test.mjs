@@ -2,10 +2,13 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const Num = createRequire(import.meta.url)('../num.js');
 
 const source = await readFile(new URL('../weight-xlsx.js', import.meta.url), 'utf8');
 function load() {
-  const window = {};
+  const window = { Num };
   vm.runInNewContext(source, { window, Blob, TextEncoder, Date });
   return window;
 }

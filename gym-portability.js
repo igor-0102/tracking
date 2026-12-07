@@ -11,10 +11,7 @@
     const safe = !numeric && /^[\s\u0000-\u001f]*[=+@-]/.test(text) ? `'${text}` : text;
     return `"${safe.replace(/"/g, '""')}"`;
   };
-  const dateOf = time => {
-    const date = new Date(time);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  };
+  const dateOf = time => window.IsoDate.iso(new Date(time));
 
   function makeWorkoutCsv(workouts, exercises) {
     const names = new Map(exercises.map(ex => [ex.id, ex.name]));

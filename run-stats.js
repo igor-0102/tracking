@@ -1,17 +1,16 @@
 /* Tracking · resumen de correr (C20): km por semana, mes y año, desnivel y mejores marcas. Lógica pura.
    Una actividad es { id, date: 'AAAA-MM-DD', type, km, movingSec, gainM, efforts: [{ label, ms }] }. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.RunStats = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./num.js'));
+  else root.RunStats = factory(root.Num);
+})(typeof self !== 'undefined' ? self : globalThis, function (Num) {
   'use strict';
 
   const DAY = 864e5;
   const idx = iso => Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY);
   const iso = i => new Date(i * DAY).toISOString().slice(0, 10);
   const monday = i => i - ((new Date(i * DAY).getUTCDay() + 6) % 7);
-  const round1 = n => Math.round(n * 10) / 10;
+  const { round1 } = Num;
   const valid = a => a && /^\d{4}-\d{2}-\d{2}$/.test(a.date) && Number.isFinite(a.km);
 
   function sum(list) {
