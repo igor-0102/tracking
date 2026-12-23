@@ -29,7 +29,10 @@ function hevyCsv() {
   return rows.join('\n');
 }
 
+// Un cuadrado gris en lugar de cada trozo de mapa: la prueba no gasta el servidor de OpenStreetMap ni depende de internet.
+const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8c+bMfwAGgAL+K0oCUgAAAABJRU5ErkJggg==', 'base64');
 async function serve(ctx) {
+  await ctx.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: TILE }));
   await ctx.route(`${BASE}**`, route => {
     const file = new URL(route.request().url()).pathname.slice(1) || 'index.html';
     const full = path.join(ROOT, file);

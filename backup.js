@@ -223,13 +223,16 @@ fileInput.addEventListener('change', async () => {
   fileInput.value = '';
   if (!f) return;
   try {
-    const text = await f.text();
-    const head = text.trimStart();
-    if (head.startsWith('{')) await importJSON(text);
-    else if (/exercise_title/i.test(head.split(/\r?\n/, 1)[0])) gymHevyImport(text);
-    else openImport(text);
-  } catch (_) { toast('No se pudo leer el archivo'); }
+    await importText(await f.text());
+  } catch (error) { console.warn('Importar archivo:', error); toast('No se pudo leer el archivo'); }
 });
+// Reconoce lo que trae el archivo: copia de Tracking, entrenos de otra app o lista de pesos.
+async function importText(text) {
+  const head = text.trimStart();
+  if (head.startsWith('{')) await importJSON(text);
+  else if (/exercise_title/i.test(head.split(/\r?\n/, 1)[0])) gymHevyImport(text);
+  else openImport(text);
+}
 
 async function importJSON(text, intro = '') {
   let d;
