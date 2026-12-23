@@ -7,6 +7,11 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.14.0 (APK 3.14.0): instalarlo, Vinculaciones → Health Connect → conectar otra vez (hay permisos nuevos) y «Traer
+  ahora». Abrir una carrera de Samsung Health: pulso, ritmo, parciales y, si Samsung lo comparte, el mapa.
+- [?] v3.14.0 (APK 3.14.0): si no llega el mapa, exportar el GPX desde Samsung Health y «Compartir → Tracking».
+- [?] v3.14.0: Vinculaciones → «Conectar con Hevy» con la clave de Hevy Pro (solo probado con un Hevy simulado).
+- [?] v3.14.0: importar un CSV real de Strong o de FitNotes (hecho con sus columnas conocidas, sin un archivo real).
 - [?] v3.13.0 (APK 3.13.0, se instala desde Ajustes → «Buscar actualizaciones»): Vinculaciones → Health Connect →
   «Mandar pesos y entrenos»; guardar un peso y terminar un entreno y verlos en Samsung Health (cambiar o borrar uno
   en Tracking lo cambia o borra allí). Probar también «Mandar también el historial».
@@ -569,6 +574,11 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 (Ninguna pendiente: escribir en Health Connect y el widget grande de pasos se hicieron en v3.13.0.)
 
 ## Decisiones del usuario
+- **D14 · Hevy:** conexión directa con la clave de Hevy Pro; solo de Hevy a Tracking, nunca al revés. Cambia D9 solo para
+  Hevy, porque Health Connect no guarda series ni kilos (2026-12-23).
+- **D15 · Otras apps de gimnasio:** Strong y FitNotes por su archivo CSV (2026-12-23).
+- **D3 bis · Strava:** «nada de Strava»: ni conexión directa ni importar su ZIP. Su política no deja guardar los datos más
+  de 7 días. Siguen los GPX/TCX sueltos (2026-12-23).
 - **D11 · Escribir en Health Connect:** pesos y entrenos; solo a partir de activarlo, con botón para el historial (2026-12-07).
 - **D12 · Pantalla del entreno:** se pueden ocultar «Última vez», «Hoy prueba» y notas; encendidas por defecto (2026-12-07).
 - **D13 · Widget grande de pasos:** hoy + barras de 7 días, aparte del pequeño (2026-12-07).
@@ -588,6 +598,15 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.14.0 (pedido del usuario, 2026-12-23)
+- [x] Carreras de Health Connect completas (pulso, ritmo, cadencia, pasos, vueltas, desnivel, recorrido) y las antiguas se
+  completan solas. Pantalla de actividad nueva: mapa, gráficos, zonas de pulso, parciales, vueltas y mejores marcas.
+- [x] Permiso de recorridos de Android y añadir el GPX a una actividad sin mapa (también con «Compartir → Tracking»).
+- [x] Conexión con Hevy (D14) e importar CSV de Strong y FitNotes (D15).
+- [x] Arranque: la página se guarda con todos los scripts dentro (`sw.js`, `tests/sw-page.test.mjs`).
+- [x] Fallo: cerrar un mapa con el zoom a medias daba error (`map-view.js`).
+- [x] Pruebas: `tests/` de `run-series`, `health-runs`, `hevy-api`, `workout-csv`, `sw-page` y `tools/smoke-links.cjs`.
 
 ## Hecho en v3.13.0 (pedido del usuario, 2026-12-07: «haz todo lo que haya en la lista de tareas»)
 - [x] Escribir en Health Connect (decisiones D11 y D12): pesos y entrenos de gimnasio desde que se activa, con
@@ -652,8 +671,7 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   una vez, miniaturas de fotos diferidas.
 - [x] Pulido de interfaz a 360/412 px y en tema claro (Entreno, Ejercicios, Correr, Historial, Ajustes, plurales).
 - [x] `npm run smoke` a 360 px y con detección de botones cortados (`cutOff` en `tools/smoke.cjs`).
-- [ ] Idea para más adelante (Claude): juntar los ~130 scripts en menos archivos al publicar, si el arranque en el
-  móvil sigue pareciendo lento (hoy se sirven desde la caché del móvil).
+- [x] Juntar los scripts para abrir antes: hecho en v3.14.0 (lo hace `sw.js` al instalarse, sin empaquetador).
 
 ## Hecho en v3.8.0 (pedido del usuario, 2026-12-07)
 - [x] Todas las tareas de Codex C48–C55, hechas por Claude. Lógica pura con tests: `steps-compare.js` (C48, C49; el % solo

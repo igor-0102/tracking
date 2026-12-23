@@ -25,10 +25,7 @@ window.RunInsights = (() => {
   }
 
   /* ---------- C37 · Comparar dos actividades ---------- */
-  function analysis(id) {
-    const t = TracksStore.get(id);
-    return Geo.analyze(Gpx.unpack(t.points), { unit: GymUnits.unitFor('distance'), splitUnit: GymUnits.unitFor('distance') });
-  }
+  const splitsOf = id => RunSeries.splits(RunSeries.stream(TracksStore.get(id)), GymUnits.unitFor('distance'));
   function paceChart(sa, sb) {
     const rows = [sa, sb].map(s => s.filter(x => x.paceSecPerUnit && x.complete !== false).map(x => ({ x: x.index, y: x.paceSecPerUnit })));
     const all = rows.flat();
@@ -39,7 +36,7 @@ window.RunInsights = (() => {
       <svg class="run-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ritmo de las dos actividades (más arriba, más rápido)">${line(rows[0], 'cmp-a')}${line(rows[1], 'cmp-b')}</svg></section>`;
   }
   function compareHTML(A, B) {
-    const d = RunCompare.diff(A, B), sa = analysis(A.id).splits, sb = analysis(B.id).splits;
+    const d = RunCompare.diff(A, B), sa = splitsOf(A.id), sb = splitsOf(B.id);
     const sign = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
     const row = (l, a, b, dv) => `<span>${l}</span><b>${a}</b><b>${b}</b><small class="sub">${dv}</small>`;
     const head = (x, cls) => `<span class="cmp-head ${cls}">${esc(cap(fmtD(F.dayMon, x.date)))}</span>`;

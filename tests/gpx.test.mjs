@@ -64,3 +64,18 @@ test('guardado compacto: pack/unpack', () => {
   assert.deepEqual(Gpx.unpack(Gpx.pack(points)), [{ lat: 43.123457, lon: -2.1, ele: 10, t: 1000 }, { lat: 43.2, lon: -2.2 }]);
   assert.deepEqual(Gpx.unpack(null), []);
 });
+
+test('GPX y TCX con pulso y cadencia (v3.14.0)', () => {
+  const xml = GPX.replace('<time>2026-11-01T08:00:00Z</time>', '<time>2026-11-01T08:00:00Z</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>141</gpxtpx:hr><gpxtpx:cad>82</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>');
+  const r = Gpx.parseTrackFile(xml), t = Date.parse('2026-11-01T08:00:00Z');
+  assert.deepEqual(r.samples, { hr: [[t, 141]], cad: [[t, 164]] });
+  const tcx = Gpx.parseTrackFile(TCX.replace('<Trackpoint><Time>2026-11-02T09:00:10Z</Time>', '<Trackpoint><Time>2026-11-02T09:00:10Z</Time><HeartRateBpm><Value>133</Value></HeartRateBpm><Cadence>85</Cadence>'));
+  assert.deepEqual(tcx.samples, { hr: [[Date.parse('2026-11-02T09:00:10Z'), 133]], cad: [[Date.parse('2026-11-02T09:00:10Z'), 85]] });
+  assert.equal(Gpx.parseTrackFile(GPX).samples, undefined);
+});
+test('exportar con pulso y cadencia y volver a leerlo', () => {
+  const t = Date.parse('2026-11-01T08:00:00Z');
+  const xml = Gpx.toGpx({ name: 'x', type: 'run', points: [{ lat: 1, lon: 2, t, hr: 150, cad: 170 }, { lat: 1.001, lon: 2, t: t + 5000 }] });
+  assert.match(xml, /xmlns:gpxtpx=/);
+  assert.deepEqual(Gpx.parseTrackFile(xml).samples, { hr: [[t, 150]], cad: [[t, 170]] });
+});

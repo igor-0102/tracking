@@ -143,6 +143,12 @@ public class TrackingNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /* ---------- Archivo compartido desde otra app (v3.14.0) ---------- */
+    @PluginMethod
+    public void consumeSharedFile(PluginCall call) {
+        call.resolve(SharedFile.consume());
+    }
+
     /* ---------- Acción con la que se abrió la app (widget, recordatorio) ---------- */
     static void onLaunchAction(String action) {
         launchAction = action;

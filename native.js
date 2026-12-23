@@ -89,6 +89,7 @@ async function applyLaunchAction() {
   const r = await callNative(TN, 'consumeLaunchAction');
   if (r && r.action === 'add-weight') openAdd();
   else if (r && r.action === 'steps') { showTab('inicio'); window.StepsPage?.open(); }
+  else if (r && r.action === 'file') SharedFile.open();
 }
 
 /* ================= Widget de peso ================= */

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.13.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.10.0** para el botón ⟳ del widget de pasos (el widget y los pasos por horas, desde 3.7.0) (`ApkVersion.MIN_NATIVE` = 3.10.0, la app avisa en Inicio); el APK 3.13.0 trae el widget centrado, el widget grande «Pasos de la semana» y escribir en Health Connect (opcionales, se instalan desde «Buscar actualizaciones»). Tests: `npm test` → 359/359 en verde; `npm run smoke` también prueba Inicio, pasos (con calendario, logros, «Esta semana» y tema claro) y fotos de ejercicios.
+Versión actual: **3.14.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.14.0** para las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» (`ApkVersion.MIN_NATIVE` = 3.14.0, la app avisa en Inicio); con un APK anterior todo lo demás sigue igual. Tests: `npm test` → 403/403 en verde; `npm run smoke` prueba también carreras de Health Connect, Hevy (simulados) y el CSV de Strong.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -161,6 +161,16 @@ Versión actual: **3.13.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   mandar pesos y entrenos a Health Connect (`health-write.js` → `health-write-ui.js`, `HealthBridgePlugin.write`),
   widget grande «Pasos de la semana» (`StepsWeekWidget.kt`) y C10e/f (`workout-view.js` → `workout-view-ui.js`).
   APK compilado desde la rama en Actions. Vídeo tutorial entregado en el chat (no va al repositorio).
+- 3.14.0 (pedido del usuario: lista de tareas, vincular Hevy o parecidas y carreras de Health Connect «como en Strava»).
+  **Carreras:** `HealthBridgePlugin.session` y `connectRoute` → `health-runs.js` (qué traer, sin repetir) →
+  `health-runs-ui.js` (tandas de 40, pendientes en `S.health.pending`) → recorrido con `series` (tiempo, distancia, pulso,
+  cadencia, altitud) en `TracksStore`. Cálculos en `run-series.js`; pantalla en `run-activity.js`, `run-charts.js`,
+  `run-parts.js` y `run-map-ui.js`. `shared-file.js` + `SharedFile.java`: abrir GPX/TCX/CSV compartidos desde otra app.
+  **Hevy:** `hevy-api.js` (lógica) y `hevy-link-ui.js`; llamadas con `CapacitorHttp` (sin CORS). Estado en `S.hevy`. Hechas
+  con la especificación pública de su API: **no se ha podido probar con una cuenta real**.
+  **CSV:** `workout-csv.js` (Strong y FitNotes) con la misma pantalla que Hevy (`gym-hevy.js`).
+  **Arranque:** `sw.js` guarda `index-junto.html` (la página con los scripts dentro): de 417 a 229 ms con el procesador
+  frenado 4 veces. Samsung Health puede no pasar el recorrido a Health Connect: por eso se puede añadir el GPX a mano.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -169,7 +179,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
-- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect; nada de conexiones directas (2026-12-06, D9).
+- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14).
 - Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect: leer y, desde 3.13.0, mandar pesos y entrenos si se activa; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 

@@ -29,19 +29,25 @@ window.RunUI = (() => {
   // Misma actividad ya guardada: mismo tipo y empieza a la misma hora (±5 min).
   const duplicate = (type, start) => TracksStore.all().find(t => t.type === type && workoutOf(t.id) && Math.abs(workoutOf(t.id).start - start) <= 5 * 60000);
 
-  async function saveActivity({ type = 'run', name = '', points, intervals = null }) {
+  // v3.14.0: una actividad que llegó sin mapa (Samsung Health, reloj…) a la que ahora se le puede añadir.
+  const withoutMap = start => TracksStore.all().find(t => t.kind !== 'route' && RunSeries.empty(t) && !t.indoor && workoutOf(t.id) && Math.abs(workoutOf(t.id).start - start) <= 5 * 60000);
+
+  async function saveActivity({ type = 'run', name = '', points, intervals = null, samples = null }) {
     const a = Geo.analyze(points, { unit: 'km', weightKg: weightKg() });
     if (a.points.length < 2 || !(a.distanceM > 0)) throw new Error('El recorrido no tiene distancia');
     const start = Number.isFinite(a.points[0].t) ? a.points[0].t : Date.now();
     const end = Number.isFinite(a.points[a.points.length - 1].t) ? a.points[a.points.length - 1].t : start + a.movingTimeMs;
+    const bare = Number.isFinite(a.points[0].t) && withoutMap(start);
+    if (bare) { await RunMapUI.attach(bare, { points: a.points, samples }, intervals ? { intervals } : {}); toast('Mapa añadido a la actividad que ya tenías'); return bare.id; }
     const dup = duplicate(type, start);
     if (dup && !(await ask({ title: 'Ya tienes esta actividad', message: `Hay otra de ${typeOf(type).label.toLowerCase()} a la misma hora. ¿Guardarla otra vez?`, ok: 'Guardar', cancel: 'No' }))) return null;
-    const s = summaryOf(a), ex = cardioExercise(type);
+    const series = RunSeries.fromSamples(samples, start, end), own = series.hr || series.cad ? RunSeries.summary({ points: a.points, series, start, end }, weightKg()) : {};
+    const s = { ...own, ...summaryOf(a) }, ex = cardioExercise(type);
     const w = { id: uid(), title: name.trim() || typeOf(type).label, routineId: null, start, end, notes: '',
       exercises: [{ exId: ex.id, notes: '', sets: [{ type: 'normal', kg: 0, reps: 0, km: s.km, sec: s.movingSec }] }] };
     await DB.put('workouts', w);
     G.workouts.push(w);
-    await TracksStore.put({ id: w.id, date: localISO(start), type, name: w.title, points: Gpx.pack(a.points), summary: s, ...(intervals ? { intervals } : {}), ...(window.RunShoes?.forNew(type) || {}) });
+    await TracksStore.put({ id: w.id, date: localISO(start), type, name: w.title, points: Gpx.pack(a.points), summary: s, ...(Object.keys(series).length ? { series, start, end } : {}), ...(intervals ? { intervals } : {}), ...(window.RunShoes?.forNew(type) || {}) });
     gymDerive(); gymRenderAll();
     return w.id;
   }
@@ -49,8 +55,8 @@ window.RunUI = (() => {
   async function importFile(file) {
     try {
       const parsed = Gpx.parseTrackFile(await file.text());
-      const id = await saveActivity(parsed);
-      if (id) { toast('Actividad importada'); RunActivity.open(id); }
+      const before = G.workouts.length, id = await saveActivity(parsed);
+      if (id) { if (G.workouts.length > before) toast('Actividad importada'); RunActivity.open(id); }
     } catch (error) {
       toast(error.message || 'No se pudo leer el archivo');
       console.warn('Importar GPX/TCX:', error);
@@ -78,11 +84,13 @@ window.RunUI = (() => {
       ${bests.length ? `<section class="card"><div class="card-head"><h2>Mejores marcas</h2></div><div class="list-wrap">${bests.map(b =>
         `<button class="pr-row" data-run-open="${esc(b.id)}"><span>🏆 ${esc(b.label)}</span><b>${RunStats.fmtTime(b.ms)}</b><small>${fmtD(F.dayMonYear, b.date)}</small></button>`).join('')}</div></section>` : ''}`;
   }
+  const PAGE = 30;
+  let shown = PAGE;
   function listHTML(acts) {
-    const list = acts.slice().sort((a, b) => workoutOf(b.id).start - workoutOf(a.id).start).slice(0, 30);
+    const list = acts.slice().sort((a, b) => workoutOf(b.id).start - workoutOf(a.id).start).slice(0, shown);
     return list.length ? `<h3 class="section-title">Actividades</h3><div class="card list-wrap">${list.map(a =>
       `<button class="hist-row" data-run-open="${esc(a.id)}"><span class="hist-date">${esc(a.name || typeOf(a.type).label)}<small>${cap(fmtD(F.wdDayMon, a.date))} · ${typeOf(a.type).label}</small></span>
-        <span class="hist-kg">${dist(a.km)}</span><span class="hist-diff sub">${RunStats.fmtTime(a.movingSec * 1000)}</span>${chevIcon}</button>`).join('')}</div>` : '';
+        <span class="hist-kg">${dist(a.km)}</span><span class="hist-diff sub">${RunStats.fmtTime(a.movingSec * 1000)}</span>${chevIcon}</button>`).join('')}</div>${acts.length > shown ? `<button class="btn btn-ghost btn-block" data-run-more>Ver más (${acts.length - shown})</button>` : ''}` : '';
   }
   function render() {
     const el = box();
@@ -110,7 +118,8 @@ window.RunUI = (() => {
     if (t.closest('[data-run-record]')) return window.RunRecord?.open(S.runType || 'run');
     if (t.closest('[data-run-goal]')) return chooseGoal();
     const ty = t.closest('[data-run-type]');
-    if (ty) { S.runType = ty.dataset.runType; saveSettings(); return render(); }
+    if (ty) { S.runType = ty.dataset.runType; shown = PAGE; saveSettings(); return render(); }
+    if (t.closest('[data-run-more]')) { shown += PAGE; return render(); }
     const op = t.closest('[data-run-open]');
     if (op) return RunActivity.open(op.dataset.runOpen);
   });
@@ -122,5 +131,5 @@ window.RunUI = (() => {
 
   window.addEventListener('load', () => setTimeout(() => window.RunRecord?.offerRecovery(), 1500));
 
-  return { render, saveActivity, activities, typeOf, dist, fmtPace, workoutOf };
+  return { render, saveActivity, importFile, activities, typeOf, dist, fmtPace, workoutOf };
 })();

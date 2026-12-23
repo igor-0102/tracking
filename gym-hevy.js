@@ -1,28 +1,8 @@
-/* Tracking · importar el CSV de entrenos de Hevy (sacado de gym.js en v3.6.0, sin cambiar lo que hace).
-   Lee el CSV, propone unir nombres de ejercicio parecidos y crear rutinas, y guarda los entrenos que no estaban. */
+/* Tracking · importar entrenos en CSV: Hevy (se lee aquí) y, desde v3.14.0, Strong y FitNotes (workout-csv.js).
+   Propone unir nombres de ejercicio parecidos y crear rutinas, y guarda los entrenos que no estaban. */
 'use strict';
 
 (function () {
-  function parseCSV(text) {
-    const rows = [];
-    let row = [], f = '', q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) {
-        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
-        else f += c;
-      } else if (c === '"') q = true;
-      else if (c === ',') { row.push(f); f = ''; }
-      else if (c === '\n' || c === '\r') {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(f); f = '';
-        if (row.length > 1 || row[0] !== '') rows.push(row);
-        row = [];
-      } else f += c;
-    }
-    if (f !== '' || row.length) { row.push(f); rows.push(row); }
-    return rows;
-  }
   const MONTHS = { ene: 0, jan: 0, feb: 1, mar: 2, abr: 3, apr: 3, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, sep: 8, set: 8, oct: 9, nov: 10, dic: 11, dec: 11 };
   const month = t => MONTHS[norm(t).replace(/\./g, '').slice(0, 3)];
   function parseHevyDate(s) {
@@ -44,7 +24,7 @@
       .filter(w => !['de', 'con', 'en', 'la', 'el', 'a', 'al'].includes(w)).join(' ');
   }
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-  const wid = s => 'hevy-' + hash(s.title + '|' + s.start);
+  const wid = s => s.id || 'hevy-' + hash(s.title + '|' + s.start);
 
   /* ---------- Leer el CSV ---------- */
   function columns(head) {
@@ -96,15 +76,16 @@
 
   /* ---------- Pantalla ---------- */
   function pageHTML(x) {
-    const { list, nameCount, bad, merges, routineOpts, newCount } = x;
+    const { app, list, nameCount, bad, merges, routineOpts, newCount } = x;
     const totalSets = list.reduce((a, s) => a + [...s.ex.values()].reduce((b, e) => b + e.sets.length, 0), 0);
     const dates = list.map(s => s.start).sort((a, b) => a - b);
     return `<div class="page-bar"><button class="icon-btn" data-h="back">${backIcon}</button>
-        <div class="page-bar-title"><b>Importar de Hevy</b><small>Se guarda solo en este móvil</small></div><span></span></div>
+        <div class="page-bar-title"><b>Importar de ${app}</b><small>Se guarda solo en este móvil</small></div><span></span></div>
       <div class="page-body">
         <div class="card"><div class="quick-val">${nOf(list.length, 'entreno')}</div>
           <p class="sub" style="margin:4px 0 0">${nOf(totalSets, 'serie')} · ${nOf(nameCount.size, 'ejercicio')} · ${fmtWDate(dates[0])} → ${fmtWDate(dates[dates.length - 1])}</p>
           ${newCount < list.length ? `<p class="sub">${list.length - newCount} ya estaban importados y se saltarán.</p>` : ''}
+          ${app === 'FitNotes' ? '<p class="sub">FitNotes no guarda la hora ni la duración: se pone cada entreno a las 12:00 y de una hora.</p>' : ''}
           ${bad ? `<p class="sub bad">${bad} filas no se han entendido y se ignorarán.</p>` : ''}</div>
         ${merges.length ? `<h3 class="section-title">Unificar nombres duplicados</h3>
         <p class="fine">Estos nombres parecen el mismo ejercicio. Marca los que quieras unir; se usará el nombre más usado.</p>
@@ -159,18 +140,31 @@
     popLayer();
     showTab('entreno');
     showGymView('rutinas');
-    toast(`Importados ${ws.length} entrenos${routines.length ? ` y ${routines.length} rutinas` : ''}`, { ms: 4000 });
+    toast(`Importados ${nOf(ws.length, 'entreno')}${routines.length ? ` y ${nOf(routines.length, 'rutina')}` : ''}`, { ms: 4000 });
   }
 
   function gymHevyImport(text) {
-    const rows = parseCSV(text.replace(/^﻿/, ''));
+    const rows = WorkoutCsv.parse(text, ',');
     if (rows.length < 2) return toast('El CSV está vacío');
     const C = columns(rows[0].map(h => h.trim().toLowerCase()));
     if (C.start < 0 || C.ex < 0) return toast('Este CSV no parece de Hevy');
-    const read = readRows(rows.slice(1), C);
+    return openReview('Hevy', readRows(rows.slice(1), C));
+  }
+  // CSV de Strong o FitNotes. Si el archivo no dice si el peso va en kilos o libras, se pregunta.
+  async function gymCsvImport(text) {
+    const app = { strong: 'Strong', fitnotes: 'FitNotes' }[WorkoutCsv.detect(text)];
+    if (!app) return toast('Este CSV no parece de Strong ni de FitNotes');
+    let unit = 'kg';
+    if (WorkoutCsv.needsUnit(text)) {
+      unit = await actionSheet(`¿En qué unidad están los pesos de ${app}?`, [{ label: 'Kilos (kg)', value: 'kg' }, { label: 'Libras (lb)', sub: 'Se pasan a kilos', value: 'lb' }]);
+      if (!unit) return null;
+    }
+    return openReview(app, WorkoutCsv.read(text, { unit }));
+  }
+  function openReview(app, read) {
     if (!read.list.length) return toast('No he encontrado entrenos en el CSV');
     const already = new Set(G.workouts.map(w => w.id));
-    const x = { ...read, already, merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list), newCount: read.list.filter(s => !already.has(wid(s))).length };
+    const x = { app, ...read, already, merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list).map(r => ({ ...r, on: r.on && app !== 'FitNotes' })), newCount: read.list.filter(s => !already.has(wid(s))).length };
     const pg = openPage();
     pg.el.innerHTML = pageHTML(x);
     pg.el.addEventListener('change', e => {
@@ -183,9 +177,11 @@
       if (!b) return;
       if (b.dataset.h === 'back') return popLayer();
       b.disabled = true; b.textContent = 'Importando…';
-      save(x).catch(error => { toast('No se pudo importar el CSV'); console.warn('Importar Hevy:', error); });
+      save(x).catch(error => { toast('No se pudo importar el CSV'); console.warn('Importar entrenos:', error); });
     });
+    return pg;
   }
 
   window.gymHevyImport = gymHevyImport;
+  window.gymCsvImport = gymCsvImport;
 })();

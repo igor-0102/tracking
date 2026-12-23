@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.13.0';
+const VERSION = 'tracking-3.14.0';
 const ASSETS = [
   './',
   './index.html',
@@ -35,16 +35,22 @@ const ASSETS = [
   './weigh-nudge.js',
   './gym-workout.js',
   './gym-hevy.js',
+  './workout-csv.js',
   './gym-exercise-page.js',
   './apk-notice.js',
   './apk-update-ui.js',
   './apk-version.js',
   './health-ui.js',
+  './health-runs-ui.js',
+  './shared-file.js',
   './health-write.js',
   './health-write-ui.js',
   './links-ui.js',
   './links-guide.js',
+  './hevy-api.js',
+  './hevy-link-ui.js',
   './health-import.js',
+  './health-runs.js',
   './health-note.js',
   './run-native-gps.js',
   './photo-folder.js',
@@ -132,6 +138,9 @@ const ASSETS = [
   './gym-exercise-picker.js',
   './gym-muscle-search.js',
   './run-ui.js',
+  './run-parts.js',
+  './run-charts.js',
+  './run-map-ui.js',
   './run-activity.js',
   './run-record.js',
   './gymcalc.js',
@@ -142,6 +151,7 @@ const ASSETS = [
   './gym-units.js',
   './geo.js',
   './gpx.js',
+  './run-series.js',
   './run-stats.js',
   './body.js',
   './photos-store.js',
@@ -186,9 +196,26 @@ const cacheExerciseImages = () => cacheFiles(self.ExerciseImages.files());
 // Banco de fotos (img/bank/, ~6 MB): se baja después de instalar, sin retrasar la actualización.
 const cacheBankImages = () => cacheFiles(self.ExerciseBank.files()).catch(error => console.warn('Banco de fotos:', error));
 
+// v3.14.0: para abrir antes, se guarda una copia de la página con todos los scripts ya dentro: una lectura en vez de ~170
+// (medido con el procesador frenado 4 veces: de 417 a 229 ms hasta que la app está lista). Cada archivo sigue en su propio <script>, así que si uno falla no
+// arrastra a los demás. Si no se puede preparar, se usa index.html con los archivos sueltos, como siempre.
+const PAGE = './index-junto.html';
+async function joinScripts(html, read) {
+  const parts = await Promise.all(html.split(/(<script src="[^"]+"><\/script>)/).map(async part => {
+    const m = /^<script src="([^"]+)">/.exec(part), code = m && await read(`./${m[1]}`);
+    return code ? `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>` : part;
+  }));
+  return parts.join('');
+}
+async function savePage(c) {
+  const read = async url => { const r = await c.match(url); return r ? r.text() : ''; };
+  try { await c.put(PAGE, new Response(await joinScripts(await read('./index.html'), read), { headers: { 'content-type': 'text/html; charset=utf-8' } })); }
+  catch (error) { console.warn('Página con los scripts dentro:', error); }
+}
+
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([
-    caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))),
+    caches.open(VERSION).then(async c => { await c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))); await savePage(c); }),
     cacheExerciseImages(),
   ]));
 });
@@ -233,7 +260,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await appCache();
     if (req.mode === 'navigate') {
-      return (await cache.match('./index.html')) || fetch(req);
+      return (await cache.match(PAGE)) || (await cache.match('./index.html')) || fetch(req);
     }
     const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE }));
     if (hit) return hit;

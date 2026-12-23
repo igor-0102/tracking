@@ -1,6 +1,7 @@
 /* Tracking · Ajustes → Vinculaciones → Health Connect (C22) y pasos en Inicio. Solo en la app Android. Leer aquí;
    mandar pesos y entrenos en health-write-ui.js (v3.13.0).
-   Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone }.
+   Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone, … }
+   (pending, gone y richDone son de health-runs-ui.js).
    Pasos de cada día en S.stepsLog (v3.6.0). «Traer todo el historial» pide el permiso de historial y lee desde 2010. */
 (function () {
   'use strict';
@@ -13,13 +14,14 @@
   const setCfg = patch => { S.health = { ...cfg(), ...patch }; saveSettings(); };
   let status = null, busy = false;
 
-  const OPTS = [['weight', 'Pesos', 'De la báscula o de otras apps'], ['steps', 'Pasos', 'Se ven en Inicio'], ['sessions', 'Actividades con recorrido', 'Correr, andar, montaña y bici']];
+  const OPTS = [['weight', 'Pesos', 'De la báscula o de otras apps'], ['steps', 'Pasos', 'Se ven en Inicio'], ['sessions', 'Actividades', 'Correr, andar, montaña y bici con mapa, pulso y ritmo; el resto, tiempo y pulso']];
   function boxHTML() {
     if (!available()) return '<p class="fine">Health Connect es de Android: en la app de Tracking para Android puedes traer tus pesos, pasos y actividades de otras apps (báscula, reloj…).</p>';
     if (!status || !status.available) return `<p class="fine">${status && status.needsUpdate ? 'Actualiza Health Connect desde Google Play para usarlo.' : 'Este móvil no tiene Health Connect.'}</p>`;
     const c = cfg(), connected = status.granted && status.granted.length;
     return `${OPTS.map(([k, label, sub]) => `<label class="field"><span>${label}<small class="fine"> · ${sub}</small></span><input type="checkbox" data-health-opt="${k}" ${c[k] ? 'checked' : ''}></label>`).join('')}
       <button class="row-btn" data-health="connect"><span>${connected ? 'Permisos de Health Connect' : 'Conectar con Health Connect'}</span><small>${connected ? (status.all ? 'Todo permitido' : 'Faltan algunos permisos') : 'Para traer tus datos a Tracking'}</small></button>
+      ${connected && c.sessions ? HealthRunsUI.boxHTML(status) : ''}
       ${connected && window.HealthWriteUI ? HealthWriteUI.html(status) : ''}
       ${connected ? `<button class="row-btn" data-health="sync"><span>${busy ? 'Trayendo…' : 'Traer ahora'}</span><small>${c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')}` : 'Todavía no has traído nada'}</small></button>
       <button class="row-btn" data-health="full"><span>Traer todo el historial</span><small>${c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años'}</small></button>
@@ -72,13 +74,16 @@
     }
     if (list.length) { gymDerive(); gymRenderAll(); }
   }
-  async function addAll(c, r, counts) {
+  // Con el APK 3.14.0, correr, andar, montaña y bici llegan enteras (health-runs-ui.js); el resto, como siempre.
+  async function addActivities(sessions, counts, full) {
+    if (await HealthRunsUI.take(sessions, counts, { full })) return addPlain(HealthImport.plainSessions(G.workouts, (sessions || []).filter(s => !HealthRuns.isRich(s))), counts);
+    const found = HealthImport.newSessions(G.workouts, sessions);
+    await addSessions(found, counts);
+    return addPlain(HealthImport.plainSessions(G.workouts, sessions, found.add.map(s => s.start)), counts);
+  }
+  async function addAll(c, r, counts, full) {
     if (c.weight) counts.weight = await addWeights(HealthImport.newWeights(entries, r.weights));
-    if (c.sessions) {
-      const found = HealthImport.newSessions(G.workouts, r.sessions);
-      await addSessions(found, counts);
-      await addPlain(HealthImport.plainSessions(G.workouts, r.sessions, found.add.map(s => s.start)), counts);
-    }
+    if (c.sessions) await addActivities(r.sessions, counts, full);
     if (c.steps && r.steps) {
       const before = Object.keys(S.stepsLog || {}).length;
       S.stepsLog = HealthImport.mergeSteps(S.stepsLog, r.steps);
@@ -93,7 +98,7 @@
     const since = full ? Date.UTC(2010, 0, 1) : c.last ? c.last - 2 * 24 * HOUR : Date.now() - 30 * 24 * HOUR;
     try {
       const r = await call('read', { since, types: { weight: c.weight, steps: c.steps, sessions: c.sessions } }) || {};
-      await addAll(c, r, counts);
+      await addAll(c, r, counts, full);
       const today = todayISO();
       const patch = { last: Date.now(), lastSummary: HealthImport.summary(counts), ...(full ? { fullDone: Date.now() } : {}) };
       if (c.steps && r.steps) patch.stepsToday = { date: today, count: HealthImport.stepsOn(r.steps, today) };

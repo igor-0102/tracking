@@ -26,6 +26,10 @@ public class MainActivity extends BridgeActivity {
     // El widget y el recordatorio abren la app con una acción (por ejemplo, «add-weight»).
     private void handleAction(Intent intent) {
         if (intent == null) return;
+        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            SharedFile.receive(this, intent);
+            return;
+        }
         String action = intent.getStringExtra(TrackingNativePlugin.EXTRA_ACTION);
         if (action == null) return;
         intent.removeExtra(TrackingNativePlugin.EXTRA_ACTION);

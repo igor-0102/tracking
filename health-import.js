@@ -80,7 +80,7 @@
   const stepsOn = (steps, date) => (steps || []).filter(s => s && s.date === date).reduce((n, s) => n + (s.count || 0), 0);
 
   const NAMES = { weight: ['peso', 'pesos'], run: ['carrera', 'carreras'], walk: ['caminata', 'caminatas'], hike: ['ruta de montaña', 'rutas de montaña'], ride: ['salida en bici', 'salidas en bici'],
-    plain: ['actividad sin recorrido', 'actividades sin recorrido'], steps: ['día de pasos', 'días de pasos'] };
+    filled: ['actividad completada con más datos', 'actividades completadas con más datos'], plain: ['actividad sin recorrido', 'actividades sin recorrido'], steps: ['día de pasos', 'días de pasos'] };
   // counts: { weight: 3, run: 2 } → «3 pesos, 2 carreras»
   function summary(counts) {
     const parts = Object.keys(NAMES).filter(k => counts && counts[k] > 0).map(k => `${counts[k]} ${NAMES[k][counts[k] === 1 ? 0 : 1]}`);

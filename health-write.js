@@ -18,8 +18,9 @@
     return new Date(y, m - 1, d, WEIGHT_HOUR).getTime();
   }
 
-  /* Entrenos que cuentan: los de gimnasio hechos en la app (no los traídos de Health Connect ni las carreras con GPS). */
-  const isGym = (w, isRun) => !!w && w.source !== 'health' && !(isRun && isRun(w.id)) && Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start;
+  /* Entrenos que cuentan: los de gimnasio hechos en la app (no los traídos de Health Connect, ni los que llegan de Hevy
+     —que ya puede mandarlos por su cuenta—, ni las carreras con GPS). */
+  const isGym = (w, isRun) => !!w && w.source !== 'health' && w.source !== 'hevy' && !(isRun && isRun(w.id)) && Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > w.start;
   const sig = w => `${w.end}|${w.title || ''}`;
 
   /* Qué falta por mandar o borrar. entries: [{ date, kg }] · workouts: [{ id, start, end, title, source }]. */
