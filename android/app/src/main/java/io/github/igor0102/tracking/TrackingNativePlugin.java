@@ -5,6 +5,8 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -33,6 +35,8 @@ public class TrackingNativePlugin extends Plugin {
     static final String PREFS = "tracking_native";
     static final String EXTRA_ACTION = "tracking_action";
     static final String ACTION_CHECK = "io.github.igor0102.tracking.CHECK";
+    private static final String HEVY = "com.hevy";
+    private static final int MAX_CLIP = 50000;
 
     private static TrackingNativePlugin instance;
     private static String launchAction = null;
@@ -147,6 +151,30 @@ public class TrackingNativePlugin extends Plugin {
     @PluginMethod
     public void consumeSharedFile(PluginCall call) {
         call.resolve(SharedFile.consume());
+    }
+
+    /* ---------- Pegar un entreno de Hevy (v3.15.0) ---------- */
+    /** Texto copiado, o "" si no hay. La web solo lo pide cuando el usuario toca «Pegar» (Android 12+ enseña su aviso). */
+    @PluginMethod
+    public void readClipboard(PluginCall call) {
+        getBridge().executeOnMainThread(() -> {
+            ClipboardManager clipboard = getContext().getSystemService(ClipboardManager.class);
+            ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+            CharSequence text = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText();
+            JSObject r = new JSObject();
+            r.put("text", text == null ? "" : text.subSequence(0, Math.min(text.length(), MAX_CLIP)).toString());
+            call.resolve(r);
+        });
+    }
+
+    /** Abre Hevy donde se quedó. opened = false si no está instalada (la ve gracias a «queries» en AndroidManifest). */
+    @PluginMethod
+    public void openHevy(PluginCall call) {
+        Intent hevy = getContext().getPackageManager().getLaunchIntentForPackage(HEVY);
+        if (hevy != null) getActivity().startActivity(hevy);
+        JSObject r = new JSObject();
+        r.put("opened", hevy != null);
+        call.resolve(r);
     }
 
     /* ---------- Acción con la que se abrió la app (widget, recordatorio) ---------- */

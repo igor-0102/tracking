@@ -99,6 +99,7 @@
     try {
       const r = await call('read', { since, types: { weight: c.weight, steps: c.steps, sessions: c.sessions } }) || {};
       await addAll(c, r, counts, full);
+      await window.HevyTextUI?.fromHealth(r.sessions);   // v3.15.0: Hevy manda aquí la hora y la duración, no las series
       const today = todayISO();
       const patch = { last: Date.now(), lastSummary: HealthImport.summary(counts), ...(full ? { fullDone: Date.now() } : {}) };
       if (c.steps && r.steps) patch.stepsToday = { date: today, count: HealthImport.stepsOn(r.steps, today) };

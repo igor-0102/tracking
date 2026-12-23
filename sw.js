@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.14.0';
+const VERSION = 'tracking-3.15.0';
 const ASSETS = [
   './',
   './index.html',
@@ -49,6 +49,8 @@ const ASSETS = [
   './links-guide.js',
   './hevy-api.js',
   './hevy-link-ui.js',
+  './hevy-text.js',
+  './hevy-text-ui.js',
   './health-import.js',
   './health-runs.js',
   './health-note.js',

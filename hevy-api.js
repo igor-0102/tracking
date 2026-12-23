@@ -50,17 +50,14 @@
     return (h >>> 0).toString(36);
   }
 
+  // ¿Empieza en ese minuto? Los de Health Connect solo cuentan si tú les has puesto series a mano.
+  const hasSeries = w => (w.exercises || []).some(e => e.sets.some(x => x.kg || x.reps));
+  const sameStart = (w, start) => (w.source !== 'health' || hasSeries(w)) && Math.abs(minute(w.start) - minute(start)) <= 1;
   /* El entreno de aquí que es este de Hevy: por su id o, si vino del CSV, porque empieza en el mismo minuto. */
-  function localOf(s, workouts) {
-    return workouts.find(w => w.hevyId === s.hid) || workouts.find(w => !w.hevyId && w.source !== 'health' && Math.abs(minute(w.start) - minute(s.start)) <= 1) || null;
-  }
+  const localOf = (s, workouts) => workouts.find(w => w.hevyId === s.hid) || workouts.find(w => !w.hevyId && sameStart(w, s.start)) || null;
   /* Entreno «de relleno» que trajo Health Connect del mismo rato (solo tiempo y pulso): el de Hevy lo sustituye. */
-  function stubOf(s, workouts) {
-    return workouts.find(w => {
-      if (w.source !== 'health' || !(w.end > w.start) || (w.exercises || []).length !== 1 || w.exercises[0].sets.some(x => x.kg || x.reps || x.km)) return false;
-      return Math.min(w.end, s.end) - Math.max(w.start, s.start) > 0.5 * Math.min(w.end - w.start, s.end - s.start);
-    }) || null;
-  }
+  const isStub = w => w.source === 'health' && w.end > w.start && (w.exercises || []).length === 1 && !w.exercises[0].sets.some(x => x.kg || x.reps || x.km);
+  const stubOf = (s, workouts) => workouts.find(w => isStub(w) && Math.min(w.end, s.end) - Math.max(w.start, s.start) > 0.5 * Math.min(w.end - w.start, s.end - s.start)) || null;
 
   /* Qué hacer con lo que manda Hevy. firstTime: primera carga (todo cuenta como nuevo).
      → { add: [{ s, stub }], link: [{ s, w }], change: [{ s, w }], mine: n, gone: n } */
@@ -142,5 +139,5 @@
     return `Hevy no responde bien ahora (error ${status}). Prueba más tarde.`;
   }
 
-  return { url, PAGE, OVERLAP_MS, cleanKey, toSession, sig, localOf, stubOf, plan, learn, matchExercises, toWorkout, mark, readEvents, problem };
+  return { url, PAGE, OVERLAP_MS, cleanKey, toSession, sig, sameStart, localOf, isStub, stubOf, plan, learn, matchExercises, toWorkout, mark, readEvents, problem };
 });

@@ -19,7 +19,7 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   `gym-hevy.js` importar CSV de Hevy, Strong y FitNotes, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura; `steps-*.js` página, calendario, horas y Excel de pasos; widget en `StepsWidget.kt`)
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - Correr: `run-series.js` (pulso, ritmo, parciales; lógica pura) · `run-activity.js` pantalla de la actividad · `health-runs*.js` carreras de Health Connect
-- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código)
+- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto»
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
 - `sw.js` service worker (al instalarse guarda `index.html` con todos los scripts dentro para abrir antes) · `android/`, `native/`, `capacitor.config.json` parte nativa

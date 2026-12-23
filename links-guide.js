@@ -1,6 +1,6 @@
 /* Tracking · v3.7.0 · Ajustes → Vinculaciones → «Apps compatibles»: qué apps llegan a Tracking a través de
    Health Connect y cómo activar en cada una que compartan sus datos. Sin conexiones nuevas: todo pasa por
-   Health Connect dentro del móvil. Excepciones (v3.14.0, D14 y D15): Hevy con su clave y los CSV de Strong y FitNotes. Google Fit cierra su conexión propia (API) en 2026: también va por aquí. */
+   Health Connect dentro del móvil. Excepciones: Hevy (con su clave, D14, o pegando el texto que copia, D16) y los CSV de Strong y FitNotes (D15). Google Fit cierra su conexión propia (API) en 2026: también va por aquí. */
 'use strict';
 
 window.LinksGuide = (() => {
@@ -13,7 +13,7 @@ window.LinksGuide = (() => {
     ['Zepp (Amazfit)', 'Pasos, peso y entrenos', 'Zepp → Perfil → Añadir cuentas → Health Connect.'],
     ['Mi Fitness (Xiaomi)', 'Pasos y entrenos de la Mi Band o el reloj', 'Mi Fitness → Perfil → Apps de terceros → Health Connect.'],
     ['Básculas (Withings, Renpho…)', 'Peso', 'En su app: Ajustes → Health Connect (o «Apps conectadas»).'],
-    ['Hevy', 'Entrenos con series y kilos', 'No hace falta Health Connect: conéctalo en Vinculaciones → «Hevy» (necesita Hevy Pro) o importa su archivo CSV.'],
+    ['Hevy', 'Entrenos con series y kilos', 'Gratis: en Hevy, entreno → Compartir → «Copiar texto», y en Tracking, Vinculaciones → Hevy → «Pegar un entreno». Para que Tracking te avise en Inicio cuando te falte alguno: Hevy → Ajustes → Integraciones → Health Connect. Todo tu historial de golpe: su archivo CSV.'],
     ['Strong y FitNotes', 'Entrenos con series y kilos', 'Exporta tus datos en CSV desde su app y usa Vinculaciones → «Importar entrenos».'],
     ['Strava', 'Actividades (el mapa puede no llegar: añádelo con su GPX)', 'Strava → Ajustes → Aplicaciones, servicios y dispositivos → Health Connect.'],
   ];

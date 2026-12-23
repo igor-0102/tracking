@@ -246,6 +246,7 @@ async function run() {
     const links = require('./smoke-links.cjs')({ ok, fail, checkWidth, unnamedButtons });
     await step(page, 'carreras de Health Connect', () => links.healthRunsFlow(page));
     await step(page, 'Hevy', () => links.hevyFlow(page));
+    await step(page, 'Hevy sin Pro', () => links.hevyTextFlow(page));
     await step(page, 'Strong', () => links.strongFlow(page));
     const acts = require('./smoke-actions.cjs')({ ok, fail, checkWidth });
     await step(page, 'terminar entreno', () => acts.finishFlow(page));

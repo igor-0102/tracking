@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.14.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.14.0** para las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» (`ApkVersion.MIN_NATIVE` = 3.14.0, la app avisa en Inicio); con un APK anterior todo lo demás sigue igual. Tests: `npm test` → 403/403 en verde; `npm run smoke` prueba también carreras de Health Connect, Hevy (simulados) y el CSV de Strong.
+Versión actual: **3.15.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.14.0** para las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» (`ApkVersion.MIN_NATIVE` = 3.14.0, la app avisa en Inicio); con un APK anterior todo lo demás sigue igual. Tests: `npm test` → 403/403 en verde; `npm run smoke` prueba también carreras de Health Connect, Hevy (simulados) y el CSV de Strong.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -171,6 +171,13 @@ Versión actual: **3.14.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   **CSV:** `workout-csv.js` (Strong y FitNotes) con la misma pantalla que Hevy (`gym-hevy.js`).
   **Arranque:** `sw.js` guarda `index-junto.html` (la página con los scripts dentro): de 417 a 229 ms con el procesador
   frenado 4 veces. Samsung Health puede no pasar el recorrido a Health Connect: por eso se puede añadir el GPX a mano.
+- 3.15.0 (pedido del usuario: «alguna manera para vincular Hevy sin tener premium», D16). Hevy copia el entreno como texto
+  (Compartir → «Copiar texto») y Tracking lo lee: `hevy-text.js` (lógica, con tests) → `hevy-text-ui.js` («Pegar», vista
+  previa y tarjeta de Inicio). Guarda con el mismo id que el CSV y reutiliza `HevyLinkUI.store`. Health Connect dice cuándo
+  hubo entreno (`app: 'com.hevy'`) pero no las series: esos entrenos se marcan con `hevyWait` y, al pegar, se sustituyen
+  conservando duración y pulso. Nativo (APK 3.15.0, opcional: `MIN_NATIVE` sigue en 3.14.0): `readClipboard` y `openHevy`
+  en `TrackingNativePlugin.java`; con un APK anterior se pega a mano en un cuadro. El formato en español es el real; el de
+  las series raras (calentamiento, tiempo, distancia) está deducido: lo que no se entiende se avisa y queda en las notas.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -179,7 +186,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
-- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14).
+- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14); sin Hevy Pro, pegando su texto (D16).
 - Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect: leer y, desde 3.13.0, mandar pesos y entrenos si se activa; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 

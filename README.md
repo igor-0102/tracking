@@ -12,7 +12,11 @@ App para registrar el peso corporal, los entrenamientos de gimnasio (rutinas, se
 Ajustes → *Exportar copia completa* (pesos, entrenos y rutinas en un `.json`). Para restaurar: *Importar archivo*. Los pesos también se pueden copiar y pegar como texto (`21-02-2026 88,8`, una línea por registro).
 
 ## Importar desde Hevy
-En Hevy: Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. En Tracking: Ajustes → *Importar archivo* y elige el CSV. Se procesa en el móvil; nada se sube a ningún sitio.
+- **Todo tu historial:** en Hevy, Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. En Tracking: Ajustes → *Importar archivo* y elige el CSV.
+- **Un entreno (gratis):** en Hevy, abre el entreno → Compartir → *Copiar texto*. En Tracking: Ajustes → Vinculaciones → Hevy → *Pegar un entreno*.
+- **Solos (con Hevy Pro):** Ajustes → Vinculaciones → Hevy → *Conectar con Hevy Pro*.
+
+Se procesa en el móvil; nada se sube a ningún sitio.
 
 ## Publicar una nueva versión
 1. Cambia los archivos.

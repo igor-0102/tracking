@@ -30,7 +30,8 @@ test('km y millas, minutos y segundos se convierten al editar y se presentan con
   assert.equal(GymUnits.formatDistance(5), '3.11');
   assert.ok(Math.abs(GymUnits.parseDistance('3,11') - 5) < 0.02);
   assert.equal(GymUnits.parseDuration('1,5'), 90);
-  assert.equal(GymUnits.fmtSet({ km: 5, sec: 90 }), '3.11 mi · 1.5 min');
+  assert.equal(GymUnits.fmtSet({ km: 5, sec: 90 }), '3.11 mi · 1 min 30 s');
+  assert.deepEqual([45, 65, 1800, 3900].map(sec => GymUnits.fmtSet({ kg: 0, reps: 0, sec })), ['45 s', '1 min 5 s', '30 min', '1 h 5 min']);
 });
 
 test('los ejercicios de cardio usan distancia y duración en vez de peso y repeticiones', () => {

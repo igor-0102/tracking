@@ -2,7 +2,8 @@
    Lógica en hevy-api.js. Las llamadas van por el cliente nativo de la app Android (el navegador no puede hablar con Hevy).
    S.hevy = { key, user, last, lastSummary, map: { ejercicio de Hevy: ejercicio de aquí }, removed: [ids borrados en Hevy],
               seen: [ids de la última lectura: si aquí ya no están, es que los borraste tú y no vuelven] }.
-   La clave se guarda en este móvil: no va en la copia que exporta Tracking (backup.js) ni sale en ningún mensaje. */
+   La clave se guarda en este móvil: no va en la copia que exporta Tracking (backup.js) ni sale en ningún mensaje.
+   Sin Hevy Pro, los entrenos se pegan como texto (hevy-text-ui.js), que comparte con esta pantalla el guardado y `map`. */
 'use strict';
 
 window.HevyLinkUI = (() => {
@@ -39,21 +40,25 @@ window.HevyLinkUI = (() => {
     return out;
   }
 
-  /* ---------- Guardar ---------- */
+  /* ---------- Guardar (también lo usa hevy-text-ui.js) ---------- */
   const joinNotes = (s, stub) => (stub && /ppm/.test(stub.notes || '') ? { ...s, notes: [s.notes, stub.notes].filter(Boolean).join('\n') } : s);
   const routineOf = title => (G.routines.find(r => norm(r.name) === norm(title)) || {}).id || null;
   /* map: qué ejercicio tuyo es cada uno de Hevy; los que falten se crean con el nombre de Hevy. */
-  async function apply(p, map) {
-    const idOf = e => { if (!map[e.tid] || !exById.has(map[e.tid])) map[e.tid] = findOrCreateExercise(e.name).id; return map[e.tid]; };
-    const stubs = p.add.map(a => a.stub).filter(Boolean), fresh = p.add.map(a => HevyApi.toWorkout(joinNotes(a.s, a.stub), idOf, null, routineOf(a.s.title)));
-    const changed = p.change.map(c => HevyApi.toWorkout(c.s, idOf, c.w)), linked = p.link.map(({ s, w }) => ({ ...w, ...HevyApi.mark(s, w) }));
+  const finder = map => e => { if (!map[e.tid] || !exById.has(map[e.tid])) map[e.tid] = findOrCreateExercise(e.name).id; return map[e.tid]; };
+  /* Guarda esos entrenos y quita los que sustituyen (stubs: los de Health Connect sin series). */
+  async function store(list, stubs, map) {
     await DB.putMany('exercises', G.exercises);
-    await DB.putMany('workouts', [...fresh, ...changed, ...linked]);
+    await DB.putMany('workouts', list);
     for (const w of stubs) await DB.del('workouts', w.id);
-    const replace = new Map([...changed, ...linked].map(w => [w.id, w])), out = new Set(stubs.map(w => w.id));
-    G.workouts = G.workouts.filter(w => !out.has(w.id)).map(w => replace.get(w.id) || w).concat(fresh);
+    const out = new Set([...list, ...stubs].map(w => w.id));
+    G.workouts = G.workouts.filter(w => !out.has(w.id)).concat(list);
     gymDerive(); gymRenderAll();
     await save({ map });
+  }
+  function apply(p, map) {
+    const idOf = finder(map), fresh = p.add.map(a => HevyApi.toWorkout(joinNotes(a.s, a.stub), idOf, null, routineOf(a.s.title)));
+    const changed = p.change.map(c => HevyApi.toWorkout(c.s, idOf, c.w)), linked = p.link.map(({ s, w }) => ({ ...w, ...HevyApi.mark(s, w) }));
+    return store([...fresh, ...changed, ...linked], p.add.map(a => a.stub).filter(Boolean), map);
   }
   const summary = p => [p.add.length && nOf(p.add.length, 'entreno nuevo', 'entrenos nuevos'), p.change.length && nOf(p.change.length, 'cambiado', 'cambiados')].filter(Boolean).join(' y ') || 'Nada nuevo';
 
@@ -67,7 +72,7 @@ window.HevyLinkUI = (() => {
       <div class="card form-card"><label class="field"><span>Clave</span><input id="hv-key" class="hv-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu clave"></label></div>
       <button class="btn btn-primary btn-block btn-big" data-hv="save">Conectar</button>
       <p class="fine">La clave es como una contraseña: se guarda en este móvil, no va en el archivo de copia que exportas y puedes anularla en hevy.com cuando quieras.</p>
-      <p class="fine">¿Sin Hevy Pro? Exporta tus entrenos en Hevy (Ajustes → Exportar datos) y usa «Importar entrenos» aquí en Vinculaciones.</p></div>`;
+      <p class="fine">¿Sin Hevy Pro? No necesitas la clave: usa «Pegar un entreno».</p></div>`;
     pg.el.addEventListener('click', async e => {
       const b = e.target.closest('[data-hv]');
       if (!b) return;
@@ -97,13 +102,22 @@ window.HevyLinkUI = (() => {
       review(list.map(HevyApi.toSession).filter(Boolean), started);
     } catch (error) { busy = ''; render(); say(error); }
   }
+  /* Lo que hay que mirar de los ejercicios: los que se parecen a uno tuyo (con interruptor) y los nuevos. */
+  function matchHTML(ex) {
+    const same = ex.filter(x => x.how === 'similar'), fresh = ex.filter(x => x.how === 'new');
+    return `${same.length ? `<h3 class="section-title">¿Son el mismo ejercicio?</h3><p class="fine">Hevy los llama de otra forma. Deja marcados los que sean iguales; los demás se crean aparte.</p>
+      <div class="card list-wrap">${same.map(x => `<label class="check-row"><input type="checkbox" class="switch" data-hv-same="${esc(x.tid)}" checked><span>${esc(x.name)}<small class="accent">→ ${esc(exName(x.exId))}</small></span></label>`).join('')}</div>` : ''}
+      ${fresh.length ? `<h3 class="section-title">Ejercicios nuevos</h3><p class="fine">Se crean con el nombre de Hevy: ${esc(fresh.slice(0, 12).map(x => x.name).join(', '))}${fresh.length > 12 ? ` y ${fresh.length - 12} más` : ''}.</p>` : ''}`;
+  }
+  function readMatch(el, ex, map) {
+    const no = new Set([...el.querySelectorAll('[data-hv-same]')].filter(i => !i.checked).map(i => i.dataset.hvSame));
+    for (const x of ex) if (x.exId && !no.has(x.tid)) map[x.tid] = x.exId;
+  }
   function reviewHTML(p, ex) {
-    const same = ex.filter(x => x.how === 'similar'), fresh = ex.filter(x => x.how === 'new'), total = p.add.length + p.link.length + p.change.length + p.mine;
+    const total = p.add.length + p.link.length + p.change.length + p.mine;
     return `${bar('Entrenos de Hevy')}<div class="page-body"><div class="card"><div class="quick-val">${nOf(p.add.length, 'entreno nuevo', 'entrenos nuevos')}</div>
         <p class="sub">${total > p.add.length ? `${nOf(total - p.add.length, 'ya lo tenías', 'ya los tenías')} en Tracking: se enlazan, no se repiten.` : 'Ninguno está todavía en Tracking.'}</p></div>
-      ${same.length ? `<h3 class="section-title">¿Son el mismo ejercicio?</h3><p class="fine">Hevy los llama de otra forma. Deja marcados los que sean iguales; los demás se crean aparte.</p>
-      <div class="card list-wrap">${same.map(x => `<label class="check-row"><input type="checkbox" class="switch" data-hv-same="${esc(x.tid)}" checked><span>${esc(x.name)}<small class="accent">→ ${esc(exName(x.exId))}</small></span></label>`).join('')}</div>` : ''}
-      ${fresh.length ? `<h3 class="section-title">Ejercicios nuevos</h3><p class="fine">Se crean con el nombre de Hevy: ${esc(fresh.slice(0, 12).map(x => x.name).join(', '))}${fresh.length > 12 ? ` y ${fresh.length - 12} más` : ''}.</p>` : ''}
+      ${matchHTML(ex)}
       <button class="btn btn-primary btn-block btn-big" data-hv="go">${p.add.length ? `Añadir ${nOf(p.add.length, 'entreno')}` : 'Enlazar y terminar'}</button><div style="height:40px"></div></div>`;
   }
   function review(sessions, started) {
@@ -115,8 +129,7 @@ window.HevyLinkUI = (() => {
       if (!b) return;
       if (b.dataset.hv === 'back') return popLayer();
       b.disabled = true; b.textContent = 'Guardando…';
-      const no = new Set([...pg.el.querySelectorAll('[data-hv-same]')].filter(i => !i.checked).map(i => i.dataset.hvSame));
-      for (const x of ex) if (x.exId && !no.has(x.tid)) map[x.tid] = x.exId;
+      readMatch(pg.el, ex, map);
       try {
         await apply(p, map);
         await save({ last: started, lastSummary: summary(p), seen: sessions.slice(0, HevyApi.PAGE).map(s => s.hid) });
@@ -164,8 +177,8 @@ window.HevyLinkUI = (() => {
   /* ---------- Tarjeta ---------- */
   function boxHTML() {
     const c = cfg(), row = (act, title, sub, cls = '') => `<button class="row-btn${cls}" data-hevy="${act}" ${busy ? 'disabled' : ''}><span>${title}</span><small>${sub}</small></button>`;
-    if (!available()) return '<p class="fine">Para que tus entrenos de Hevy lleguen solos hace falta la app de Tracking para Android y una cuenta Hevy Pro. Aquí puedes importar su archivo CSV (abajo, en «Otras apps»).</p>';
-    if (!c.key) return row('connect', 'Conectar con Hevy', 'Tus entrenos llegan solos, con series, kilos y repeticiones (necesita Hevy Pro)');
+    if (!c.key) return `<button class="row-btn" data-ht-paste><span>Pegar un entreno</span><small>Gratis: en Hevy, Compartir → Copiar texto, y aquí lo pegas</small></button>
+      ${available() ? row('connect', 'Conectar con Hevy Pro', 'Si pagas Hevy Pro, tus entrenos llegan solos') : ''}`;
     const n = (c.removed || []).length;
     return `${row('sync', busy ? esc(busy) : c.last ? 'Traer ahora' : 'Traer mis entrenos', c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')} · se mira solo al abrir la app` : 'Falta la primera carga: verás lo que entra antes de guardarlo')}
       ${n ? row('removed', `${nOf(n, 'entreno borrado', 'entrenos borrados')} en Hevy`, 'Aquí siguen: toca para decidir') : ''}
@@ -182,5 +195,5 @@ window.HevyLinkUI = (() => {
   const auto = () => { if (cfg().last && navigator.onLine !== false && Date.now() - cfg().last > HOUR) sync({ quiet: true }); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') whenReady(auto); });
   window.addEventListener('load', () => setTimeout(() => whenReady(auto), 2500));
-  return { render, sync, firstLoad };
+  return { render, sync, firstLoad, joinNotes, routineOf, finder, store, matchHTML, readMatch };
 })();

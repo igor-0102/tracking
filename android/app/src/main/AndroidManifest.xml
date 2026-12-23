@@ -7,6 +7,8 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- v3.15.0: botón «Abrir Hevy» para copiar un entreno -->
+        <package android:name="com.hevy" />
     </queries>
 
     <application

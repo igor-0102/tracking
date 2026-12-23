@@ -214,3 +214,14 @@
 .rl-bar.top { opacity: 1; }
 .run-main b small { font-size: 13px; font-weight: 600; color: var(--muted); }
 .hv-key { flex: 1; min-width: 0; text-align: right; background: none; border: 0; color: var(--fg); font: inherit; }
+
+/* v3.15.0 · pegar un entreno de Hevy (hevy-text-ui.js) */
+.ht-go { display: flex; flex-wrap: wrap; gap: 8px; }
+.ht-ex { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ht-ex:first-child { padding-top: 0; }
+.ht-ex:last-child { padding-bottom: 0; border-bottom: 0; }
+.ht-ex b, .ht-ex small, .ht-why { display: block; }
+.ht-ex small { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ht-new { padding: 1px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+.ht-when { max-width: 205px; }
+.ht-manual summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }

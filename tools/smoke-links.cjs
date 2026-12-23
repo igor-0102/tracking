@@ -1,4 +1,4 @@
-/* Prueba de humo · v3.14.0 · carreras completas de Health Connect, Hevy y CSV de Strong (tools/smoke.cjs).
+/* Prueba de humo · v3.14.0 · carreras completas de Health Connect, Hevy (con clave y pegando texto) y CSV de Strong (tools/smoke.cjs).
    Health Connect y Hevy se simulan en el navegador con datos inventados. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -78,6 +78,50 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await page.evaluate(() => { delete window.__hevyMock; });
   }
 
+  // Sin Hevy Pro: Health Connect trae el entreno sin series, Inicio avisa y se pega el texto copiado de Hevy.
+  async function hevyTextFlow(page) {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    const text = await page.evaluate(async () => {
+      S.hevy = {}; await saveSettings();
+      const d = new Date(Date.now() - 864e5); d.setHours(18, 30, 0, 0);
+      const session = { id: 'smoke-h', type: 70, title: 'Pegado', app: 'com.hevy', start: d.getTime(), end: d.getTime() + 74 * 60000, avgHr: 118, kcal: 420, distanceM: 0 };
+      window.__healthMock = { status: () => ({ available: true, granted: ['s'], all: true, history: true }), connect: () => ({ granted: ['s'], all: true }), hours: () => ({ hours: Array(24).fill(0), origins: [] }), read: () => ({ weights: [], steps: [], sessions: [session] }) };
+      await HealthUI.refresh(); await HealthUI.sync({ quiet: true });
+      return `Pegado\nlunes, ${d.getDate()} de ${d.toLocaleDateString('es-ES', { month: 'short' })} de ${d.getFullYear()} a las 18:30\n\nSentadilla con barra\nSerie 1: 82.5 kg x 8\nSerie 2: 90 kg x 5\n\nPlancha frontal\nSerie 1: 1min 5s\n\n@hevyapp\nhttps://hevy.com/workout/Prueba123`;
+    });
+    await page.click('[data-tab="inicio"]');
+    expect(await page.locator('#home-quick [data-ht-paste]').count() === 1, 'Hevy gratis: Inicio avisa de que faltan las series');
+    await page.evaluate(() => navigator.clipboard.writeText('otra cosa'));
+    await page.click('#home-quick [data-ht-paste]');
+    await page.waitForSelector('.page.open .run-steps', { timeout: 5000 });
+    await checkWidth(page, 'pegar de Hevy: cómo se copia');
+    await page.evaluate(t => navigator.clipboard.writeText(t), text);
+    await page.click('.page.open [data-ht="paste"]');
+    await page.waitForSelector('#ht-min', { timeout: 5000 });
+    await checkWidth(page, 'pegar de Hevy: revisar');
+    await unnamedButtons(page, 'pegar de Hevy: revisar');
+    await page.click('.page.open [data-ht="save"]');
+    await page.waitForFunction(() => !document.querySelector('.page.open'), null, { timeout: 5000 });
+    const r = await page.evaluate(async () => { await HealthUI.sync({ quiet: true }); const list = G.workouts.filter(w => w.title === 'Pegado'); return { n: list.length, src: list[0].source, min: (list[0].end - list[0].start) / 60000, hr: /118 ppm/.test(list[0].notes), sets: list[0].exercises.map(e => e.sets.length).join(), card: document.querySelectorAll('.ht-go').length }; });
+    expect(r.n === 1 && r.src === 'hevy' && r.min === 74 && r.hr && r.sets === '2,1' && !r.card, 'Hevy gratis: pegado con su duración y su pulso, sin repetirse', `Hevy gratis: ${JSON.stringify(r)}`);
+    await page.click('[data-tab="entreno"]');
+    await page.click('#gym-seg [data-view="rutinas"]');
+    await page.click('#gym-rutinas [data-ht-paste]');
+    expect(await page.waitForSelector('.page.open [data-ht="view"]', { timeout: 5000 }).then(() => true, () => false), 'Hevy gratis: si ya lo tienes, lo dice');
+    await closeAll(page);
+    // Al editarlo aquí no se pierde de dónde vino (si no, se repetiría o se mandaría a Health Connect).
+    await page.evaluate(() => openWorkoutDetail(G.workouts.find(w => w.title === 'Pegado').id));
+    await page.click('.page.open [data-d="edit"]');
+    await page.click('.wk-page .set-row .set-in[data-f="reps"] >> nth=0');
+    await page.fill('.wk-page .set-row .set-in[data-f="reps"] >> nth=0', '9');
+    await page.evaluate(() => saveEditedWorkout());
+    await page.waitForTimeout(400);
+    const e = await page.evaluate(() => { const w = G.workouts.find(x => x.title === 'Pegado'); return [w.source, w.hevyLink, w.exercises[0].sets[0].reps]; });
+    expect(e.join() === 'hevy,Prueba123,9', 'editar un entreno de Hevy: conserva de dónde vino', `editar un entreno de Hevy: ${e}`);
+    await closeAll(page);
+    await page.evaluate(() => { delete window.__healthMock; });
+  }
+
   async function strongFlow(page) {
     const file = path.join(os.tmpdir(), `tracking-strong-${process.pid}.csv`);
     fs.writeFileSync(file, 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2025-03-02 18:05:00,"Strong",45m,Squat (Barbell),1,100,5,0,0,"","",\n');
@@ -89,5 +133,5 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const kg = await page.evaluate(() => { const w = G.workouts.find(x => /^strong-/.test(x.id)); return w && w.exercises[0].sets[0].kg; });
     expect(kg === 45.36, 'Strong (CSV): pregunta la unidad y pasa las libras a kilos', `Strong (CSV): ${kg}`);
   }
-  return { healthRunsFlow, hevyFlow, strongFlow };
+  return { healthRunsFlow, hevyFlow, hevyTextFlow, strongFlow };
 };
