@@ -243,6 +243,10 @@ async function run() {
     const home = require('./smoke-home.cjs')({ ok, fail, checkWidth, unnamedButtons });
     await step(page, 'Inicio y pasos', () => home.homeFlow(page));
     await step(page, 'fotos de ejercicios', () => home.exercisePhotosFlow(page));
+    const links = require('./smoke-links.cjs')({ ok, fail, checkWidth, unnamedButtons });
+    await step(page, 'carreras de Health Connect', () => links.healthRunsFlow(page));
+    await step(page, 'Hevy', () => links.hevyFlow(page));
+    await step(page, 'Strong', () => links.strongFlow(page));
     const acts = require('./smoke-actions.cjs')({ ok, fail, checkWidth });
     await step(page, 'terminar entreno', () => acts.finishFlow(page));
     await step(page, 'editar y borrar peso', () => acts.editWeightFlow(page));

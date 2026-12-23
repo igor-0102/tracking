@@ -11,7 +11,9 @@ window.HealthRunsUI = (() => {
   const track = id => TracksStore.get(id);
   const routesAllowed = () => !!(HealthUI.status() || {}).routes;
   const weightKg = () => (entries.length ? entries[entries.length - 1].kg : null);
-  const planFor = (sessions, opts = {}) => HealthRuns.plan(sessions, G.workouts, track, { pending: cfg().pending || [], gone: cfg().gone || [], routes: routesAllowed(), ...opts });
+  // Borradas desde el historial de entrenos: queda su recorrido (por si se deshace), pero no deben volver solas.
+  const orphans = () => { const ids = new Set(G.workouts.map(w => w.id)); return TracksStore.all().filter(t => t.hc && !ids.has(t.id)).map(t => t.hc.id); };
+  const planFor = (sessions, opts = {}) => HealthRuns.plan(sessions, G.workouts, track, { pending: cfg().pending || [], gone: [...(cfg().gone || []), ...orphans()], routes: routesAllowed(), ...opts });
 
   /* ---------- Guardar ---------- */
   async function addNew(session, act) {

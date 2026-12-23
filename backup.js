@@ -231,6 +231,7 @@ async function importText(text) {
   const head = text.trimStart();
   if (head.startsWith('{')) await importJSON(text);
   else if (/exercise_title/i.test(head.split(/\r?\n/, 1)[0])) gymHevyImport(text);
+  else if (WorkoutCsv.detect(text)) await gymCsvImport(text);
   else openImport(text);
 }
 

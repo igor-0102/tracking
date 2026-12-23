@@ -213,3 +213,4 @@
 .rl-bar { opacity: .5; }
 .rl-bar.top { opacity: 1; }
 .run-main b small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.hv-key { flex: 1; min-width: 0; text-align: right; background: none; border: 0; color: var(--fg); font: inherit; }

@@ -47,7 +47,8 @@ window.MapView = (() => {
       fit(points) { if (points.length > 1) map.fitBounds(L.latLngBounds(points.map(ll)), { padding: [24, 24] }); else if (points.length) map.setView(ll(points[0]), 15); },
       center: () => { const c = map.getCenter(); return { lat: c.lat, lon: c.lng }; },
       invalidate: () => map.invalidateSize(),
-      destroy: () => map.remove(),
+      // Leaflet deja en marcha el temporizador del zoom animado al quitar el mapa y falla 250 ms después: se le dice que ya acabó.
+      destroy() { map._animatingZoom = false; map.remove(); },
     };
   }
 

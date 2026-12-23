@@ -3,6 +3,23 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.14.0 · 2026-12-23
+- Correr: las carreras, caminatas, rutas de montaña y salidas en bici de Health Connect llegan enteras: pulso, ritmo, cadencia, pasos, vueltas, desnivel, calorías y el recorrido si la otra app lo comparte.
+- Las que ya tenías se completan solas con esos datos, sin repetirse y sin cambiar lo que ya había.
+- Pantalla nueva de cada actividad: mapa, gráficos de ritmo, pulso, altitud y cadencia (toca un punto y se marca en todos y en el mapa), zonas de pulso, parciales con barras y pulso, vueltas del reloj y mejores marcas.
+- Las actividades sin mapa (cinta, o si el reloj no lo pasó) también tienen su pantalla completa.
+- Si Android protege el recorrido, sale el botón «Traer el recorrido»: elige «Permitir todos» y llegan los demás.
+- Añadir el mapa a una carrera que llegó sin él con su archivo GPX, dentro de la misma actividad. También desde otra app con «Compartir → Tracking».
+- Importar y exportar GPX o TCX conserva el pulso y la cadencia.
+- Hevy: Ajustes → Vinculaciones → «Conectar con Hevy». Pegas tu clave una vez (necesita Hevy Pro) y los entrenos llegan solos con series, kilos y repeticiones. Solo se lee: en Hevy no se cambia nada.
+- Hevy: lo que ya habías importado no se repite, lo que hayas editado aquí no se pisa y lo que borres en Hevy no se borra aquí sin preguntarte.
+- Importar entrenos en CSV de Strong y FitNotes, además de Hevy. Si el archivo no dice kilos o libras, te lo pregunta.
+- Los entrenos que llegan de la conexión con Hevy no se mandan a Health Connect, para que no salgan dos veces.
+- Correr: «Ver más» en la lista de actividades (antes solo se veían las 30 últimas).
+- Arreglado un error al cerrar un mapa mientras se acercaba o alejaba.
+- La app abre antes: los archivos se cargan juntos de una vez en lugar de uno a uno.
+- Las carreras completas y la conexión con Hevy necesitan la app de Android 3.14.0 (Ajustes → «Buscar actualizaciones» → «Instalar»).
+
 ## 3.13.0 · 2026-12-07
 - Health Connect: Ajustes → Vinculaciones → Health Connect → «Mandar pesos y entrenos». Desde que lo activas, cada peso y cada entreno terminado van también a Health Connect y los ves en Samsung Health. Si cambias o borras uno en Tracking, se cambia o se borra allí.
 - Health Connect: «Mandar también el historial» manda tus pesos y entrenos anteriores (si ya tenías esos pesos en Samsung Health, alguno puede salir dos veces).
