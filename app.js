@@ -141,6 +141,7 @@ async function upsert(e) {
   if (i >= 0) entries[i] = e; else { entries.push(e); sortEntries(); }
 }
 async function removeEntry(date) {
+  HealthUI.forgetWeight(date);                                 // si vino de Health Connect, que no vuelva
   await DB.delEntry(date);
   entries = entries.filter(e => e.date !== date);
 }

@@ -57,7 +57,8 @@ window.RunActivity = (() => {
   }
   async function remove(t, w) {
     if (!(await ask({ title: '¿Borrar esta actividad?', message: `${w.title} · ${fmtD(F.dayMonYear, t.date)}. Se borra el entreno y su recorrido.`, ok: 'Borrar', cancel: 'Cancelar', danger: true }))) return;
-    await HealthRunsUI.forget(t);
+    await HealthRunsUI.forget(t);                                        // si vino de Health Connect, que no vuelva
+    if (!t.hc) HealthUI.forgetSession(w);
     await DB.del('workouts', w.id); await TracksStore.del(t.id);
     G.workouts = G.workouts.filter(x => x !== w); gymDerive(); gymRenderAll(); popLayer(); toast('Actividad borrada');
   }

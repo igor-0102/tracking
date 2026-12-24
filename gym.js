@@ -400,7 +400,7 @@ function openWorkoutDetail(id) {
     } else if (a === 'del') {
       const ok = await ask({ title: '¿Borrar este entreno?', message: `${w.title} · ${fmtWDate(w.start)}`, ok: 'Borrar', cancel: 'Cancelar', danger: true });
       if (!ok) return;
-      await DB.del('workouts', w.id);
+      HealthUI.forgetSession(w); await DB.del('workouts', w.id);
       G.workouts = G.workouts.filter(x => x !== w); gymDerive(); gymRenderAll(); popLayer();
       toast('Entreno borrado', { action: 'Deshacer', ms: 6000, onAction: async () => { await DB.put('workouts', w); G.workouts.push(w); gymDerive(); gymRenderAll(); toast('Entreno restaurado'); } });
     }

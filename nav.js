@@ -17,7 +17,8 @@ window.Nav = (() => {
       if (layers.length >= left) return;                       // algo no se deja cerrar: no insistir
     }
   }
-  function mark(el) {
+  function mark(target) {
+    const el = target.closest('.field') || target;             // en un ajuste, la línea entera
     el.scrollIntoView({ block: 'center' });
     el.classList.add('nav-mark');
     setTimeout(() => el.classList.remove('nav-mark'), 1800);

@@ -36,7 +36,8 @@ window.GymMonthUI = (() => {
     } catch (error) { if (!/abort|cancel/i.test(String(error && (error.name || error.message)))) toast('No se pudo compartir el resumen'); }
   }
 
-  function open(y, m) {
+  // Sin decir mes (desde la lupa), el de ahora.
+  function open(y = new Date().getFullYear(), m = new Date().getMonth()) {
     const s = GymMonth.summary(G.workouts, y, m), page = openPage();
     page.el.innerHTML = `<div class="page-bar"><button class="icon-btn" data-gm-close aria-label="Volver">${backIcon}</button>
       <div class="page-bar-title"><b>Resumen del mes</b><small>${label(y, m)}</small></div><span></span></div><div class="page-body">${bodyHTML(s)}</div>`;

@@ -391,7 +391,7 @@ async function dietClick(e) {
   if (DONE_ACTS.includes(act)) return dietDone(act);
   if (act === 'use-real') { S.getOverride = +b.dataset.real; await saveSettings(); renderAll(); return toast('Objetivo recalculado con tu gasto real'); }
   if (act === 'formula') { S.getOverride = null; await saveSettings(); renderAll(); return toast('Vuelves a usar la fórmula'); }
-  if (act === 'shopping') return DietShopping.open(d);
+  if (act === 'shopping') return DietTab.openShopping();
   if (act === 'more') return DietTab.openMore();
   if (meal && act === 'open-meal') return DietTab.openMeal(meal.id);
   if (meal) return dietMealAction(act, b, d, meal);

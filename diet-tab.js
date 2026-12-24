@@ -94,9 +94,11 @@ window.DietTab = (() => {
       <div class="card"><h2>Días cumplidos</h2>${DietWeekUI.html()}<p class="fine">${a.marked ? `Últimas 4 semanas: <b>${a.ok}</b> de ${a.marked} días marcados (${fK(a.pct)}\u00a0%).` : 'Marca cada día si has seguido la dieta y aquí verás cómo vas.'}</p></div>
       ${WaterUI.detailHTML()}<p class="fine center">Datos nutricionales: USDA SR28 (dominio público) y tus alimentos.</p>`;
   }
-  const openMore = () => show({ title: 'Más datos de tu dieta', body: moreHTML });
+  // Sin ninguna dieta creada no hay nada que enseñar: se queda en la pestaña, que ofrece crearla.
+  const openMore = () => { if (curDiet()) show({ title: 'Más datos de tu dieta', body: moreHTML }); };
+  const openShopping = () => { if (curDiet()) DietShopping.open(curDiet()); };
 
-  return Object.freeze({ html, refresh, openMeal, openMore });
+  return Object.freeze({ html, refresh, openMeal, openMore, openShopping });
 })();
 
 /* La llama dietRenderAll (diet.js) y paint.js la aplaza si no se ve. */

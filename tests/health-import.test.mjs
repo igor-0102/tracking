@@ -105,3 +105,29 @@ test('seenSpan y unseen: al repetir el historial no vuelve lo que borraste', () 
   assert.equal(H.unseen(r, null), r);
   assert.equal(H.seenSpan({ fullDone: 5, last: 5 }), null);          // solo se leyó una vez: no hay nada que saltarse
 });
+
+test('lo que borras en Tracking no vuelve: pesos', () => {
+  const at = (d, h) => new Date(2026, 2, d, h).getTime(), read = [{ time: at(1, 8), kg: 80 }, { time: at(2, 8), kg: 81 }, { time: at(3, 8), kg: 82 }];
+  const gone = H.forgetDay(null, '2026-03-02', at(2, 12));
+  assert.deepEqual(H.newWeights([], read, gone).map(w => w.date), ['2026-03-01', '2026-03-03'], 'el borrado no entra; los demás sí');
+  assert.deepEqual(H.newWeights([], [...read, { time: at(2, 20), kg: 79.5 }], gone).find(w => w.date === '2026-03-02'), { date: '2026-03-02', kg: 79.5 }, 'si te pesas otra vez ese día, el nuevo sí');
+  assert.deepEqual(H.newWeights([], read), H.newWeights([], read, {}), 'sin nada borrado, igual que siempre');
+});
+
+test('lo que borras en Tracking no vuelve: actividades sin mapa', () => {
+  const t0 = new Date(2026, 2, 1, 10).getTime(), DAY = 864e5, s = n => ({ type: 83, start: t0 + n * DAY, end: t0 + n * DAY + 36e5 });
+  const gone = H.forgetStart([], s(1).start);
+  assert.deepEqual(H.plainSessions([], [s(0), s(1), s(2)], gone).map(p => p.start), [s(0).start, s(2).start]);
+  assert.deepEqual(H.plainSessions([], [{ ...s(1), start: s(1).start + 60e3 }], gone), [], 'aunque la otra app corrija la hora un poco');
+});
+
+test('la lista de borrados no crece sin fin, no repite y descuenta lo que has vuelto a apuntar', () => {
+  let days = {}, starts = [];
+  for (let i = 0; i < 600; i++) { days = H.forgetDay(days, H.localDate(new Date(2024, 0, 1 + i).getTime()), i + 1); starts = H.forgetStart(starts, i); }
+  assert.equal(Object.keys(days).length, 500);
+  assert.equal(starts.length, 500);
+  assert.ok(!('2024-01-01' in days) && starts.at(-1) === 599, 'se queda con los últimos');
+  assert.deepEqual(H.forgetStart([1, 2, 3], 2), [1, 3, 2]);
+  assert.equal(H.goneCount({ goneDays: { '2026-03-01': 1, '2026-03-02': 1 }, goneStarts: [5, 6] }, [{ date: '2026-03-01' }], [{ start: 6 }]), 2);
+  assert.equal(H.goneCount({}, [], []), 0);
+});

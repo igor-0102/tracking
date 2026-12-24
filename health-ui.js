@@ -3,7 +3,7 @@
    Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone, dates, … }
    (dates: 1 desde que Android entiende la fecha de lectura; from: por dónde seguir si Android cortó la lectura; seen: periodo
    que ya se leyó, para no traer lo que borraste; v3.16.0).
-   (pending, gone y richDone son de health-runs-ui.js).
+   (pending, gone y richDone son de health-runs-ui.js; goneDays y goneStarts, lo que borraste aquí y no debe volver, v3.17.0).
    Pasos de cada día en S.stepsLog (v3.6.0). «Traer todo el historial» pide el permiso de historial y lee desde 2010. */
 (function () {
   'use strict';
@@ -34,7 +34,19 @@
       ${c.sessions ? HealthRunsUI.boxHTML(status) : ''}
       <details class="more-box"><summary>Más opciones</summary>
         ${row('full', 'Traer todo el historial', c.fullDone ? `Hecho el ${esc(fmtD(F.dayMonYear, localISO(c.fullDone)))} · puedes repetirlo` : 'Pesos, pasos y actividades de todos los años')}
+        ${goneCount() ? row('back', `Recuperar lo que borré (${goneCount()})`, 'Vuelve a traer los pesos y actividades que quitaste aquí') : ''}
         ${window.HealthWriteUI ? HealthWriteUI.html(status) : ''}${status.all ? row('connect', 'Permisos', 'Todo permitido') : ''}${widgetHTML()}${GUIDE}</details>`;
+  }
+  /* v3.17.0 · Lo que borras en Tracking no vuelve en la próxima lectura. En Samsung Health y Health Connect no se toca nada.
+     No hace falta avisar al deshacer: lo que ya está en la app nunca se trae otra vez. */
+  const forgetWeight = date => { if (cfg().last) setCfg({ goneDays: HealthImport.forgetDay(cfg().goneDays, date) }); };
+  const forgetSession = w => { if (cfg().last && w.source === 'health') setCfg({ goneStarts: HealthImport.forgetStart(cfg().goneStarts, w.start) }); };
+  const goneCount = () => HealthImport.goneCount(cfg(), entries, G.workouts) + HealthRunsUI.goneCount();
+  async function bringBack() {
+    if (!(await ask({ title: '¿Volver a traer lo que borraste?', message: 'Se vuelve a leer todo tu historial de Health Connect. Lo demás se queda como está.', ok: 'Traer', cancel: 'Cancelar' }))) return;
+    await HealthRunsUI.bringBack();
+    setCfg({ goneDays: {}, goneStarts: [] });
+    full();
   }
   // v3.7.0 · widget de pasos: para que se actualice con la app cerrada hace falta el permiso «en segundo plano».
   function widgetHTML() {
@@ -96,13 +108,14 @@
   }
   // Con el APK 3.14.0, correr, andar, montaña y bici llegan enteras (health-runs-ui.js); el resto, como siempre.
   async function addActivities(sessions, counts, full) {
-    if (await HealthRunsUI.take(sessions, counts, { full })) return addPlain(HealthImport.plainSessions(G.workouts, (sessions || []).filter(s => !HealthRuns.isRich(s))), counts);
-    const found = HealthImport.newSessions(G.workouts, sessions);
+    const gone = cfg().goneStarts || [];
+    if (await HealthRunsUI.take(sessions, counts, { full })) return addPlain(HealthImport.plainSessions(G.workouts, (sessions || []).filter(s => !HealthRuns.isRich(s)), gone), counts);
+    const found = HealthImport.newSessions([...G.workouts, ...gone.map(start => ({ start }))], sessions);
     await addSessions(found, counts);
-    return addPlain(HealthImport.plainSessions(G.workouts, sessions, found.add.map(s => s.start)), counts);
+    return addPlain(HealthImport.plainSessions(G.workouts, sessions, [...gone, ...found.add.map(s => s.start)]), counts);
   }
   async function addAll(c, r, counts, full) {
-    if (c.weight) counts.weight = await addWeights(HealthImport.newWeights(entries, r.weights));
+    if (c.weight) counts.weight = await addWeights(HealthImport.newWeights(entries, r.weights, cfg().goneDays));
     if (c.sessions) await addActivities(r.sessions, counts, full);
     if (c.steps && r.steps) {
       const before = Object.keys(S.stepsLog || {}).length;
@@ -196,7 +209,7 @@
     const b = e.target.closest('[data-health]');
     if (!b) return;
     const act = b.dataset.health;
-    return act === 'connect' ? connect() : act === 'full' ? full() : act === 'background' ? connectBackground() : sync();
+    return act === 'connect' ? connect() : act === 'full' ? full() : act === 'background' ? connectBackground() : act === 'back' ? bringBack() : sync();
   });
   document.addEventListener('change', e => {
     const i = e.target.closest('[data-health-opt]');
@@ -231,5 +244,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);
-  window.HealthUI = { available, canLink, refresh, sync, steps, connect, hours, pushWidget, call, status: () => status };
+  window.HealthUI = { available, canLink, refresh, sync, steps, connect, hours, pushWidget, call, forgetWeight, forgetSession, status: () => status };
 })();

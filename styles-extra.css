@@ -299,3 +299,9 @@
 .water-card h2 { flex: 1; min-width: 0; }
 .water-card h2 small { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .page-body > .card > h2 + p { margin-top: 6px; }
+
+/* La lupa: botón en la cabecera y su página, con el buscador en la barra. */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topbar .icon-btn { margin: -4px 0; }
+.find-page .search { flex: 1; min-width: 0; }
+.find-page .search input { height: 46px; }
