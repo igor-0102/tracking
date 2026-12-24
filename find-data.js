@@ -9,6 +9,8 @@ const FIND_DATA = Object.freeze([
   /* ---------- Vincular otras apps ---------- */
   { t: 'Vincular Health Connect', w: 'Ajustes › Vincular otras apps', go: 'ajustes:health', top: true, k: 'healthconnect samsung health salud reloj galaxy watch pulsera báscula google fit garmin fitbit xiaomi mi fitness zepp huawei sincronizar conectar enlazar permisos traer pasos carreras automático' },
   { t: 'Vincular Hevy', w: 'Ajustes › Vincular otras apps', go: 'ajustes:hevy', top: true, k: 'importar traer entrenos conectar enlazar sincronizar clave api premium pro gratis' },
+  { t: 'Que los entrenos de Hevy entren solos', w: 'Ajustes › Hevy', go: 'ajustes:hevy#hevy-auto', k: 'automático copiar copiado portapapeles traer sincronizar gratis' },
+  { t: 'Entrenos repetidos', w: 'Ajustes › Hevy › Si coincide con otro tuyo', go: 'ajustes:hevy', open: 'HevyClashUI.pickMode', k: 'hevy duplicado doble dos veces solapar solapamiento misma hora manda juntar' },
   { t: 'Pegar un entreno de Hevy', w: 'Entreno › Rutinas', go: 'entreno/rutinas', open: 'HevyTextUI.open', k: 'copiar texto compartir copiado' },
   { t: 'Strong, FitNotes y otras apps', w: 'Ajustes › Otras apps y archivos', go: 'ajustes:apps', k: 'vincular conectar importar traer entrenos csv strava garmin polar gpx tcx archivo' },
   { t: 'Apps compatibles', w: 'Ajustes › Health Connect', go: 'ajustes:health', open: 'LinksGuide.open', k: 'vincular cuáles sirven funciona marcas relojes xiaomi garmin fitbit huawei amazfit' },

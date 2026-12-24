@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.17.0';
+const APP_VERSION = '3.18.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -229,12 +229,12 @@ function ask({ title, message, ok = 'Aceptar', cancel = 'Cancelar', danger = fal
 }
 
 let toastTimer = 0;
-function toast(text, { action = null, onAction = null, ms = 2600 } = {}) {
-  const t = $('#toast'), a = $('#toast-action');
+function toast(text, { action = null, onAction = null, second = null, onSecond = null, ms = 2600 } = {}) {
+  const t = $('#toast');
   $('#toast-text').textContent = text;
-  a.hidden = !action;
-  a.textContent = action || '';
-  a.onclick = () => { hide(); onAction && onAction(); };
+  const button = (el, label, act) => { el.hidden = !label; el.textContent = label || ''; el.onclick = () => { hide(); act && act(); }; };
+  button($('#toast-action'), action, onAction);
+  button($('#toast-second'), second, onSecond);
   t.hidden = false;
   requestAnimationFrame(() => t.classList.add('open'));
   clearTimeout(toastTimer);

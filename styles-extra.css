@@ -218,6 +218,9 @@
 .ht-ex small { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .ht-new { padding: 1px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
 .ht-when { max-width: 205px; }
+.clash-card p { margin: 4px 0 12px; }
+#pt-in { margin-bottom: 12px; }                              /* el cuadro de escribir, sin pegarse a «Guardar» */
+.toast button + button { margin-left: -6px; }                /* «Ver» y «Deshacer», juntos */
 .ht-manual summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
 
 /* ---------- 3.17.0 · pantallas más cortas ---------- */

@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.17.0';
+const VERSION = 'tracking-3.18.0';
 const ASSETS = [
   './index.html',
   './styles.css',
@@ -36,6 +36,8 @@ const ASSETS = [
   './gym-hevy.js',
   './workout-csv.js',
   './gym-exercise-page.js',
+  './workout-routine.js',
+  './workout-routine-ui.js',
   './apk-notice.js',
   './apk-update-ui.js',
   './apk-version.js',
@@ -46,6 +48,9 @@ const ASSETS = [
   './health-write-ui.js',
   './links-ui.js',
   './links-guide.js',
+  './hevy-clash.js',
+  './hevy-clash-ui.js',
+  './hevy-clip-ui.js',
   './hevy-api.js',
   './hevy-link-ui.js',
   './hevy-text.js',

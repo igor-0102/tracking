@@ -6,11 +6,13 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.PersistableBundle;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -37,6 +39,7 @@ public class TrackingNativePlugin extends Plugin {
     static final String ACTION_CHECK = "io.github.igor0102.tracking.CHECK";
     private static final String HEVY = "com.hevy";
     private static final int MAX_CLIP = 50000;
+    private static final String PRIVATE_CLIP = "android.content.extra.IS_SENSITIVE";   // ClipDescription.EXTRA_IS_SENSITIVE (Android 13)
 
     private static TrackingNativePlugin instance;
     private static String launchAction = null;
@@ -149,18 +152,33 @@ public class TrackingNativePlugin extends Plugin {
         call.resolve(SharedFile.consume());
     }
 
-    /* ---------- Pegar un entreno de Hevy (v3.15.0) ---------- */
-    /** Texto copiado, o "" si no hay. La web solo lo pide cuando el usuario toca «Pegar» (Android 12+ enseña su aviso). */
+    /* ---------- Pegar un entreno de Hevy (v3.15.0) y que entre solo (v3.18.0) ---------- */
+    /**
+     * Texto copiado, o "" si no hay, y cuándo se copió (at). Lo pide «Pegar» y, con auto: true, la app al abrirse o al volver
+     * a ella (solo si usas Hevy y no lo has apagado en Ajustes). Al leerlo, Android 12+ enseña su aviso. Con auto no se lee, y
+     * se responde skip: true, lo que no es texto ni lo que otra app ha marcado como privado (contraseñas).
+     */
     @PluginMethod
     public void readClipboard(PluginCall call) {
+        boolean auto = Boolean.TRUE.equals(call.getBoolean("auto", false));
         getBridge().executeOnMainThread(() -> {
             ClipboardManager clipboard = getContext().getSystemService(ClipboardManager.class);
-            ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
-            CharSequence text = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText();
+            ClipDescription about = clipboard == null ? null : clipboard.getPrimaryClipDescription();
             JSObject r = new JSObject();
+            boolean skip = auto && about != null && !isPlainText(about);
+            ClipData clip = clipboard == null || skip ? null : clipboard.getPrimaryClip();
+            CharSequence text = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText();
             r.put("text", text == null ? "" : text.subSequence(0, Math.min(text.length(), MAX_CLIP)).toString());
+            if (skip) r.put("skip", true);
+            if (about != null && Build.VERSION.SDK_INT >= 26) r.put("at", about.getTimestamp());
             call.resolve(r);
         });
+    }
+
+    /** ¿Es texto y nadie lo ha marcado como privado? Se sabe sin leerlo. */
+    private static boolean isPlainText(ClipDescription about) {
+        PersistableBundle extras = about.getExtras();
+        return about.hasMimeType("text/*") && (extras == null || !extras.getBoolean(PRIVATE_CLIP, false));
     }
 
     /** Abre Hevy donde se quedó. opened = false si no está instalada (la ve gracias a «queries» en AndroidManifest). */

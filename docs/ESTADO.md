@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.17.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 460/460 en verde; `npm run smoke` → 136 comprobaciones en ~30 s.
+Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 497/497 en verde; `npm run smoke` → 167 comprobaciones en ~35 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -210,6 +210,17 @@ Versión actual: **3.17.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   (días de peso) y `S.health.goneStarts` (entrenos), en `health-import.js`; «Deshacer» y «Recuperar lo que borré» lo quitan de ahí.
   **Barras de Android** (`native.js`): `SystemBars.setStyle` según el tema de la app (plugin de Capacitor, ya venía en el APK).
   Solo web: `MIN_NATIVE` sigue en 3.14.0. Pruebas nuevas: `tests/find.test.mjs` y `tools/smoke-simple.cjs`.
+- 3.18.0 (pedido del usuario: Hevy automático sin pagar, D18). **Copiar y abrir** (`hevy-clip-ui.js`): al abrir la app o volver a
+  ella se mira lo copiado (solo en la app de Android y si usas Hevy, `S.hevy.auto`); si es un entreno claro se guarda y se avisa,
+  y si no, se enseña. `S.hevy.clip` es la huella del último visto. Con el APK 3.18.0 no se lee lo privado ni lo que no es texto.
+  **Repetidos** (`hevy-clash.js`): `clashes` (mismo rato: más de la mitad del más corto) → `pick` (quién manda, `S.hevy.clash`) →
+  `settle` (qué se guarda y qué se quita). Marcas del entreno: `hevySig` (tal como vino; si no coincide, lo has cambiado tú),
+  `hevyBefore` (los tuyos a los que sustituyó, cada uno con los suyos dentro) y `hevyKeep` (se queda el tuyo). Lo juntado lleva la
+  huella con un «+»: mientras no lo cambies, se vuelve a juntar solo. `tests/hevy-clash-random.test.mjs` prueba miles de historias
+  al azar (`ROUNDS=60000` para más): nada tuyo se pierde y no quedan repetidos. Health Connect y Hevy guardan de uno en uno
+  (`HealthUI.alone`). **Rutinas** (`workout-routine.js`): una por nombre o por los mismos ejercicios. `S.hevy.map` (qué ejercicio
+  tuyo es cada uno de Hevy) vale ahora también para los CSV y al unir ejercicios. `MIN_NATIVE` sigue en 3.14.0: el APK nuevo
+  es recomendable, no obligatorio.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -218,7 +229,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
-- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14); sin Hevy Pro, pegando su texto (D16).
+- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14); sin Hevy Pro, con su texto copiado (D16 y D18).
 - Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect: leer y, desde 3.13.0, mandar pesos y entrenos si se activa; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 

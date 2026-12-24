@@ -28,8 +28,10 @@ window.Nav = (() => {
     await closeAll();
     if (!block || !window.openSettingsBlock(block)) showTab(tab);
     if (view) (tab === 'peso' ? showPesoView : showGymView)(view);
-    const el = id && document.getElementById(id);
-    if (el) requestAnimationFrame(() => mark(el));
+    if (!id) return;
+    await pause(60);                                           // al abrirse, un bloque de Ajustes se pinta un momento después
+    const el = document.getElementById(id);
+    if (el) mark(el);
   }
 
   /* ---------- Piezas ---------- */
@@ -50,9 +52,12 @@ window.Nav = (() => {
     return pg;
   }
 
+  // Hay un aviso con botones a la vista («Deshacer»…): los que salen solos no deben taparlo.
+  const asking = () => !$('#toast').hidden && !$('#toast-action').hidden;
+
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-goto]');
     if (b) go(b.dataset.goto);
   });
-  return Object.freeze({ go, closeAll, row, more, page });
+  return Object.freeze({ go, closeAll, row, more, page, asking });
 })();

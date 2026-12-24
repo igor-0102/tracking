@@ -13,8 +13,9 @@ Ajustes → Copias de seguridad → *Guardar una copia* (todos tus datos en un `
 
 ## Importar desde Hevy
 - **Todo tu historial:** en Hevy, Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. En Tracking: Ajustes → Hevy → *Traer todo mi historial* y elige el CSV.
-- **Un entreno (gratis):** en Hevy, abre el entreno → Compartir → *Copiar texto*. En Tracking: Ajustes → Hevy → *Pegar un entreno*.
+- **Un entreno (gratis):** en Hevy, abre el entreno → Compartir → *Copiar texto*. Al abrir Tracking entra solo (app de Android) o con Ajustes → Hevy → *Pegar un entreno*.
 - **Solos (con Hevy Pro):** Ajustes → Hevy → *Conectar con Hevy Pro*.
+- **Sin repetidos:** si uno coincide en hora con otro tuyo, queda uno. Quién manda se elige en Ajustes → Hevy → *Si coincide con otro tuyo*.
 
 Se procesa en el móvil; nada se sube a ningún sitio.
 

@@ -15,13 +15,14 @@
      hevyEst   true si la duración es aproximada: se corrige sola cuando llegue la de Health Connect
      hevyWait  en uno que trajo Health Connect sin series: true = pedirlas en Inicio, false = aviso cerrado */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./hevy-api.js'), require('./health-import.js'));
-  else root.HevyText = factory(root.HevyApi, root.HealthImport);
-})(typeof self !== 'undefined' ? self : globalThis, function (HevyApi, HealthImport) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./hevy-api.js'), require('./health-import.js'), require('./hevy-clash.js'));
+  else root.HevyText = factory(root.HevyApi, root.HealthImport, root.HevyClash);
+})(typeof self !== 'undefined' ? self : globalThis, function (HevyApi, HealthImport, Clash) {
   'use strict';
 
   const MIN = 60000, LB = 0.45359237, MILE = 1609.344, YARD = 0.9144, FOOT = 0.3048;
   const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const tidOf = name => `name:${plain(name)}`;                             // el texto no trae el id del ejercicio: vale su nombre
   const clean = text => String(text || '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '');
 
   /* Resumen corto de un texto (FNV-1a). El id de un entreno de Hevy sale de su título y su hora: así el mismo entreno
@@ -169,7 +170,7 @@
     if (!r.exercises.some(e => e.sets.length)) return null;
     const h = readHeader(r.header), lost = r.exercises.filter(e => !e.sets.length);
     const s = { title: h.title, start: h.start, end: null, at: 0, created: 0, notes: [...h.notes, ...r.notes, ...lost.flatMap(e => [e.name, ...e.notes])].join('\n'),
-      exercises: r.exercises.filter(e => e.sets.length).map(e => ({ tid: `name:${plain(e.name)}`, name: e.name, notes: e.notes.join('\n'), sup: null, sets: e.sets })) };
+      exercises: r.exercises.filter(e => e.sets.length).map(e => ({ tid: tidOf(e.name), name: e.name, notes: e.notes.join('\n'), sup: null, sets: e.sets })) };
     return { s, unread: r.unread };
   }
   /* Texto copiado → { s: sesión (sin hora de fin), link, unread: [líneas], more: entrenos de más } o null si no es un entreno. */
@@ -182,20 +183,26 @@
   /* La sesión con su hora y duración, lista para HevyApi.toWorkout. */
   const timed = (s, start, minutes) => ({ ...s, start, end: start + minutes * MIN, hid: hidOf(s.title, start) });
 
-  /* Sesión → entreno guardado. old: el que ya había (conserva id, rutina y notas). Va sin las marcas de la API (hevyId…):
-     si un día conectas Hevy Pro, hevy-api.js lo enlaza por la hora. */
-  function toWorkout(s, idOf, { old = null, routineId = null, link = '', guess = false } = {}) {
-    const { hevyId, hevyAt, hevySig, hevyEst, ...w } = HevyApi.toWorkout(s, idOf, old, routineId);
-    const kept = old && old.hevyId ? { hevyId: old.hevyId, hevyAt: old.hevyAt, hevySig: old.hevySig } : {};
-    return { ...w, ...kept, notes: w.notes || (old && old.notes) || '', ...(link ? { hevyLink: link } : {}), ...(guess ? { hevyEst: true } : {}) };
+  /* Sesión → entreno listo para guardar (si ya había uno, lo encaja HevyClash.settle). Va sin el id de la API: si un día conectas
+     Hevy Pro, hevy-api.js lo enlaza por la hora. */
+  function toWorkout(s, idOf, { link = '', guess = false } = {}) {
+    const { hevyId, hevyAt, ...w } = HevyApi.toWorkout(s, idOf);
+    return { ...w, ...(link ? { hevyLink: link } : {}), ...(guess ? { hevyEst: true } : {}) };
   }
 
   /* ---------- Contra lo que ya hay ---------- */
   const { sameStart } = HevyApi;
-  const already = (s, workouts, link = '') => (link && workouts.find(w => w.hevyLink === link)) || workouts.find(w => sameStart(w, s.start)) || null;
-  // ¿Es igual que el que ya tienes? El tipo de serie no cuenta: el texto puede no decir cuáles son de calentamiento.
-  const setKeys = exercises => exercises.flatMap(e => e.sets.map(x => [x.kg || 0, x.reps || 0, x.km || 0, x.sec || 0].join('x'))).sort().join(' ');
-  const same = (w, s) => plain(w.title) === plain(s.title) && sameStart(w, s.start) && setKeys(w.exercises || []) === setKeys(s.exercises);
+  // El que ya tienes: por su página de Hevy, por su hora o, si aquí le cambiaste la hora, por su id.
+  function already(s, workouts, link = '') {
+    const id = `hevy-${hidOf(s.title, s.start)}`;
+    return (link && workouts.find(w => w.hevyLink === link)) || workouts.find(w => sameStart(w, s.start)) || workouts.find(w => w.id === id) || null;
+  }
+  /* Los de aquí que son este mismo entreno (s, con su hora de fin): el que ya estaba y los tuyos de ese rato. Otro de Hevy, no. */
+  function mineOf(s, workouts, link = '') {
+    const old = already(s, workouts, link);
+    return [old, ...Clash.clashes(s, workouts.filter(w => w !== old && !w.hevyLink && !w.hevyId))].filter(Boolean);
+  }
+  const same = (w, s) => plain(w.title) === plain(s.title) && sameStart(w, s.start) && Clash.sameSets(w, s);
   /* Entreno sin series que trajo Health Connect de ese mismo rato, o null. Hevy manda la misma hora de inicio; un reloj, casi. */
   function stubFor(s, workouts) {
     const list = workouts.filter(HevyApi.isStub);
@@ -216,8 +223,8 @@
       if (!h || h.app !== 'com.hevy' || !(h.end > h.start)) continue;
       const guess = workouts.find(w => w.hevyEst && sameStart(w, h.start));
       if (guess) {
-        const { hevyEst, ...w } = guess;
-        out.set(w.id, { ...w, end: h.end, notes: [w.notes, /ppm/.test(w.notes || '') ? '' : pulseNote(h)].filter(Boolean).join('\n') });
+        const { hevyEst, ...w } = guess, next = { ...w, end: h.end, notes: [w.notes, /ppm/.test(w.notes || '') ? '' : pulseNote(h)].filter(Boolean).join('\n') };
+        out.set(w.id, Clash.signer(guess)(next));                      // la duración no la has cambiado tú
         continue;
       }
       const stub = HevyApi.stubOf(h, workouts);
@@ -226,5 +233,5 @@
     return [...out.values()];
   }
 
-  return { hash, hidOf, readDate, readSet, parse, isLink, timed, toWorkout, already, same, stubFor, fromHealth };
+  return { hash, hidOf, tidOf, readDate, readSet, parse, isLink, timed, toWorkout, already, mineOf, same, stubFor, fromHealth };
 });

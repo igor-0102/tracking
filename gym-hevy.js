@@ -1,5 +1,6 @@
 /* Tracking · importar entrenos en CSV: Hevy (se lee aquí) y, desde v3.14.0, Strong y FitNotes (workout-csv.js).
-   Propone unir nombres de ejercicio parecidos y crear rutinas, y guarda los entrenos que no estaban. */
+   Propone unir nombres de ejercicio parecidos y crear rutinas, y guarda los entrenos que no estaban. Los que coinciden en hora con
+   otro tuyo (hevy-clash.js) o con el que trajo Health Connect sin series no se repiten (v3.18.0). */
 'use strict';
 
 (function () {
@@ -66,16 +67,36 @@
     const accents = n => (n.match(/[áéíóúñü]/gi) || []).length;
     return [...groups.values()].filter(g => g.length > 1).map(g => { g.sort((a, b) => b.c - a.c || accents(b.n) - accents(a.n)); return { names: g, target: g[0].n, on: true }; });
   }
-  // Una rutina por título, a partir del último entreno con ese título.
+  // Una rutina por título, a partir del último entreno con ese título. Salen marcadas las que no tienes, ni con ese nombre ni con esos ejercicios.
   function routineOptions(list) {
-    const titles = new Map();
+    const titles = new Map(), have = [...G.routines], names = new Map(G.exercises.map(e => [norm(e.name), e.id])), map = (S.hevy || {}).map || {};
+    const idOf = name => { const id = map[HevyText.tidOf(name)]; return exById.has(id) ? id : names.get(norm(name)) || norm(name); };
     for (const s of list) { const t = titles.get(s.title) || { n: 0, last: null }; t.n++; if (!t.last || s.start > t.last.start) t.last = s; titles.set(s.title, t); }
-    return [...titles].sort((a, b) => b[1].n - a[1].n).map(([t, v]) => ({ title: t, n: v.n, last: v.last, on: !G.routines.some(r => norm(r.name) === norm(t)) }));
+    return [...titles].sort((a, b) => b[1].n - a[1].n).map(([title, v]) => {
+      const exercises = [...v.last.ex.keys()].map(name => ({ exId: idOf(name) })), on = !WorkoutRoutine.find({ title, exercises }, have);
+      if (on) have.push({ name: title, exercises });
+      return { title, n: v.n, last: v.last, on };
+    });
+  }
+
+  /* ---------- Contra lo que ya hay ---------- */
+  /* Los que faltan → [{ s, stub, mine }]. stub: el de Health Connect sin series, que se sustituye; mine: los tuyos de ese rato.
+     Si ya dijiste que se queda el tuyo («Volver al tuyo»), no falta. */
+  function missing(app, list) {
+    const all = HevyClashUI.workouts(), byId = new Map(G.workouts.map(w => [w.id, w]));
+    if (app === 'FitNotes') return list.filter(s => !byId.has(wid(s))).map(s => ({ s, stub: null, mine: [] }));       // no da la hora
+    // El de aquí que ya es este: el mismo id, otro de Hevy que empieza en ese minuto (por ejemplo, pegado como texto) o uno tuyo igual.
+    const here = s => {
+      const w = byId.get(wid(s)) || HevyText.already(s, all);
+      return w && (w.id === wid(s) || HevyClash.fromHevy(w) || HevyClash.sameSets(w, { exercises: [...s.ex.values()] })) ? w : null;
+    };
+    const pairs = list.map(s => [s, here(s)]), known = new Set(pairs.map(p => p[1])), take = HevyClash.taker(all.filter(w => !known.has(w)));
+    return pairs.filter(p => !p[1]).map(([s]) => ({ s, stub: HevyApi.stubOf(s, all), mine: take(s) })).filter(x => !x.mine.some(w => w.hevyKeep));
   }
 
   /* ---------- Pantalla ---------- */
   function pageHTML(x) {
-    const { app, list, nameCount, bad, merges, routineOpts, newCount } = x;
+    const { app, list, nameCount, bad, merges, routineOpts, fresh } = x, newCount = fresh.length, clash = fresh.filter(f => HevyClash.undecided(f.mine)).length;
     const totalSets = list.reduce((a, s) => a + [...s.ex.values()].reduce((b, e) => b + e.sets.length, 0), 0);
     const dates = list.map(s => s.start).sort((a, b) => a - b);
     return `<div class="page-bar"><button class="icon-btn" data-h="back">${backIcon}</button>
@@ -86,6 +107,7 @@
           ${newCount < list.length ? `<p class="sub">${list.length - newCount} ya estaban importados y se saltarán.</p>` : ''}
           ${app === 'FitNotes' ? '<p class="sub">FitNotes no guarda la hora ni la duración: se pone cada entreno a las 12:00 y de una hora.</p>' : ''}
           ${bad ? `<p class="sub bad">${bad} filas no se han entendido y se ignorarán.</p>` : ''}</div>
+        ${clash ? HevyClashUI.cardHTML([], HevyClashUI.mode(), { app, many: clash }) : ''}
         ${merges.length ? `<h3 class="section-title">Unificar nombres duplicados</h3>
         <p class="fine">Estos nombres parecen el mismo ejercicio. Marca los que quieras unir; se usará el nombre más usado.</p>
         <div class="card list-wrap">${merges.map((m, i) => `<label class="check-row"><input type="checkbox" class="switch" data-merge="${i}" ${m.on ? 'checked' : ''}>
@@ -99,10 +121,11 @@
   }
 
   /* ---------- Guardar ---------- */
-  function workoutMaker(merges) {
-    const rename = new Map();
+  /* map (S.hevy.map): qué ejercicio tuyo es cada nombre, decidido aquí o al pegar. Se apunta también lo que se decida ahora. */
+  function workoutMaker(merges, map) {
+    const rename = new Map(), find = HevyLinkUI.finder(map), { tidOf } = HevyText;
     merges.filter(m => m.on).forEach(m => m.names.forEach(n => rename.set(n.n, m.target)));
-    const idFor = n => findOrCreateExercise(rename.get(n) || n).id;
+    const idFor = n => { const name = rename.get(n) || n; return (map[tidOf(n)] = find({ tid: tidOf(name), name })); };
     return s => {
       const exs = [];
       for (const e of s.ex.values()) {
@@ -112,34 +135,34 @@
       return { id: wid(s), title: s.title, routineId: null, start: s.start, end: s.end, notes: s.notes, exercises: exs };
     };
   }
-  function buildRoutines(routineOpts, toWorkout) {
-    const out = [], byTitle = new Map(G.routines.map(r => [norm(r.name), r]));
-    for (const r of routineOpts.filter(o => o.on)) {
-      const w = toWorkout(r.last);
-      const ro = { id: uid(), name: r.title, order: G.routines.length + out.length, exercises: w.exercises.map(e => ({ exId: e.exId, rest: null, sets: e.sets.map(s => ({ type: s.type, kg: s.kg, reps: s.reps, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) })) };
-      out.push(ro);
-      byTitle.set(norm(r.title), ro);
+  /* mode: con cuáles quedarse si coinciden con otros tuyos. → cuántos entran. */
+  async function saveWorkouts(x, toWorkout, mode) {
+    const list = [], gone = [];
+    for (const { s, stub, mine } of missing(x.app, x.list)) {
+      const how = HevyClash.pick(mode, mine);
+      if (how === 'mine') continue;
+      const w = toWorkout(HevyLinkUI.joinNotes(s, stub));
+      w.routineId = HevyLinkUI.routineOf(w);
+      if (x.app === 'Hevy') w.hevySig = HevyClash.sig(w);                // así llegó: si luego cambia aquí, se nota
+      const r = HevyClash.settle(how, w, mine);
+      if (x.app !== 'Hevy') delete r.save.hevySig;
+      list.push(r.save); gone.push(...r.drop, ...(stub ? [stub] : []));
     }
-    return { routines: out, byTitle };
+    await HevyLinkUI.store(list, gone);
+    return list.length;
   }
-  async function save(x) {
-    const toWorkout = workoutMaker(x.merges), { routines, byTitle } = buildRoutines(x.routineOpts, toWorkout);
-    const ws = x.fresh.map(s => {
-      const w = toWorkout(s), ro = byTitle.get(norm(s.title));
-      if (ro) w.routineId = ro.id;
-      return w;
-    });
-    await DB.putMany('exercises', G.exercises);
-    await DB.putMany('workouts', ws);
-    await DB.putMany('routines', routines);
-    G.workouts.push(...ws);
+  async function save(x, mode) {
+    const map = { ...((S.hevy || {}).map || {}) }, toWorkout = workoutMaker(x.merges, map), order = G.routines.length;
+    const routines = x.routineOpts.filter(o => o.on).map((o, i) => WorkoutRoutine.make(toWorkout(o.last), { id: uid(), order: order + i }));
     G.routines.push(...routines);
-    gymDerive();
-    gymRenderAll();
+    await DB.putMany('routines', routines);
+    const n = await saveWorkouts(x, toWorkout, mode);
+    S.hevy = { ...(S.hevy || {}), map };
+    await saveSettings();
     popLayer();
     showTab('entreno');
     showGymView('rutinas');
-    toast(`Importados ${nOf(ws.length, 'entreno')}${routines.length ? ` y ${nOf(routines.length, 'rutina')}` : ''}`, { ms: 4000 });
+    toast(`Importados ${nOf(n, 'entreno')}${routines.length ? ` y ${nOf(routines.length, 'rutina')}` : ''}`, { ms: 4000 });
   }
 
   function gymHevyImport(text) {
@@ -162,10 +185,7 @@
   }
   function openReview(app, read) {
     if (!read.list.length) return toast('No he encontrado entrenos en el CSV');
-    // Ya está si tiene el mismo id o empieza en el mismo minuto (por ejemplo, pegado como texto). FitNotes no da la hora.
-    const ids = new Set(G.workouts.map(w => w.id)), isNew = s => !ids.has(wid(s)) && (app === 'FitNotes' || !HevyText.already(s, G.workouts));
-    const fresh = read.list.filter(isNew);
-    const x = { app, ...read, fresh, merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list).map(r => ({ ...r, on: r.on && app !== 'FitNotes' })), newCount: fresh.length };
+    const x = { app, ...read, fresh: missing(app, read.list), merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list).map(r => ({ ...r, on: r.on && app !== 'FitNotes' })) };
     const pg = openPage();
     pg.el.innerHTML = pageHTML(x);
     pg.el.addEventListener('change', e => {
@@ -178,7 +198,8 @@
       if (!b) return;
       if (b.dataset.h === 'back') return popLayer();
       b.disabled = true; b.textContent = 'Importando…';
-      save(x).catch(error => { toast('No se pudo importar el CSV'); console.warn('Importar entrenos:', error); });
+      const mode = HevyClashUI.picked(pg.el) || 'hevy';
+      HealthUI.alone(() => save(x, mode)).catch(error => { toast('No se pudo importar el CSV'); console.warn('Importar entrenos:', error); });
     });
     return pg;
   }

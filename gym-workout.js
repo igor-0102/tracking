@@ -230,7 +230,8 @@ async function finishWorkout() {
   popLayer();
   renderActiveBar();
   gymRenderAll();
-  setTimeout(() => showSummary(w, prs, restByEx), 280);
+  // Si el de Hevy de ese rato ya había entrado, queda uno solo (hevy-clash-ui.js).
+  setTimeout(() => showSummary(w, prs, restByEx).then(() => HevyClashUI.finished(w)).catch(error => console.warn('Al terminar el entreno:', error)), 280);
 }
 
 async function showSummary(w, prs, restByEx) {

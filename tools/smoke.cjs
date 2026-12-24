@@ -23,10 +23,16 @@ function reporter() {
 
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' };   // a 360 px, el móvil estrecho más común
 
-/* Todos los recorridos, con los mensajes del grupo que los pasa. */
+/* Todos los recorridos, con los mensajes del grupo que los pasa. Cada archivo puede usar lo de los anteriores; dos con el mismo
+   nombre, no: uno taparía al otro y dejaría de probarse. */
 function flows(report) {
-  const base = require('./smoke-base.cjs')(report), all = { ...report, ...base };
-  return Object.assign({}, base, ...['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install', 'simple'].map(name => require(`./smoke-${name}.cjs`)(all)));
+  const all = { ...report, ...require('./smoke-base.cjs')(report) };
+  for (const name of ['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install', 'simple', 'hevy']) {
+    const more = require(`./smoke-${name}.cjs`)(all), twice = Object.keys(more).filter(k => k in all);
+    if (twice.length) throw new Error(`smoke-${name}.cjs repite ${twice.join(', ')}`);
+    Object.assign(all, more);
+  }
+  return all;
 }
 
 /* Grupos: el orden dentro de cada uno importa (unos pasos dejan datos para los siguientes). */
@@ -43,13 +49,14 @@ const GROUPS = {
   vincular: (f, files) => [
     ['importar Hevy', p => f.importHevy(p, files.csv)], ['fotos y correr', p => f.photosAndRunFlow(p, files.gpx)], ['ver más datos', f.moreFlow], ['carpeta de fotos y Health Connect', f.nativeSimFlow],
     ['carreras de Health Connect', f.healthRunsFlow], ['borrar lo de Health Connect', f.goneFlow], ['Hevy', f.hevyFlow], ['Hevy sin Pro', f.hevyTextFlow], ['Strong', f.strongFlow],
+    ['Hevy: coincide con uno tuyo', f.clashFlow], ['rutina que falta', f.routineFlow], ['duración y ejercicios unidos', f.detailsFlow], ['terminar uno repetido', f.finishTwiceFlow], ['archivo que coincide', f.csvClashFlow], ['clave que coincide', f.keyClashFlow],
     ['menús de las copias', f.backupMenusFlow], ['copias de seguridad', f.dataFlow],
   ],
   inicio: (f, files) => [
     ['importar Hevy', p => f.importHevy(p, files.csv)], ['Inicio y pasos', f.homeFlow], ['un aviso a la vez', f.noticesFlow], ['fotos de ejercicios', f.exercisePhotosFlow], ['lupa', f.findFlow],
   ],
   instalada: f => [['instalada y sin conexión', f.installFlow]],
-  android: f => [['pegar de Hevy en Android', f.nativePasteFlow], ['barras del móvil', f.barsFlow], ['copia automática', f.autoBackupFlow]],
+  android: f => [['pegar de Hevy en Android', f.nativePasteFlow], ['barras del móvil', f.barsFlow], ['copia automática', f.autoBackupFlow], ['copiar y abrir', f.copyOpenFlow]],
 };
 
 async function step(page, name, fn, { alive, fail }) {

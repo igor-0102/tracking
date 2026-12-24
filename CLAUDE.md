@@ -20,7 +20,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   `gym-hevy.js` importar CSV de Hevy, Strong y FitNotes, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura; `steps-*.js` página, calendario, horas y Excel de pasos; widget en `StepsWidget.kt`)
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - Correr: `run-series.js` (pulso, ritmo, parciales; lógica pura) · `run-activity.js` pantalla de la actividad · `health-runs*.js` carreras de Health Connect
-- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto»
+- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto» · `hevy-clip-ui.js` que entre solo al abrir la app
+- `hevy-clash.js` / `hevy-clash-ui.js` entrenos repetidos: toda entrada de entrenos (texto, clave, CSV) pasa por `HevyClash.settle` y guarda dentro de `HealthUI.alone` · `workout-routine.js` / `workout-routine-ui.js` la rutina que falta
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
 - `nav.js` ir a cualquier sitio (`Nav.go`, `data-goto`) y piezas que se repiten (`Nav.page`, `Nav.row`, `Nav.more`) · lupa: `find-data.js` (pantalla o ajuste nuevo → añádelo ahí) → `find.js` (cómo busca, lógica pura) → `find-ui.js`
