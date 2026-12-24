@@ -19,6 +19,12 @@ Ajustes → Copias de seguridad → *Guardar una copia* (todos tus datos en un `
 
 Se procesa en el móvil; nada se sube a ningún sitio.
 
+## Ver tu progreso
+- **Tus músculos** (Inicio, o Entreno → Historial): qué has trabajado esta semana o en 30 días y cuántos días hace que no tocas cada músculo.
+- **Fuerza** (dentro de Tus músculos): una medalla por músculo, de Bronce a Diamante, según tu peso y tu sexo. Es orientativo: solo press de banca, sentadilla y peso muerto se apoyan en datos publicados.
+- **Tu año** (Entreno → Historial): días entrenando, kilos, kilómetros, peso, pasos y lo que más has subido.
+- **Compartir como imagen** un entreno, una carrera o tu año: se hace en el móvil y no lleva tus notas.
+
 ## Publicar una nueva versión
 1. Cambia los archivos.
 2. Sube el número de versión en `sw.js` (`VERSION`) y en `app.js` (`APP_VERSION`).

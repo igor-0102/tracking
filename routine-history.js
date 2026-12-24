@@ -29,8 +29,9 @@
   // Si no hay ninguna reciente, la primera de tu lista.
   function next(routines, workouts, nowMs = Date.now()) {
     let pick = null;
+    const recent = (workouts || []).filter(w => w && w.start >= nowMs - 32 * DAY);      // con años de entrenos, mirar todos se nota
     for (const routine of routines || []) {
-      const last = routineWorkouts(routine, workouts)[0];
+      const last = routineWorkouts(routine, recent)[0];
       if (last && daysBetween(last.start, nowMs) <= 30 && (!pick || last.start < pick.start)) pick = { routine, start: last.start };
     }
     return pick ? pick.routine : (routines || [])[0] || null;

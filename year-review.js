@@ -71,6 +71,9 @@
       steps: Object.entries(steps).reduce((a, [date, n]) => a + (inYear(date, year) ? Number(n) || 0 : 0), 0), rises: rises(workouts, year) };
   }
 
+  /* Lo justo para el aviso de Inicio, que se pinta a menudo: { days, sport }. dates: las fechas de los entrenos. */
+  const brief = ({ year, dates = [], activities = [] }) => ({ days: new Set(dates.filter(d => inYear(d, year))).size, sport: sport(activities, year) });
+
   /* 317 km → «7 maratones y media»; '' si no llega a media. */
   function marathons(km) {
     const halves = Math.floor((km / MARATHON) * 2), whole = Math.floor(halves / 2);
@@ -78,5 +81,5 @@
     return whole ? `${whole} ${whole === 1 ? 'maratón' : 'maratones'}${halves % 2 ? ' y media' : ''}` : 'Más de media maratón';
   }
 
-  return Object.freeze({ yearFor, noticeYear, grid, bestMonth, weightChange, rises, build, marathons });
+  return Object.freeze({ yearFor, noticeYear, grid, bestMonth, weightChange, rises, build, brief, marathons });
 });

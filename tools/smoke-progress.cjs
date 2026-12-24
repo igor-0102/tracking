@@ -11,10 +11,11 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
   const top = '.page.open >> nth=-1';
   const look = async (page, where) => { await page.waitForTimeout(450); await checkWidth(page, where); await unnamedButtons(page, where); };
 
-  /* Un press de banca de hoy, para que haya algo esta semana (lo importado es de junio). kg: lo que se levanta. */
+  /* Un press de banca de hoy, para que haya algo esta semana (lo importado es de junio). kg: lo que se levanta.
+     De madrugada empieza a las 0:01 o 0:02: si cayera en ayer, un lunes ya sería de la semana pasada. */
   const addToday = (page, kg, minutes) => page.evaluate(async ([load, ago]) => {
-    const ex = G.exercises.find(e => /press de banca/i.test(e.name)), end = Date.now() - ago * 60000;
-    const w = { id: uid(), title: 'Empuje de prueba', routineId: null, start: end - 3600000, end, notes: '', exercises: [{ exId: ex.id, notes: 'Bajar despacio', sets: [{ type: 'warmup', kg: 20, reps: 10 }, { type: 'normal', kg: load, reps: 8 }, { type: 'normal', kg: load, reps: 6 }] }] };
+    const ex = G.exercises.find(e => /press de banca/i.test(e.name)), from = Math.max(Date.now() - (ago + 60) * 60000, new Date().setHours(0, ago > 60 ? 1 : 2, 0, 0));
+    const w = { id: uid(), title: 'Empuje de prueba', routineId: null, start: from, end: from + 3600000, notes: '', exercises: [{ exId: ex.id, notes: 'Bajar despacio', sets: [{ type: 'warmup', kg: 20, reps: 10 }, { type: 'normal', kg: load, reps: 8 }, { type: 'normal', kg: load, reps: 6 }] }] };
     await DB.put('workouts', w); G.workouts.push(w); gymDerive(); gymRenderAll();
     return w.id;
   }, [kg, minutes]);
@@ -103,7 +104,6 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await closeAll(page);
     await page.click('[data-tab="inicio"]'); await page.waitForTimeout(300);
     const n = await page.evaluate(() => G.workouts.filter(w => localISO(w.start) === todayISO()).length);
-    if (!n) return ok('Inicio: día de la semana (hoy aún no hay entrenos a esta hora)');
     await page.click(`[data-home-day="${await page.evaluate(() => todayISO())}"]`); await page.waitForTimeout(500);
     const sheet = await page.locator('.sheet.open .action-item').count();
     expect(n > 1 ? sheet === n : await page.locator('.page.open .ws-card').count() === 1, 'Inicio: al tocar un día sale lo que hiciste', `Inicio: ese día tiene ${n} y salen ${sheet}`);

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.19.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 541/541 en verde; `npm run smoke` → 205 comprobaciones en ~36 s.
+Versión actual: **3.19.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 542/542 en verde; `npm run smoke` → 205 comprobaciones en ~36 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 

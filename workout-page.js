@@ -92,7 +92,7 @@ window.WorkoutPage = (() => {
   const ACTS = { back: () => popLayer(), ex: (w, b) => openExercise(b.dataset.ex), repeat: w => { popLayer(); setTimeout(() => startWorkout({ from: w }), 260); }, share: w => ShareImage.workout(w), edit, del: remove };
   function act(e, w) {
     const b = e.target.closest('[data-d]');
-    if (b && w) ACTS[b.dataset.d](w, b);
+    if (b && (w || b.dataset.d === 'back')) ACTS[b.dataset.d](w, b);      // volver funciona aunque el entreno ya no esté
   }
 
   return Object.freeze({ bodyHTML, act, openAny, openDay });

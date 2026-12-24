@@ -76,6 +76,14 @@ test('lo hecho una o dos veces, lo que baja y los calentamientos no son subidas'
   assert.deepEqual(Y.rises(warm, 2026), []);
 });
 
+test('el aviso de Inicio cuenta lo mismo que la página, sin calcular todo el año', () => {
+  const workouts = [w('2025-12-30', 100), w('2026-03-02', 100), w('2026-03-02', 100), w('2026-07-01', 100)];
+  const activities = [{ date: '2026-02-01', type: 'run', km: 5 }, { date: '2026-03-01', type: 'run', km: 7 }, { date: '2025-03-01', type: 'run', km: 40 }];
+  const { days, sport } = Y.build({ year: 2026, workouts, activities });
+  assert.deepEqual(Y.brief({ year: 2026, dates: workouts.map(x => x.date), activities }), { days, sport });
+  assert.deepEqual(Y.brief({ year: 2026 }), { days: 0, sport: null });
+});
+
 test('los km, en maratones', () => {
   assert.equal(Y.marathons(10), ''); assert.equal(Y.marathons(30), 'Más de media maratón');
   assert.equal(Y.marathons(43), '1 maratón'); assert.equal(Y.marathons(64), '1 maratón y media');

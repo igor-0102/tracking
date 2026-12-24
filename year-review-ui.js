@@ -85,7 +85,8 @@ window.YearReviewUI = (() => {
 
   /* ---------- Aviso en Inicio ---------- */
   function homeHTML() {
-    const y = YearReview.noticeYear(todayISO(), S.yearSeen), r = y && data(y);
+    const y = YearReview.noticeYear(todayISO(), S.yearSeen), from = y && new Date(y, 0, 1).getTime();
+    const r = y && YearReview.brief({ year: y, activities: RunUI.activities(), dates: G.workouts.filter(w => w.start >= from).map(w => localISO(w.start)) });
     if (!r || r.days < ENOUGH) return '';
     const km = r.sport && r.sport.type === 'run' ? ` y ${RunUI.dist(Math.round(r.sport.km))} corriendo` : '';
     return `<div class="card backup-nudge"><span class="bn-ico" aria-hidden="true">🎉</span><span class="bn-text"><b>Tu ${y} en un vistazo</b><small>${nOf(r.days, 'día')} entrenando${km}. Ya puedes verlo y compartirlo.</small></span>

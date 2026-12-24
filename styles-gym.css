@@ -18,8 +18,8 @@
 .lv .body-map .n3 { fill: var(--l3); }
 .lv .body-map .n4 { fill: var(--l4); }
 .lv .body-map .n5 { fill: var(--l5); }
-.mm-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
-.mm-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 4px; vertical-align: -1px; background: var(--c); }
+.mm-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 9px; margin: 10px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.mm-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 4px; vertical-align: -1px; background: var(--c); }
 .mm-card { padding: 14px 10px 12px; }
 .mm-card .mm-pair { gap: 14px; }
 .mm-card .mm-pair .body-map { height: min(300px, 42vh); }
