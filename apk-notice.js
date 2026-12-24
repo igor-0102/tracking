@@ -3,24 +3,31 @@
 (function () {
   'use strict';
 
+  let notice = null, version = '';
+
   async function render() {
-    const el = document.getElementById('home-apk');
-    if (!el || !window.ApkUpdate) return;
-    const v = await ApkUpdate.installed(), n = ApkVersion.notice(v, S.apkLatest, S.apkDismissed);
-    if (!n) { el.innerHTML = ''; return; }
-    const why = n.required
+    if (!window.ApkUpdate) return;
+    version = await ApkUpdate.installed();
+    notice = ApkVersion.notice(version, S.apkLatest, S.apkDismissed);
+    Home.renderNotices();
+  }
+  /* El aviso de ahora, o null. required: sin esa app algo no funciona (sale el primero). La llama home.js. */
+  function current() {
+    if (!notice) return null;
+    const why = notice.required
       ? 'Trae tus carreras enteras, con mapa, pulso y ritmo, y pega tus entrenos de Hevy con un toque.'
-      : 'Mira lo que trae en Ajustes → Acerca de → «Novedades».';
-    el.innerHTML = `<div class="card apk-card"><b>Hay una app de Android nueva (${esc(n.version)})</b>
-      <p class="fine">Tienes la ${esc(v)}. ${why} Se descarga aquí mismo y Android te pide tocar «Actualizar». No se borra nada.</p>
-      <div class="apk-actions"><button class="btn btn-primary" data-apk-install>Instalar</button><button class="btn btn-secondary" data-apk-later="${esc(n.version)}">Ahora no</button></div></div>`;
+      : 'Mira lo que trae en Ajustes → Versión y novedades.';
+    return { required: !!notice.required, html: `<div class="card apk-card"><b>Hay una app de Android nueva (${esc(notice.version)})</b>
+      <p class="fine">Tienes la ${esc(version)}. ${why} Se descarga aquí mismo y Android te pide tocar «Actualizar». No se borra nada.</p>
+      <div class="apk-actions"><button class="btn btn-primary" data-apk-install>Instalar</button><button class="btn btn-secondary" data-apk-later="${esc(notice.version)}">Ahora no</button></div></div>` };
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-apk-later]');
     if (!b) return;
     S.apkDismissed = b.dataset.apkLater; saveSettings();
-    document.getElementById('home-apk').innerHTML = '';
+    notice = null;
+    Home.renderNotices();
   });
   setTimeout(render, 1200);
-  window.ApkNotice = { render };
+  window.ApkNotice = { render, current };
 })();

@@ -1,5 +1,5 @@
-/* Tracking · tarjetas extra de pasos (v3.8.0): «Esta semana» contra la anterior (C48), «A esta hora sueles
-   llevar…» en Inicio (C49), objetivo inteligente (C51) y pasos y peso por semanas (C54).
+/* Tracking · tarjetas extra de pasos (v3.8.0): «Esta semana» contra la anterior (C48), «1.230 más que
+   otros días a esta hora» en Inicio (C49), objetivo inteligente (C51) y pasos y peso por semanas (C54).
    Cálculos en steps-compare.js, steps-goal.js y steps-weight.js. */
 'use strict';
 
@@ -27,8 +27,7 @@ window.StepsInsightsUI = (() => {
     const tone = w.pct == null ? '' : w.pct >= 0 ? 'good' : 'bad';
     const pct = w.pct == null ? '' : `<b class="${tone}">${w.pct > 0 ? '+' : w.pct < 0 ? '−' : ''}${Math.abs(w.pct)} %</b>`;
     return `<div class="card"><div class="card-head"><h2>Esta semana</h2>${pct}</div>
-      <p class="fine">${nf(w.cur)} pasos de lunes a hoy · la semana pasada, los mismos días: ${nf(w.prev)}.
-        ${w.done ? `El % compara de lunes a ayer (hoy aún no ha acabado).` : 'La semana acaba de empezar: desde mañana verás el % de los días ya acabados.'}</p>
+      <p class="fine">${w.done ? `De lunes a ayer: ${nf(w.doneCur)} pasos. La semana pasada, los mismos días: ${nf(w.donePrev)}.` : 'La semana empieza hoy. Desde mañana verás si andas más que la pasada.'}</p>
       ${weekBarsSVG(w)}<p class="fine stw-legend"><i class="stw-k prev"></i>Semana pasada <i class="stw-k"></i>Esta semana</p></div>`;
   }
 
@@ -73,17 +72,15 @@ window.StepsInsightsUI = (() => {
       <p class="fine stw-legend"><i class="stw-k"></i>Pasos medios <i class="stw-k line"></i>Peso medio</p><p class="fine">${insightText(StepsWeight.insight(rows))}</p></div>`;
   }
 
-  /* Pinta las tarjetas en la página de pasos. */
+  /* Pinta en la página de pasos el aviso para cambiar el objetivo; las demás tarjetas las pone «Más datos» (steps-page.js). */
   function render(root, repaint) {
-    const put = (sel, html) => { const el = root.querySelector(sel); if (el) el.innerHTML = html; };
-    put('#st-week', weekHTML());
-    put('#st-goal-hint', goalHTML());
-    put('#st-weight', weightHTML());
     const box = root.querySelector('#st-goal-hint');
-    if (box) box.onclick = e => { const b = e.target.closest('[data-st-hint]'); if (b) onHint(b.dataset.stHint, repaint); };
+    if (!box) return;
+    box.innerHTML = goalHTML();
+    box.onclick = e => { const b = e.target.closest('[data-st-hint]'); if (b) onHint(b.dataset.stHint, repaint); };
   }
 
-  /* ---------- C49 · Inicio: «A esta hora sueles llevar…» ---------- */
+  /* ---------- C49 · Inicio: «1.230 más que otros días a esta hora» ---------- */
   // C66 · El resultado se guarda por fecha, hora y pasos de hoy: al repintar Inicio no se vuelve a calcular.
   let paceMemo = { key: '', text: '' };
   async function paceText(now) {
@@ -91,8 +88,7 @@ window.StepsInsightsUI = (() => {
     if (paceMemo.key === key) return paceMemo.text;
     const past = await Promise.all([1, 2, 3, 4, 5, 6, 7].map(i => HealthUI.hours(Steps.addDays(today, -i))));
     const p = StepsCompare.pace(past.filter(Boolean).map(r => r.hours), hour, now);
-    const diff = !p ? '' : Math.abs(p.diff) < 100 ? 'vas igual' : `vas ${nf(Math.abs(p.diff))} ${p.diff > 0 ? 'por delante' : 'por detrás'}`;
-    const text = p ? `A esta hora sueles llevar ${nf(p.usual)}; ${diff}` : '';
+    const text = !p ? '' : Math.abs(p.diff) < 100 ? 'Como otros días a esta hora' : `${nf(Math.abs(p.diff))} ${p.diff > 0 ? 'más' : 'menos'} que otros días a esta hora`;
     if (text) paceMemo = { key, text };     // sin resultado no se guarda: los días sin datos ya están guardados en HealthUI
     return text;
   }

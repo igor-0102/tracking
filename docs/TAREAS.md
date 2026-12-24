@@ -7,20 +7,23 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.17.0: usar la app unos días y decir qué sigue costando encontrar o qué sobra. Probar la lupa y «Ver más datos».
+- [?] v3.17.0: borrar un peso o un entreno que vino de Health Connect y ver que no vuelve al abrir la app otra vez.
+- [?] v3.17.0: con el tema claro (Ajustes → Apariencia), que se lean bien la hora y los botones del móvil.
 - [?] v3.16.0 (APK 3.16.0): instalarlo, ver en Android → Ajustes → Aplicaciones → Tracking lo que ocupa ahora y que sigue todo
   (pesos, entrenos, carreras con mapa, widgets y avisos del entreno).
 - [?] v3.16.0 (vale con el APK que ya hay): al abrir la app llegan de Health Connect los datos de hace más de 30 días y se
   completan las carreras antiguas. En un entreno, el aviso enseña el tiempo que llevas y la cuenta atrás del descanso.
-- [?] v3.15.0: en Hevy, un entreno → Compartir → «Copiar texto», y en Tracking, Ajustes → Vinculaciones → Hevy → «Pegar un
+- [?] v3.15.0: en Hevy, un entreno → Compartir → «Copiar texto», y en Tracking, Ajustes → Hevy → «Pegar un
   entreno». Mirar sobre todo si salen bien las series de calentamiento, las de tiempo y las que llevan nota.
 - [?] v3.15.0 (APK 3.15.0): pegar con un toque y «Abrir Hevy». En Hevy, Ajustes → Integraciones → Health Connect, y ver que
   Inicio avisa del siguiente entreno.
-- [?] v3.14.0 (APK 3.14.0): instalarlo, Vinculaciones → Health Connect → conectar otra vez (hay permisos nuevos) y «Traer
+- [?] v3.14.0 (APK 3.14.0): instalarlo, Ajustes → Health Connect → conectar otra vez (hay permisos nuevos) y «Traer
   ahora». Abrir una carrera de Samsung Health: pulso, ritmo, parciales y, si Samsung lo comparte, el mapa.
 - [?] v3.14.0 (APK 3.14.0): si no llega el mapa, exportar el GPX desde Samsung Health y «Compartir → Tracking».
-- [?] v3.14.0: Vinculaciones → «Conectar con Hevy» con la clave de Hevy Pro (solo probado con un Hevy simulado).
+- [?] v3.14.0: Ajustes → Hevy → «Conectar con Hevy Pro» con la clave de Hevy Pro (solo probado con un Hevy simulado).
 - [?] v3.14.0: importar un CSV real de Strong o de FitNotes (hecho con sus columnas conocidas, sin un archivo real).
-- [?] v3.13.0 (APK 3.13.0, se instala desde Ajustes → «Buscar actualizaciones»): Vinculaciones → Health Connect →
+- [?] v3.13.0 (APK 3.13.0, se instala desde Ajustes → «Buscar actualizaciones»): Ajustes → Health Connect →
   «Mandar pesos y entrenos»; guardar un peso y terminar un entreno y verlos en Samsung Health (cambiar o borrar uno
   en Tracking lo cambia o borra allí). Probar también «Mandar también el historial».
 - [?] v3.13.0 (APK 3.13.0): widget «Pasos de la semana» (4×2) con el velocímetro y las barras de lunes a domingo.
@@ -43,13 +46,13 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 - [?] v3.5.0 (APK 3.5.0): Health Connect en Ajustes (permisos, «Traer ahora», pasos en Inicio).
 - [?] v3.5.0 (APK 3.5.0): grabar una carrera con la pantalla apagada y ver que el recorrido sale entero.
 - [?] v3.5.0: mapa y rutas sobre el terreno (planificar, correr una ruta y aviso al salirte).
-- [?] v3.6.0 (APK 3.6.0): Ajustes → Vinculaciones → Health Connect → «Traer todo el historial»: aceptar el permiso de historial y ver que
+- [?] v3.6.0 (APK 3.6.0): Ajustes → Health Connect → Más opciones → «Traer todo el historial»: aceptar el permiso de historial y ver que
   llegan los pesos, los pasos de años anteriores y las actividades sin GPS (gimnasio, natación…).
 - [?] v3.6.0: Inicio nuevo con el velocímetro de pasos (tocarlo abre la página de pasos; cambiar el objetivo).
 - [?] v3.6.0: fotos de tus ejercicios de Hevy; Ajustes → Entreno → «Fotos de los ejercicios» para los que falten.
-- [?] v3.6.1: Ajustes → Vinculaciones (Health Connect, carpeta de fotos y otras apps) y botones de Peso y Entreno sin
+- [?] v3.6.1: Ajustes → «Vincular otras apps» (Health Connect, carpeta de fotos y otras apps) y botones de Peso y Entreno sin
   montarse en un móvil estrecho.
-- [?] v3.7.0 (APK 3.7.0): poner el widget de pasos, permitir «en segundo plano» (Vinculaciones → Health Connect →
+- [?] v3.7.0 (APK 3.7.0): poner el widget de pasos, permitir «en segundo plano» (Ajustes → Health Connect → Más opciones →
   Widget de pasos) y ver que cambia solo con la app cerrada; tocarlo abre la página de pasos.
 - [?] v3.7.0 (APK 3.7.0): página de pasos → «Hoy por horas» y «Vienen de: Samsung Health» con el Galaxy Watch 7.
 - [?] v3.7.0: kcal con fueguito en el velocímetro, calendario de pasos y Excel de pasos (abrirlo en Excel / Sheets).
@@ -579,10 +582,12 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 (Nada: C10e/f la hizo Claude en v3.13.0 a petición del usuario.)
 
 ## Tareas para Claude
-- [ ] Optimizar la app: más rápida, menos recursos y menos espacio (pedido del usuario, 2026-12-24).
-- [ ] Hacerla más intuitiva y con menos información en pantalla (pedido del usuario, 2026-12-24).
+- Nada pendiente (2026-12-24).
 
 ## Decisiones del usuario
+- **D17 · Más intuitiva:** menos cosas a la vista en todas las pantallas; lo demás, detrás de «Ver más datos», sin quitar nada.
+  Inicio con el peso primero, lupa arriba en todas las pestañas y Health Connect y Hevy a mano. Lo que borre aquí y vino de
+  Health Connect no vuelve a entrar, y en la otra app no se toca (2026-12-24).
 - **D16 · Hevy sin Hevy Pro:** pegando el texto que copia Hevy, con aviso en Inicio cuando falten las series y leyendo lo
   copiado solo al tocar «Pegar» (2026-12-24). Descartado: pedir el usuario y la contraseña de Hevy o leer su web (lo
   prohíben sus condiciones) y su conexión para otras apps (exige Hevy Pro y un servidor).
@@ -610,6 +615,15 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.17.0 (pedido del usuario, 2026-12-24)
+- [x] Pantallas más cortas: Inicio, Peso, Entreno, Correr, Dieta, Pasos, ficha de ejercicio, página de rutina y copias (D17).
+- [x] Lupa (`find-data.js`, `find.js`, `find-ui.js`) con tests de que cada destino existe.
+- [x] Un aviso a la vez en Inicio y Ajustes en tres grupos, con Health Connect y Hevy arriba.
+- [x] Lo borrado que vino de Health Connect no vuelve, con «Recuperar lo que borré».
+- [x] Fallo: con distinto tema en la app y en el móvil casi no se veían la hora ni los botones de Android (`native.js`).
+- [x] Fallo: «Resumen del mes» sin mes elegido daba error; el selector de descanso y el del objetivo no cabían en 340 px.
+- [x] Prueba de la app: lupa, avisos, «Ver más datos», menús de copias, borrados y barras (`tools/smoke-simple.cjs`).
 
 ## Hecho en v3.16.0 (pedido del usuario, 2026-12-24)
 - [x] Más rápida: pintar solo lo que se ve (`paint.js`), carreras compactas (`track-pack.js`) y un solo archivo de scripts.

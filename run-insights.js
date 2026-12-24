@@ -1,4 +1,4 @@
-/* Tracking · Correr: tarjeta «Tus ritmos» (C36) y «Comparar con…» en una actividad (C37).
+/* Tracking · Correr: tus ritmos (C36), en la página «Marcas y ritmos», y «Comparar con…» en una actividad (C37).
    Lógica en run-predict.js y run-compare.js; aquí solo se pinta. */
 'use strict';
 
@@ -6,22 +6,21 @@ window.RunInsights = (() => {
   const mi = () => GymUnits.unitFor('distance') === 'mi';
   const paceTxt = secPerKm => RunUI.fmtPace(secPerKm && (mi() ? secPerKm * 1.609344 : secPerKm));
   const short = secPerKm => paceTxt(secPerKm).replace(/ min.*/, '');
-  const range = ([a, b]) => `${short(a)}–${short(b)} min/${GymUnits.unitFor('distance')}`;
+  const range = ([a, b]) => `${short(a)}–${short(b)}`;
 
   /* ---------- C36 · Tus ritmos ---------- */
-  function paceCardHTML(acts, type) {
-    if (type !== 'run') return '';
-    const list = RunPredict.predict(acts, todayISO(), 'run');
+  function pacesHTML(acts, type) {
+    const list = type === 'run' ? RunPredict.predict(acts, todayISO(), 'run') : [];
     if (!list.length) return '';
     const five = list.find(x => x.label === '5 km'), z = RunPredict.trainingPaces(five.paceSecPerKm);
     const row = (l, v, s) => `<div class="pr-row"><span>${l}<small>${s}</small></span><b>${v}</b></div>`;
-    return `<section class="card"><div class="card-head"><h2>Tus ritmos</h2><span class="sub">es una estimación</span></div>
-      <div class="list-wrap">${list.map(p => row(esc(p.label), RunStats.fmtTime(p.ms), p.exact ? 'Tu mejor marca reciente' : `Calculado con tu ${esc(p.from.label)} (${RunStats.fmtTime(p.from.ms)})`)).join('')}</div>
-      <h3 class="section-title">Ritmos para entrenar</h3><div class="list-wrap">
-        ${row('Suave', range(z.easy), 'Puedes hablar sin ahogarte. La mayoría de tus salidas.')}
-        ${row('Tempo', range(z.tempo), 'Exigente pero constante, unos 20–30 minutos.')}
-        ${row('Series', range(z.intervals), 'Rápido, en tramos cortos con descanso (p. ej. 400 m o 1 km).')}</div>
-      <p class="fine">Sale de tus mejores marcas de los últimos 90 días (fórmula de Riegel). Para distancias largas que nunca has corrido suele ser optimista.</p></section>`;
+    return `<h3 class="section-title">Lo que podrías hacer ahora</h3>
+      <div class="card list-wrap">${list.map(p => row(esc(p.label), RunStats.fmtTime(p.ms), p.exact ? 'Tu mejor marca reciente' : `Calculado con tu ${esc(p.from.label)}`)).join('')}</div>
+      <h3 class="section-title">Ritmos para entrenar · min/${GymUnits.unitFor('distance')}</h3><div class="card list-wrap">
+        ${row('Suave', range(z.easy), 'Puedes hablar sin ahogarte')}
+        ${row('Tempo', range(z.tempo), 'Exigente, unos 20–30 minutos')}
+        ${row('Series', range(z.intervals), 'Rápido, en tramos cortos')}</div>
+      <p class="fine">Es una estimación con tus mejores marcas de los últimos 90 días. En distancias que nunca has corrido suele ser optimista.</p>`;
   }
 
   /* ---------- C37 · Comparar dos actividades ---------- */
@@ -62,5 +61,5 @@ window.RunInsights = (() => {
     pg.el.addEventListener('click', e => { if (e.target.closest('[data-cmp="back"]')) popLayer(); });
   }
 
-  return { paceCardHTML, compare };
+  return { pacesHTML, compare };
 })();

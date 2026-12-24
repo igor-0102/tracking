@@ -23,6 +23,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto»
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
+- `nav.js` ir a cualquier sitio (`Nav.go`, `data-goto`) y piezas que se repiten (`Nav.page`, `Nav.row`, `Nav.more`) · lupa: `find-data.js` (pantalla o ajuste nuevo → añádelo ahí) → `find.js` (cómo busca, lógica pura) → `find-ui.js`
+- Lo que se ve en cada pestaña: `weight-home.js` Peso · `gym-routines.js` y `gym-history-ui.js` Entreno · `run-pages.js` páginas de Correr · `diet-tab.js` Dieta · `backup-menu.js` copias en Ajustes
 - `paint.js` pinta solo la pantalla que se ve (pantalla nueva → añádela a `VIEWS`) · `track-pack.js` carreras en texto compacto (se leen con `Gpx.unpack` y `TrackPack.series`, nunca a mano)
 - `sw.js` service worker (al instalarse junta todos los scripts en `app-junto.js` para abrir antes; por eso no puede haber dos nombres iguales en el primer nivel de dos scripts; las fotos de ejercicios van en paquetes: si cambian, sube `IMG_CACHE`) · `android/`, `native/`, `capacitor.config.json` parte nativa
 
@@ -30,8 +32,10 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - Al publicar: sube `VERSION` en `sw.js`, `APP_VERSION` en `app.js` y `version` de `package.json` (mismo número).
 - **Novedades en cada versión** (pedido del usuario): añade arriba en `changelog.js` la versión nueva con la lista de
   todo lo que cambia (frases cortas para el usuario) y regenera `docs/NOVEDADES.md` con `npm run build:novedades`
-  (el test falla si no coinciden). La app la enseña en Ajustes → Acerca de → «Novedades» y una vez tras actualizar.
+  (el test falla si no coinciden). La app la enseña en Ajustes → «Versión y novedades» y una vez tras actualizar.
   Al terminar, en el chat, dale al usuario la **lista de todas las actualizaciones** de esa versión.
+- **Pantallas cortas** (pedido del usuario: «no satures mucho»): a la vista, lo que se usa a diario; lo demás, en una página detrás de
+  «Ver más datos» (`Nav.more`) o de una línea (`Nav.row`). Inicio: el peso primero y un solo aviso a la vez.
 - Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js`.
 - Nunca rompas los datos guardados de versiones anteriores: migra, no borres.
 - La lógica pura va separada de la interfaz y con tests (como `nutri.js`).

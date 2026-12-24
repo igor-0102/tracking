@@ -40,7 +40,7 @@ window.ExerciseTabs = (() => {
   /* ---------- Pestañas ---------- */
   function sectionOf(el) {
     if (el.matches('.exercise-guide')) return 'guia';
-    if (el.matches('.chart-card')) return 'grafico';
+    if (el.matches('.chart-card, .exercise-analysis')) return 'grafico';
     if (el.matches('.stats')) return 'records';
     return 'historial';
   }

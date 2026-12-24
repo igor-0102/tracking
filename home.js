@@ -1,4 +1,5 @@
-/* Tracking · pestaña Inicio (v3.6.0): saludo, velocímetro de pasos, peso con mini gráfico y entreno de la semana.
+/* Tracking · pestaña Inicio (v3.6.0). Desde la v3.17.0, de arriba abajo: tu peso con «Añadir peso», un solo aviso
+   (los demás, al tocar «N avisos más»), el velocímetro de pasos y el entreno de la semana con «Empezar entreno».
    Los cálculos de pasos están en steps.js; los pasos llegan de Health Connect (health-ui.js). */
 'use strict';
 
@@ -14,7 +15,7 @@ window.Home = (() => {
     const h = new Date().getHours();
     const hi = h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
     const day = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-    return `<div class="home-hello"><b>${hi}</b><span>${esc(cap(day))}</span></div>`;
+    return `<p class="home-hello">${hi} · ${esc(day)}</p>`;
   }
 
   /* ---------- Velocímetro de pasos ---------- */
@@ -63,7 +64,7 @@ window.Home = (() => {
     const today = st.today != null ? st.today : (S.stepsLog || {})[todayISO()] || 0, v = Steps.gauge(today, goal());
     const wk = Steps.walk(v.count, body());
     el.innerHTML = `<button class="card steps-card" data-home-steps aria-label="Pasos de hoy: ${nf(v.count)}, unas ${nf(wk.kcal)} kcal. Ver detalle">${gaugeSVG(v)}
-      <small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados · aproximado</small><small class="gauge-walk gauge-pace" id="home-pace"></small></button>`;
+      ${v.count ? `<small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados</small>` : ''}<small class="gauge-walk gauge-pace" id="home-pace"></small></button>`;
     window.StepsInsightsUI?.pace(el.querySelector('#home-pace'), v.count);
     window.StepsBadgesUI?.check();
     const needle = el.querySelector('.gauge-needle');
@@ -82,16 +83,23 @@ window.Home = (() => {
       <defs><linearGradient id="spark-grad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       <path d="${line}L300 60L0 60Z" fill="url(#spark-grad)"/><path d="${line}" class="spark-line"/></svg>`;
   }
+  function change30() {
+    const n = entries.length;
+    for (let i = n - 1; i >= 0; i--) if (D.idx[i] <= D.idx[n - 1] - 30) return D.trend[n - 1] - D.trend[i];
+    return null;
+  }
   function weightHTML() {
-    const n = entries.length, last = entries[n - 1], lastT = D.trend[n - 1];
-    let k = -1;
-    for (let i = n - 1; i >= 0; i--) if (D.idx[i] <= D.idx[n - 1] - 30) { k = i; break; }
-    const d30 = k >= 0 ? lastT - D.trend[k] : null;
-    return `<button class="card home-card" data-goto="peso">
-      <div class="hc-head"><span class="label">Peso · ${last.date === todayISO() ? 'hoy' : fmtD(F.dayMon, last.date)}</span>${chevIcon}</div>
-      <div class="hc-row"><div><div class="quick-val">${fmtKg(last.kg)} <small>kg</small></div><small class="sub">Media 7 días: ${fmt1(lastT)} kg</small></div>
+    const n = entries.length, last = entries[n - 1], today = todayISO();
+    if (!last) return `<div class="card home-card"><span class="label">Peso</span><p class="home-empty">Apunta tu peso y aquí verás cómo cambia.</p>
+      <button class="btn btn-primary btn-block" data-action="add-weight">＋ Añadir peso</button></div>`;
+    const d30 = change30(), late = window.WeighNudge?.show(S.reminder, last.date, today, new Date());
+    return `<div class="card home-card"><button class="hc-open" data-goto="peso">
+      <div class="hc-head"><span class="label">Peso · ${last.date === today ? 'hoy' : fmtD(F.dayMon, last.date)}</span>${chevIcon}</div>
+      <div class="hc-row"><div><div class="hc-kg">${fmtKg(last.kg)} <small>kg</small></div><small class="sub">Media 7 días: ${fmt1(D.trend[n - 1])} kg</small></div>
       ${d30 != null ? `<div class="hc-delta"><b class="${tone(d30)}">${fmtSigned(d30)}</b><small>30 días</small></div>` : ''}</div>
-      ${sparkSVG()}</button>`;
+      ${sparkSVG()}</button>
+      ${late ? '<p class="hc-late">Hoy aún no te has pesado</p>' : ''}
+      ${last.date === today ? '<button class="btn btn-secondary btn-block" data-home-edit>Cambiar el de hoy</button>' : '<button class="btn btn-primary btn-block" data-action="add-weight">＋ Añadir peso</button>'}</div>`;
   }
 
   /* ---------- Entreno ---------- */
@@ -105,42 +113,52 @@ window.Home = (() => {
   }
   function gymHTML() {
     const ws = weekStartMs(Date.now()), week = G.workouts.filter(w => w.start >= ws), w = G.workouts[0];
+    const last = !w ? '' : `<button class="hc-last" data-quick-w="${esc(w.id)}"><span><small class="label">Último</small><b>${esc(w.title)}</b><small class="sub">${fmtWDate(w.start)} · ${fmtDur(w.end - w.start)}</small></span>${chevIcon}</button>`;
     return `<div class="card home-card">
       <div class="hc-head"><span class="label">Entreno · esta semana</span><b>${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</b></div>
-      ${weekDotsHTML()}
-      <button class="hc-last" data-quick-w="${w.id}"><span><small class="label">Último</small><b>${esc(w.title)}</b><small class="sub">${fmtWDate(w.start)} · ${fmtDur(w.end - w.start)}</small></span>${chevIcon}</button></div>`;
+      ${weekDotsHTML()}${last}
+      <button class="btn btn-gym btn-block" data-action="start-workout">${G.active ? 'Seguir con el entreno' : 'Empezar entreno'}</button></div>`;
+  }
+  // La llama gym.js al empezar, acabar o esconder un entreno.
+  function renderGym() {
+    const el = document.getElementById('home-quick');
+    if (el) el.innerHTML = gymHTML();
+  }
+
+  /* ---------- Avisos: uno a la vez; los demás salen al tocar «N avisos más» ---------- */
+  let allNotices = false;
+  function notices() {
+    const list = [window.HevyTextUI?.homeHTML(), window.BackupNudgeUI?.html(), window.WeekSummaryUI?.html()].filter(Boolean);
+    const apk = window.ApkNotice?.current();
+    if (apk) list[apk.required ? 'unshift' : 'push'](apk.html);
+    return list;
+  }
+  function renderNotices() {
+    const el = document.getElementById('home-notices');
+    if (!el) return;
+    const list = notices(), more = list.length - 1;
+    const label = allNotices ? 'Ver menos avisos' : more === 1 ? '1 aviso más' : `${more} avisos más`;
+    el.innerHTML = (allNotices ? list : list.slice(0, 1)).join('') + (more > 0 ? `<button class="btn btn-ghost btn-block" data-home-notices aria-expanded="${allNotices}">${label}</button>` : '');
   }
 
   function render() {
-    const sub = $('#ba-weight-sub');
-    if (sub) {
-      const last = entries[entries.length - 1];
-      sub.textContent = last ? `Último: ${fmtKg(last.kg)} kg · ${last.date === todayISO() ? 'hoy' : fmtD(F.dayMon, last.date)}` : 'Apunta tu peso de hoy';
-    }
-    const hello = $('#home-hello');
+    const hello = document.getElementById('home-hello'), weight = document.getElementById('home-weight');
     if (hello) hello.innerHTML = helloHTML();
+    if (weight) weight.innerHTML = weightHTML();
+    renderNotices();
     renderSteps();
-    const box = $('#home-quick');
-    if (!box) return;
-    let html = !entries.length && !G.workouts.length ? '<div class="card welcome"><div class="welcome-icon">👋</div><h2>Te damos la bienvenida</h2><p>Anota tu peso o empieza tu primer entreno. Tu progreso aparecerá aquí.</p></div>' : '';
-    if (window.WeighNudge?.show(S.reminder, entries.length ? entries[entries.length - 1].date : null, todayISO(), new Date())) {
-      html += '<div class="card home-nudge"><span>⚖️ Hoy aún no te has pesado</span><button class="btn btn-small btn-primary" data-action="add-weight">Añadir</button></div>';
-    }
-    html += window.HevyTextUI?.homeHTML() ?? '';   // v3.15.0 · entrenos de Hevy que esperan sus series
-    html += window.BackupNudgeUI?.html() ?? '';   // C80 · aviso de copia de seguridad
-    html += window.WeekSummaryUI ? WeekSummaryUI.html() : '';
-    if (entries.length) html += weightHTML();
-    if (G.workouts.length) html += gymHTML();
-    box.innerHTML = html;
+    renderGym();
   }
 
   document.addEventListener('click', e => {
     const w = e.target.closest('#home-quick [data-quick-w]');
     if (w) return openWorkoutDetail(w.dataset.quickW);
     if (e.target.closest('[data-home-steps]')) return window.StepsPage?.open();
+    if (e.target.closest('[data-home-edit]')) return openEdit(todayISO());
+    if (e.target.closest('[data-home-notices]')) { allNotices = !allNotices; renderNotices(); }
   });
 
-  return { render, renderSteps, gaugeSVG, body };
+  return { render, renderSteps, renderGym, renderNotices, gaugeSVG, body };
 })();
 
 // gym.js llama a renderInicio() al pintar todo.

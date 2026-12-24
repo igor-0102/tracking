@@ -1,5 +1,5 @@
 /* Tracking · C53 · Inicio: tarjeta plegable con el resumen de la semana anterior (solo los lunes).
-   Cálculos en week-summary.js. Se cierra con ✕ hasta el lunes siguiente (S.weekSummaryClosed). */
+   Cálculos en week-summary.js. Se abre al tocarla y se cierra con ✕ hasta el lunes siguiente (S.weekSummaryClosed). */
 'use strict';
 
 window.WeekSummaryUI = (() => {
@@ -18,7 +18,7 @@ window.WeekSummaryUI = (() => {
     if (!st.days && !r.workouts && r.weight == null) return '';
     const row = (label, val) => `<li><span>${label}</span><b>${val}</b></li>`;
     const best = r.best ? row('Mejor marca', `${esc(exName(r.best.exId))} · ${fmtKg(r.best.kg)} kg × ${r.best.reps}`) : '';
-    return `<details class="card week-sum" open><summary><span><b>Tu semana pasada</b><small>${esc(fmtD(F.dayMon, r.from))} – ${esc(fmtD(F.dayMon, r.to))}</small></span>
+    return `<details class="card week-sum"><summary><span><b>Tu semana pasada</b><small>${esc(fmtD(F.dayMon, r.from))} – ${esc(fmtD(F.dayMon, r.to))} · toca para verla</small></span>
       <button class="icon-btn icon-btn-sm" data-ws-close aria-label="Cerrar el resumen hasta el lunes que viene">✕</button></summary>
       <ul class="ws-list">${st.days ? row('Pasos', `${nf(st.total)} · media ${nf(st.avg)}`) + row('Días con objetivo', `${st.goalDays} de 7`) : ''}
       ${row('Entrenos', r.workouts)}${r.weight != null ? row('Peso (media 7 días)', kg(r.weight)) : ''}${best}</ul></details>`;
@@ -28,8 +28,8 @@ window.WeekSummaryUI = (() => {
     if (!e.target.closest('[data-ws-close]')) return;
     e.preventDefault();
     S.weekSummaryClosed = todayISO();
+    Home.renderNotices();
     await saveSettings();
-    e.target.closest('.week-sum')?.remove();
   });
 
   return { html, data };

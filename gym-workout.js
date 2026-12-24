@@ -64,7 +64,7 @@ function renderWk() {
       <button class="icon-btn" data-act="wk-min" aria-label="${isActive ? 'Minimizar' : 'Cancelar'}">${isActive ? downIcon : backIcon}</button>
       <div class="page-bar-title">
         <input class="wk-title" data-act="title" value="${esc(d.title)}" aria-label="Nombre del entreno">
-        <small>${isActive ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatWeight(vol)} ${GymUnits.unitFor('weight')} · ${done} series</small>
+        <small>${isActive ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatVolume(vol)} ${GymUnits.unitFor('weight')} · ${done} series</small>
       </div>
       <button class="btn btn-small btn-primary" data-act="wk-finish">${isActive ? 'Terminar' : 'Guardar'}</button>
     </div>
@@ -84,7 +84,7 @@ function updateWkHeader() {
   const d = wkData;
   const done = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
   const vol = d.exercises.reduce((a, e) => a + e.sets.filter(s => s.done && s.type !== 'warmup').reduce((b, s) => b + setVol(s), 0), 0);
-  if (small) small.innerHTML = `${wkMode === 'active' ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatWeight(vol)} ${GymUnits.unitFor('weight')} · ${done} series`;
+  if (small) small.innerHTML = `${wkMode === 'active' ? `<span data-clock>${fmtClock((Date.now() - d.start) / 1000)}</span> · ` : esc(fmtWDate(d.start)) + ' · '}${GymUnits.formatVolume(vol)} ${GymUnits.unitFor('weight')} · ${done} series`;
 }
 const wkChanged = () => { if (wkMode === 'active') saveActive(); };
 
@@ -245,7 +245,7 @@ async function showSummary(w, prs, restByEx) {
       </div>
       <div class="stats">
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
+        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatVolume(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
         <div class="card stat"><div class="label">Series</div><div class="val">${wSetCount(w)}</div></div>
       </div>${window.GymPortability?.buttonHTML(w.id) || ''}
       ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}

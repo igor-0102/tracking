@@ -27,6 +27,7 @@
 
 <header class="topbar">
   <h1 id="page-title">Inicio</h1>
+  <button class="icon-btn" id="find-open" aria-label="Buscar en la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20 20"/></svg></button>
 </header>
 
 <main id="main">
@@ -38,18 +39,9 @@
   <!-- INICIO -->
   <section class="tab" id="tab-inicio" data-title="Inicio">
     <div id="home-hello"></div>
-    <div id="home-apk"></div>
+    <div id="home-weight"></div>
+    <div id="home-notices"></div>
     <div id="home-steps"></div>
-    <div class="big-actions">
-      <button class="big-action" data-action="add-weight">
-        <span class="ba-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9.5a5 5 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 10l1.5-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-        <span class="ba-text"><b>Añadir peso</b><small id="ba-weight-sub">Apunta tu peso de hoy</small></span>
-      </button>
-      <button class="big-action big-action-2" data-action="start-workout">
-        <span class="ba-icon"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-        <span class="ba-text"><b id="ba-gym-title">Empezar entrenamiento</b><small id="ba-gym-sub">Elige una rutina o empieza vacío</small></span>
-      </button>
-    </div>
     <div id="home-quick"></div>
   </section>
 
@@ -57,7 +49,6 @@
   <section class="tab" id="tab-peso" data-title="Peso" hidden>
     <div class="seg seg-block" id="peso-seg">
       <button data-view="resumen">Resumen</button>
-      <button data-view="medias">Promedios</button>
       <button data-view="historial">Historial</button>
       <button data-view="medidas">Medidas</button>
       <button data-view="fotos">Fotos</button>
@@ -91,16 +82,7 @@
           <div class="legend" id="legend"></div>
         </div>
         <div id="pace"></div>
-        <div id="reminder-box"></div>
       </div>
-    </div>
-
-    <div class="view" id="peso-medias" hidden>
-      <div class="seg seg-block" id="avg-seg">
-        <button data-avg="week">Semanas</button>
-        <button data-avg="month">Meses</button>
-      </div>
-      <div id="avg-list"></div>
     </div>
 
     <div class="view" id="peso-medidas" hidden>
@@ -111,19 +93,15 @@
       <section class="card photos-card" id="photos-section">
         <input id="photo-file" type="file" accept="image/*" hidden>
         <div class="photos-actions"><button class="btn btn-primary" data-photos-add>＋ Añadir foto</button><button class="btn btn-secondary" data-photos-compare>Comparar</button></div>
-        <p class="fine center">Las fotos se guardan solo en este móvil. No van en la copia completa: guárdalas con Ajustes → Copias de seguridad → «Exportar fotos (ZIP)».</p>
         <div id="photos-folder" class="photos-folder"></div>
         <div id="photos-calendar" class="cal-card"></div>
         <div id="photos-gallery"></div>
+        <p class="fine center">Las fotos se guardan solo en este móvil y no van en la copia normal.</p>
+        <button class="link-btn photos-save" data-backup="photos">Guardarlas aparte</button>
       </section>
     </div>
 
     <div class="view" id="peso-historial" hidden>
-      <button class="btn btn-secondary btn-block btn-icon" data-action="copy">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        Copiar pesos
-      </button>
-      <p class="fine center">Toca un registro para editarlo o borrarlo.</p>
       <div id="history-list"></div>
     </div>
   </section>
@@ -134,7 +112,6 @@
       <button data-view="rutinas">Rutinas</button>
       <button data-view="historial">Historial</button>
       <button data-view="ejercicios">Ejercicios</button>
-      <button data-view="buscar">Buscar</button>
       <button data-view="correr">Correr</button>
     </div>
     <div class="view" id="gym-rutinas"></div>
@@ -146,9 +123,6 @@
       <div class="search"><input id="ex-search" type="search" placeholder="Buscar ejercicio" autocomplete="off"></div>
       <div id="ex-list"></div>
     </div>
-    <div class="view" id="gym-buscar" hidden>
-      <div id="gym-muscle-search"></div>
-    </div>
     <div class="view" id="gym-correr" hidden></div>
   </section>
 
@@ -159,26 +133,36 @@
 
   <!-- AJUSTES -->
   <section class="tab" id="tab-ajustes" data-title="Ajustes" hidden>
-    <section class="card app-card" id="app-card">
-      <div class="card-head"><h2 id="app-version">Tracking</h2></div>
-      <button class="row-btn" id="open-changelog"><span>Novedades</span><small>Lo que trae cada versión</small></button>
-      <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small>Comprobar si hay una versión nueva</small></button>
-      <p class="fine center" id="update-check-status" aria-live="polite"></p>
-      <p class="fine center" id="update-check-time"></p>
-      <div id="apk-update-box"></div>
-      <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
-    </section>
+    <h3 class="section-title">Vincular otras apps</h3>
+    <div class="settings-groups">
+      <details class="settings-block" id="settings-health">
+        <summary><span>Health Connect</span><small id="health-state">Samsung Health, tu reloj o tu báscula</small></summary>
+        <div class="settings-content card list-card" id="health-box"></div>
+      </details>
+      <details class="settings-block" id="settings-hevy">
+        <summary><span>Hevy</span><small id="hevy-state">Trae tus entrenos, también gratis</small></summary>
+        <div class="settings-content card list-card" id="hevy-box"></div>
+      </details>
+      <details class="settings-block" id="settings-apps">
+        <summary><span>Otras apps y archivos</span><small>Strong, FitNotes, Strava y Garmin</small></summary>
+        <div class="settings-content">
+          <div class="card list-card" id="links-apps"></div>
+          <h3 class="links-title">Carpeta de fotos del móvil</h3>
+          <div class="links-folder" id="links-folder"></div>
+        </div>
+      </details>
+    </div>
+
+    <h3 class="section-title">Tus datos</h3>
     <div class="settings-groups">
       <details class="settings-block" id="settings-profile">
         <summary><span>Perfil</span><small>Datos personales y actividad</small></summary>
         <div class="settings-content card form-card" id="profile-box"></div>
       </details>
-
       <details class="settings-block" id="settings-diet">
         <summary><span>Objetivo de la dieta</span><small>Calorías y reparto de nutrientes</small></summary>
         <div class="settings-content card form-card goal-card" id="goal-box"></div>
       </details>
-
       <details class="settings-block" id="settings-weight">
         <summary><span>Peso</span><small>Objetivo y recordatorio</small></summary>
         <div class="settings-content">
@@ -191,11 +175,25 @@
           <div id="reminder-settings" style="margin-top:10px"></div>
         </div>
       </details>
+      <details class="settings-block" id="settings-backup">
+        <summary><span>Copias de seguridad</span><small id="last-backup">Guardar, recuperar o borrar tus datos</small></summary>
+        <div class="settings-content card list-card">
+          <button class="row-btn" data-action="export"><span>Guardar una copia</span><small>Todos tus datos en un archivo</small></button>
+          <button class="row-btn" data-backup="restore"><span>Recuperar una copia</span><small>Desde un archivo de Tracking</small></button>
+          <button class="row-btn" data-backup="data"><span>Sacar datos a Excel o CSV</span><small>Pesos, pasos, entrenos o dieta</small></button>
+          <button class="row-btn" data-backup="photos"><span>Fotos de progreso</span><small>Guardarlas o recuperarlas en un ZIP</small></button>
+          <button class="row-btn danger" data-action="wipe"><span>Borrar todos los datos</span><small>No se puede deshacer</small></button>
+          <p class="fine" id="storage-info"></p>
+        </div>
+      </details>
+    </div>
 
+    <h3 class="section-title">La app</h3>
+    <div class="settings-groups">
       <details class="settings-block" id="settings-training">
-        <summary><span>Entrenamiento</span><small>Descansos, sonido, barra, unidades, avisos y pantalla</small></summary>
+        <summary><span>Entrenamiento</span><small>Descansos, sonido, unidades y avisos</small></summary>
         <div class="settings-content card form-card">
-          <div class="field">
+          <div class="field field-stack">
             <span>Descanso</span>
             <div class="seg seg-small" id="set-restmode"><button data-rm="timer">Temporizador</button><button data-rm="stopwatch">Cronómetro</button></div>
           </div>
@@ -232,7 +230,6 @@
           <button class="row-btn" id="set-ex-missing"><span>Fotos de los ejercicios</span><small id="set-ex-missing-n"></small></button>
         </div>
       </details>
-
       <details class="settings-block" id="settings-appearance">
         <summary><span>Apariencia</span><small>Tema claro, oscuro o automático</small></summary>
         <div class="settings-content">
@@ -243,43 +240,15 @@
           </div>
         </div>
       </details>
-
-      <details class="settings-block" id="settings-links">
-        <summary><span>Vinculaciones</span><small>Health Connect, carpeta de fotos y otras apps</small></summary>
-        <div class="settings-content">
-          <h3 class="links-title">Health Connect</h3>
-          <div class="card list-card" id="health-box"></div>
-          <h3 class="links-title">Hevy</h3>
-          <div class="card list-card" id="hevy-box"></div>
-          <h3 class="links-title">Carpeta de fotos del móvil</h3>
-          <div class="links-folder" id="links-folder"></div>
-          <h3 class="links-title">Otras apps</h3>
-          <div class="card list-card" id="links-apps"></div>
-        </div>
-      </details>
-
-      <details class="settings-block" id="settings-backup">
-        <summary><span>Copias de seguridad</span><small>Exportar, importar o borrar datos</small></summary>
-        <div class="settings-content card list-card">
-          <p class="fine" id="last-backup"></p>
-          <p class="fine" id="storage-info"></p>
-          <button class="row-btn" data-action="export"><span>Exportar copia completa</span><small>Pesos, entrenos, rutinas y dietas en un archivo</small></button>
-          <button class="row-btn" data-action="export-excel"><span>Exportar pesos a Excel</span><small>Fecha, peso, media de 7 días y gráfico</small></button>
-          <button class="row-btn" data-action="import-file"><span>Importar archivo</span><small>Copia de Tracking (.json) o pesos (.txt)</small></button>
-          <button class="row-btn" data-action="export-photos"><span>Exportar fotos (ZIP)</span><small>Tus fotos de progreso, una carpeta por año</small></button>
-          <button class="row-btn" data-action="import-photos"><span>Importar fotos (ZIP)</span><small>Añade las que falten, sin duplicar</small></button>
-          <button class="row-btn" data-action="export-workouts"><span>Exportar entrenos (CSV)</span><small>Todas las series, para abrirlas en Excel o Google Sheets</small></button>
-          <button class="row-btn" data-action="export-diet"><span>Exportar dieta (CSV)</span><small>Cada día marcado: cumplida, kcal extra y kcal de la dieta</small></button>
-          <button class="row-btn" data-action="copy"><span>Copiar pesos</span><small>Al portapapeles, en texto</small></button>
-          <button class="row-btn" data-action="import-text"><span>Importar pesos pegando texto</span><small>Una línea por registro: 21-02-2026 88,8</small></button>
-          <button class="row-btn danger" data-action="wipe"><span>Borrar todos los datos</span><small>No se puede deshacer</small></button>
-        </div>
-      </details>
-
       <details class="settings-block" id="settings-about">
-        <summary><span>Acerca de</span><small>Dónde se guardan tus datos</small></summary>
-        <div class="settings-content">
-          <p class="fine center" id="version"></p>
+        <summary><span>Versión y novedades</span><small id="app-version">Tracking</small></summary>
+        <div class="settings-content card list-card" id="app-card">
+          <button class="row-btn" id="check-updates"><span>Buscar actualizaciones</span><small id="update-check-time">Comprobar si hay una versión nueva</small></button>
+          <p class="fine center" id="update-check-status" aria-live="polite"></p>
+          <div id="apk-update-box"></div>
+          <button class="btn btn-primary btn-block" id="update-check-apply" hidden>Actualizar ahora</button>
+          <button class="row-btn" id="open-changelog"><span>Novedades</span><small>Lo que trae cada versión</small></button>
+          <p class="fine" id="version"></p>
         </div>
       </details>
     </div>
@@ -424,6 +393,8 @@
 <script src="changelog.js"></script>
 <script src="weight-chart.js"></script>
 <script src="app.js"></script>
+<script src="nav.js"></script>
+<script src="weight-home.js"></script>
 <script src="file-export.js"></script>
 <script src="backup.js"></script>
 <script src="weight-history.js"></script>
@@ -444,6 +415,7 @@
 <script src="gym-rest-state.js"></script>
 <script src="gym-active-backup.js"></script>
 <script src="gym-portability.js"></script>
+<script src="gym-history-ui.js"></script>
 <script src="gym-history-search.js"></script>
 <script src="gym-dashboard-analysis.js"></script>
 <script src="gym-summary-comparison.js"></script>
@@ -481,11 +453,13 @@
 <script src="route-plan.js"></script>
 <script src="routine-history.js"></script>
 <script src="gym-routine-page.js"></script>
+<script src="gym-routines.js"></script>
 <script src="routine-templates.js"></script>
 <script src="routine-templates-ui.js"></script>
 <script src="gym-exercise-picker.js"></script>
 <script src="gym-muscle-search.js"></script>
 <script src="run-ui.js"></script>
+<script src="run-pages.js"></script>
 <script src="run-parts.js"></script>
 <script src="run-charts.js"></script>
 <script src="run-map-ui.js"></script>
@@ -500,6 +474,7 @@
 <script src="foods.js"></script>
 <script src="prepared-foods.js"></script>
 <script src="diet.js"></script>
+<script src="diet-tab.js"></script>
 <script src="diet-option-editor.js"></script>
 <script src="diet-foods.js"></script>
 <script src="diet-adjustment.js"></script>
@@ -574,6 +549,10 @@
 <script src="storage-size.js"></script>
 <script src="storage-ui.js"></script>
 <script src="backup-summary.js"></script>
+<script src="backup-menu.js"></script>
+<script src="find-data.js"></script>
+<script src="find.js"></script>
+<script src="find-ui.js"></script>
 <script src="paint.js"></script>
 </body>
 </html>

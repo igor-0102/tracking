@@ -293,6 +293,6 @@ $('#gym-historial').addEventListener('click', async e => {
   if (!day) return;
   const ws = window.GymCalendar?.workoutsByDay().get(day.dataset.cal) || [];
   if (ws.length === 1) return openWorkoutDetail(ws[0].id);
-  const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${GymUnits.formatWeight(wVolume(w))} ${GymUnits.unitFor('weight')}`, value: w.id })));
+  const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${GymUnits.formatVolume(wVolume(w))} ${GymUnits.unitFor('weight')}`, value: w.id })));
   if (id) openWorkoutDetail(id);
 });

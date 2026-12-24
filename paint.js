@@ -8,7 +8,7 @@
 window.Paint = (() => {
   const VIEWS = {
     renderInicio: '#tab-inicio',
-    renderHome: '#peso-resumen', renderAverages: '#peso-medias', renderHistory: '#peso-historial', renderMeasures: '#peso-medidas',
+    renderHome: '#peso-resumen', renderHistory: '#peso-historial', renderMeasures: '#peso-medidas',
     renderRoutines: '#gym-rutinas', renderGymHistory: '#gym-historial', renderExList: '#gym-ejercicios', 'RunUI.render': '#gym-correr',
     renderDietTab: '#tab-dieta',
     renderSettings: '#tab-ajustes', renderGymSettings: '#tab-ajustes', renderProfileSettings: '#tab-ajustes',

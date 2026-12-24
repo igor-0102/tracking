@@ -29,9 +29,9 @@ window.StepsDayUI = (() => {
     if (!data) return `<div class="card"><div class="card-head"><h2>${esc(title)}</h2></div>
       <p class="fine">Para ver tus pasos hora a hora hace falta la app de Android 3.7.0 o posterior conectada a Health Connect.</p></div>`;
     const s = StepsHours.summary(data.hours), now = date === todayISO() ? new Date().getHours() : null;
-    const facts = s.total ? `Hora punta: <b>${hh(s.peak)}</b> (${nf(s.peakCount)}) · ${s.active} ${s.active === 1 ? 'hora activa' : 'horas activas'} · de ${hh(s.first)} a ${hh(s.last + 1 > 23 ? 23 : s.last + 1)}` : 'Sin pasos ese día.';
+    const facts = s.total ? `Hora punta: <b>${hh(s.peak)}</b> (${nf(s.peakCount)} pasos)${s.active ? ` · ${nOf(s.active, 'hora')} con 250 pasos o más` : ''}` : 'Sin pasos ese día.';
     return `<div class="card"><div class="card-head"><h2>${esc(title)}</h2>${date !== todayISO() ? '<button class="link-btn" data-st-day="today">Hoy</button>' : ''}</div>
-      ${barsSVG(s, now)}<p class="fine">${facts}</p><p class="fine">Hora activa: 250 pasos o más en esa hora. Toca una barra de «Pasos por día» para ver otro día.</p>${originHTML(data.origins)}</div>`;
+      ${barsSVG(s, now)}<p class="fine">${facts}</p>${originHTML(data.origins)}</div>`;
   }
 
   /* Pinta la tarjeta en `el` («Cargando…» solo si está vacía; si no, deja la de antes hasta que lleguen los datos,

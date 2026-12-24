@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../gym-summary-comparison.js', import.meta.url), 'utf8');
-const context = vm.createContext({ window: {}, document: { createElement: () => ({}) }, esc: value => value });
+const context = vm.createContext({ window: {} });
 vm.runInContext(source, context);
 const tools = context.window.GymSummaryComparison;
 const prior = { id: 'old', title: 'Día A', start: 1000, end: 61000, exercises: [{ exId: 'e1', sets: [{ kg: 40, reps: 8 }, { kg: 0, reps: 10, type: 'warmup' }] }] };
@@ -19,12 +19,14 @@ test('compara volumen, series y duración con la sesión relacionada anterior', 
   assert.equal(result.durationDelta, 60000);
 });
 
-test('exporta y crea la tarjeta que usa el panel al comparar dos entrenos', () => {
-  const result = tools.comparison(current, [current, prior]);
-  const card = tools.comparisonCard(result);
-  assert.equal(card.className, 'card summary-comparison');
-  assert.match(card.innerHTML, /Comparación con «Día A»/);
-  assert.match(card.innerHTML, /Volumen \+376 kg/);
+test('la diferencia, en una frase: solo lo que cambia', () => {
+  const text = (volumeDelta, setDelta, min) => tools.comparisonText({ volumeDelta, setDelta, durationDelta: min * 60000 });
+  assert.equal(tools.comparisonText(tools.comparison(current, [current, prior])), '376 kg más, 1 serie más, 1 min más que la vez anterior');
+  assert.equal(text(0, 0, -7), '7 min menos que la vez anterior');
+  assert.equal(text(-120.4, -2, 0), '120 kg menos, 2 series menos que la vez anterior');
+  assert.equal(text(0, 0, 0.3), 'Igual que la vez anterior');
+  assert.equal(tools.comparisonText(null), '');
+  assert.equal(tools.comparisonText({ volumeDelta: 10, setDelta: 0, durationDelta: 0 }, kg => `${kg * 2} lb`), '20 lb más que la vez anterior');
 });
 
 test('ignora sesiones posteriores y no inventa una referencia cuando no la hay', () => {

@@ -1,6 +1,6 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.16.0';
+const VERSION = 'tracking-3.17.0';
 const ASSETS = [
   './index.html',
   './styles.css',
@@ -110,6 +110,12 @@ const ASSETS = [
   './backup-summary.js',
   './paint.js',
   './app.js',
+  './nav.js',
+  './find-data.js',
+  './find.js',
+  './find-ui.js',
+  './backup-menu.js',
+  './weight-home.js',
   './file-export.js',
   './backup.js',
   './weight-history.js',
@@ -125,10 +131,12 @@ const ASSETS = [
   './gym-active-backup.js',
   './gym-portability.js',
   './gym-history-search.js',
+  './gym-history-ui.js',
   './gym-dashboard-analysis.js',
   './gym-summary-comparison.js',
   './routine-history.js',
   './gym-routine-page.js',
+  './gym-routines.js',
   './body-map.js',
   './muscle-pop.js',
   './exercise-guide.js',
@@ -141,6 +149,7 @@ const ASSETS = [
   './gym-exercise-picker.js',
   './gym-muscle-search.js',
   './run-ui.js',
+  './run-pages.js',
   './run-parts.js',
   './run-charts.js',
   './run-map-ui.js',
@@ -171,6 +180,7 @@ const ASSETS = [
   './foods-db.js',
   './foods-usda.js',
   './diet.js',
+  './diet-tab.js',
   './diet-option-editor.js',
   './diet-foods.js',
   './diet-adjustment.js',

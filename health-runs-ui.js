@@ -12,7 +12,8 @@ window.HealthRunsUI = (() => {
   const routesAllowed = () => !!(HealthUI.status() || {}).routes;
   const weightKg = () => (entries.length ? entries[entries.length - 1].kg : null);
   // Borradas desde el historial de entrenos: queda su recorrido (por si se deshace), pero no deben volver solas.
-  const orphans = () => { const ids = new Set(G.workouts.map(w => w.id)); return TracksStore.all().filter(t => t.hc && !ids.has(t.id)).map(t => t.hc.id); };
+  const orphanTracks = () => { const ids = new Set(G.workouts.map(w => w.id)); return TracksStore.all().filter(t => t.hc && !ids.has(t.id)); };
+  const orphans = () => orphanTracks().map(t => t.hc.id);
   const planFor = (sessions, opts = {}) => HealthRuns.plan(sessions, G.workouts, track, { pending: cfg().pending || [], gone: [...(cfg().gone || []), ...orphans()], routes: routesAllowed(), ...opts });
 
   /* ---------- Guardar ---------- */
@@ -120,7 +121,7 @@ window.HealthRunsUI = (() => {
     await bring(planFor(list), {}, BATCH_FULL);
   }
 
-  /* ---------- Vinculaciones ---------- */
+  /* ---------- Ajustes → Health Connect ---------- */
   function boxHTML(st) {
     if (!st || st.routes == null) return '<p class="fine">Para que las carreras lleguen con mapa, pulso, ritmo y parciales hace falta la app de Android 3.14.0: Ajustes → «Buscar actualizaciones».</p>';
     const n = waiting().length, p = (cfg().pending || []).length;
@@ -132,6 +133,11 @@ window.HealthRunsUI = (() => {
     if (t && t.hc && t.hc.id) return save({ gone: [...(cfg().gone || []).filter(x => x !== t.hc.id), t.hc.id].slice(-MAX_GONE) });
     return null;
   }
+  const goneCount = () => new Set([...(cfg().gone || []), ...orphans()]).size;
+  async function bringBack() {                                         // Ajustes → «Recuperar lo que borré»
+    for (const t of orphanTracks()) await TracksStore.del(t.id);
+    await save({ gone: [] });
+  }
 
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-hr="routes"]')) return;
@@ -139,5 +145,5 @@ window.HealthRunsUI = (() => {
     if (first) await askRoute(first.id);
     HealthUI.refresh();
   });
-  return { take, askRoute, boxHTML, forget, waiting };
+  return { take, askRoute, boxHTML, forget, goneCount, bringBack, waiting };
 })();

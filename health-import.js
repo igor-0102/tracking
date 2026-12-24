@@ -14,12 +14,23 @@
   const SAME_MS = 5 * 60 * 1000;
   const localDate = ms => IsoDate.iso(new Date(ms));
 
-  function newWeights(entries, weights) {
-    const have = new Set((entries || []).map(e => e.date)), byDay = new Map();
+  /* v3.17.0 · Lo que borras en Tracking no vuelve a entrar. goneDays: { 'AAAA-MM-DD': cuándo borraste ese peso } (si luego
+     te pesas otra vez ese día, el nuevo sí entra) · goneStarts: [inicio de cada actividad sin mapa borrada]. */
+  const MAX_GONE = 500;
+  const forgetDay = (days, date, now = Date.now()) => Object.fromEntries([...Object.entries(days || {}).filter(([d]) => d !== date), [date, now]].slice(-MAX_GONE));
+  const forgetStart = (starts, start) => [...(starts || []).filter(t => t !== start), start].slice(-MAX_GONE);
+  // Cuántas siguen borradas (las que has vuelto a apuntar o has deshecho no cuentan).
+  function goneCount({ goneDays, goneStarts } = {}, entries, workouts) {
+    const days = new Set((entries || []).map(e => e.date)), starts = new Set((workouts || []).map(w => w.start));
+    return Object.keys(goneDays || {}).filter(d => !days.has(d)).length + (goneStarts || []).filter(t => !starts.has(t)).length;
+  }
+
+  function newWeights(entries, weights, goneDays) {
+    const have = new Set((entries || []).map(e => e.date)), byDay = new Map(), gone = goneDays || {};
     for (const w of weights || []) {
       if (!(w && Number.isFinite(w.time) && w.kg > 20 && w.kg < 400)) continue;
       const date = localDate(w.time), prev = byDay.get(date);
-      if (!have.has(date) && (!prev || w.time > prev.time)) byDay.set(date, { time: w.time, kg: Math.round(w.kg * 10) / 10 });
+      if (w.time > (gone[date] || 0) && !have.has(date) && (!prev || w.time > prev.time)) byDay.set(date, { time: w.time, kg: Math.round(w.kg * 10) / 10 });
     }
     return [...byDay].map(([date, w]) => ({ date, kg: w.kg })).sort((a, b) => a.date.localeCompare(b.date));
   }
@@ -55,7 +66,8 @@
   };
   const overlaps = (a, b) => a.start < b.end && b.start < a.end;
 
-  /* Sesiones que no se guardaron con recorrido → [{title, exercise, start, end, km, sec, note}]. `workouts`: [{start, end}]. */
+  /* Sesiones que no se guardaron con recorrido → [{title, exercise, start, end, km, sec, note}]. `workouts`: [{start, end}];
+     takenStarts: inicios que no hay que repetir (ya guardadas con recorrido o borradas por ti). */
   function plainSessions(workouts, sessions, takenStarts = []) {
     const busy = (workouts || []).filter(w => Number.isFinite(w.start)).map(w => ({ start: w.start - SAME_MS, end: (Number.isFinite(w.end) ? w.end : w.start) + SAME_MS }));
     const out = [];
@@ -109,5 +121,5 @@
     return { ...r, weights: (r.weights || []).filter(w => isNew(w.time)), sessions: (r.sessions || []).filter(s => isNew(s.start)) };
   }
 
-  return { TYPE_MAP, PLAIN, localDate, readSince, isLimit, cutAt, redo, seenSpan, unseen, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
+  return { TYPE_MAP, PLAIN, localDate, readSince, isLimit, cutAt, redo, seenSpan, unseen, forgetDay, forgetStart, goneCount, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
 });

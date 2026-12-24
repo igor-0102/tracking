@@ -1,4 +1,5 @@
 /* Tracking · Entreno → «Correr»: guardar actividades con recorrido, importar GPX/TCX y resumen (C19b y C20).
+   v3.17.0: en la pantalla, grabar, la semana y las 5 últimas; lo demás, en sus páginas (run-pages.js).
    Cada actividad es un entreno normal (ejercicio de cardio con km y tiempo) + su recorrido en TracksStore. */
 'use strict';
 
@@ -63,7 +64,6 @@ window.RunUI = (() => {
     }
   }
 
-  const statBox = (label, val, sub = '') => `<div class="card stat"><div class="label">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
   function chartSVG(weeks) {
     const max = Math.max(1, ...weeks.map(w => w.km)), W = 300, H = 90, bw = W / weeks.length;
     const bars = weeks.map((w, i) => {
@@ -73,33 +73,36 @@ window.RunUI = (() => {
     return `<svg class="run-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distancia por semana, últimas ${weeks.length} semanas">${bars}
       <text x="2" y="${H - 1}" class="run-axis">${fmtD(F.dayMon, weeks[0].week)}</text><text x="${W - 2}" y="${H - 1}" text-anchor="end" class="run-axis">Esta semana</text></svg>`;
   }
-  function summaryHTML(acts, type) {
-    const t = RunStats.totals(acts, todayISO(), type), goal = S.runGoalKm || 0, p = RunStats.goalProgress(t.week.km, goal);
-    const bests = RunStats.bestEfforts(acts, type);
-    return `<div class="stats">${statBox('Semana', dist(t.week.km), `${t.week.count} ${t.week.count === 1 ? 'salida' : 'salidas'}`)}${statBox('Mes', dist(t.month.km), `${t.month.count} ${t.month.count === 1 ? 'salida' : 'salidas'}`)}${statBox('Año', dist(t.year.km), `↑ ${t.year.gainM} m`)}</div>
-      <section class="card"><div class="card-head"><h2>Por semana</h2><button class="link" data-run-goal>${goal ? `Objetivo: ${dist(goal)}` : 'Poner objetivo'}</button></div>
-        ${p != null ? `<div class="progress"><div style="width:${Math.round(p * 100)}%"></div></div><p class="fine">${dist(t.week.km)} de ${dist(goal)} esta semana${p >= 1 ? ' · ¡conseguido! 🎉' : ''}</p>` : ''}
-        ${chartSVG(RunStats.weeklyKm(acts, todayISO(), 12, type))}</section>
-      ${window.RunInsights?.paceCardHTML(acts, type) || ''}${window.RunShoes?.cardHTML(type) || ''}
-      ${bests.length ? `<section class="card"><div class="card-head"><h2>Mejores marcas</h2></div><div class="list-wrap">${bests.map(b =>
-        `<button class="pr-row" data-run-open="${esc(b.id)}"><span>🏆 ${esc(b.label)}</span><b>${RunStats.fmtTime(b.ms)}</b><small>${fmtD(F.dayMonYear, b.date)}</small></button>`).join('')}</div></section>` : ''}`;
+  function weekHTML(all, type) {
+    const t = RunStats.totals(all, todayISO(), type), goal = S.runGoalKm || 0, p = RunStats.goalProgress(t.week.km, goal);
+    return `<section class="card"><div class="card-head"><h2>${dist(t.week.km)} esta semana</h2><button class="link" data-run-goal>${goal ? `Objetivo: ${dist(goal)}` : 'Objetivo'}</button></div>
+        ${p != null ? `<div class="progress"><div style="width:${Math.round(p * 100)}%"></div></div>${p >= 1 ? '<p class="fine">¡Objetivo conseguido! 🎉</p>' : ''}` : ''}
+        ${chartSVG(RunStats.weeklyKm(all, todayISO(), 12, type))}
+        <p class="fine run-totals">Mes: ${dist(t.month.km)} · Año: ${dist(t.year.km)}</p></section>`;
   }
-  const PAGE = 30;
-  let shown = PAGE;
-  function listHTML(acts) {
-    const list = acts.slice().sort((a, b) => workoutOf(b.id).start - workoutOf(a.id).start).slice(0, shown);
-    return list.length ? `<h3 class="section-title">Actividades</h3><div class="card list-wrap">${list.map(a =>
-      `<button class="hist-row" data-run-open="${esc(a.id)}"><span class="hist-date">${esc(a.name || typeOf(a.type).label)}<small>${cap(fmtD(F.wdDayMon, a.date))} · ${typeOf(a.type).label}</small></span>
-        <span class="hist-kg">${dist(a.km)}</span><span class="hist-diff sub">${RunStats.fmtTime(a.movingSec * 1000)}</span>${chevIcon}</button>`).join('')}</div>${acts.length > shown ? `<button class="btn btn-ghost btn-block" data-run-more>Ver más (${acts.length - shown})</button>` : ''}` : '';
+  // Las actividades de un tipo, de la más nueva a la más antigua.
+  const latest = type => activities().filter(a => a.type === type).sort((a, b) => workoutOf(b.id).start - workoutOf(a.id).start);
+  // Una línea por actividad; named: con su nombre delante (en «Ver todas»).
+  function rowHTML(a, named = false) {
+    const day = `${cap(fmtD(F.wdDayMon, a.date))}${a.date.slice(0, 4) === todayISO().slice(0, 4) ? '' : ` ${a.date.slice(0, 4)}`}`;
+    return `<button class="hist-row" data-run-open="${esc(a.id)}"><span class="hist-date">${named ? `${esc(a.name || typeOf(a.type).label)}<small>${day}</small>` : day}</span>
+        <span class="hist-kg">${dist(a.km)}</span><span class="hist-diff sub">${RunStats.fmtTime(a.movingSec * 1000)}</span>${chevIcon}</button>`;
   }
+  const LAST = 5;
+  function listHTML(list) {
+    return `<h3 class="section-title">Últimas actividades</h3><div class="card list-wrap">${list.slice(0, LAST).map(a => rowHTML(a)).join('')}</div>
+      ${list.length > LAST ? `<button class="btn btn-ghost btn-block" data-run-page="all">Ver todas (${list.length})</button>` : ''}`;
+  }
+  const emptyHTML = type => `<p class="fine center run-empty">Aún no hay actividades de ${typeOf(type).label.toLowerCase()}. Grábala con el GPS del móvil o trae las de tu reloj.</p>`;
   function render() {
     const el = box();
     if (!el) return;
-    const type = S.runType || 'run', all = activities(), acts = all.filter(a => a.type === type);
-    el.innerHTML = `<div class="run-actions"><button class="btn btn-primary" data-run-record>▶ Grabar</button><button class="btn btn-secondary" data-run-import>Importar GPX/TCX</button></div>${window.RunRoutes?.buttonHTML() || ''}
+    const type = S.runType || 'run', list = latest(type);
+    el.innerHTML = `<div class="run-top"><button class="btn btn-primary" data-run-record>▶ Grabar</button><button class="icon-btn" data-run-page="menu">${dotsIcon}</button></div>
       <div class="seg seg-small seg-block" id="run-type">${Gpx.TYPES.map(t => `<button data-run-type="${t.id}" class="${t.id === type ? 'on' : ''}">${t.label}</button>`).join('')}</div>
-      ${acts.length ? summaryHTML(all, type) + listHTML(acts) : `<p class="fine center run-empty">Aún no hay actividades de ${typeOf(type).label.toLowerCase()}. Grábala con el GPS del móvil o importa un archivo .gpx o .tcx (Strava, Garmin, relojes…).</p>`}
-      <p class="fine center">Tus recorridos se guardan solo en este móvil.</p>`;
+      ${list.length ? weekHTML(activities(), type) + listHTML(list) : emptyHTML(type)}${RunPages.linksHTML(!list.length)}`;
+    RunPages.refresh();
+    if (Shoes.USES_SHOES.includes(type)) setTimeout(RunShoes.warnOnce, 0);
   }
 
   async function chooseGoal() {
@@ -110,16 +113,16 @@ window.RunUI = (() => {
   }
   const input = Object.assign(document.createElement('input'), { id: 'run-file', type: 'file', accept: '.gpx,.tcx,application/gpx+xml,application/xml,text/xml', hidden: true });
   document.body.appendChild(input);
+  const pickFile = () => input.click();
   input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) importFile(f); });
 
   document.addEventListener('click', e => {
     const t = e.target;
-    if (t.closest('[data-run-import]')) return input.click();
+    if (t.closest('[data-run-import]')) return pickFile();
     if (t.closest('[data-run-record]')) return window.RunRecord?.open(S.runType || 'run');
     if (t.closest('[data-run-goal]')) return chooseGoal();
     const ty = t.closest('[data-run-type]');
-    if (ty) { S.runType = ty.dataset.runType; shown = PAGE; saveSettings(); return render(); }
-    if (t.closest('[data-run-more]')) { shown += PAGE; return render(); }
+    if (ty) { S.runType = ty.dataset.runType; saveSettings(); return render(); }
     const op = t.closest('[data-run-open]');
     if (op) return RunActivity.open(op.dataset.runOpen);
   });
@@ -131,5 +134,5 @@ window.RunUI = (() => {
 
   window.addEventListener('load', () => setTimeout(() => window.RunRecord?.offerRecovery(), 1500));
 
-  return { render, saveActivity, importFile, activities, typeOf, dist, fmtPace, workoutOf };   // render: paint.js lo cambia
+  return { render, saveActivity, importFile, pickFile, chooseGoal, activities, latest, rowHTML, typeOf, dist, fmtPace, workoutOf };   // render: paint.js lo cambia
 })();

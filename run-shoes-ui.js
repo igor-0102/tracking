@@ -6,7 +6,7 @@ window.RunShoes = (() => {
   const list = () => S.shoes || [];
   const uses = type => Shoes.USES_SHOES.includes(type);
   const km = () => Shoes.kmByShoe(list(), TracksStore.all());
-  const save = async shoes => { S.shoes = shoes; await saveSettings(); RunUI.render(); };
+  const save = async shoes => { S.shoes = shoes; await saveSettings(); RunPages.refresh(); };
 
   const forNew = type => { const id = Shoes.defaultFor(list(), type); return id ? { shoeId: id } : null; };
 
@@ -20,14 +20,15 @@ window.RunShoes = (() => {
     toast(`Tus zapatillas ${w.shoe.name} llevan ${Math.round(w.km)} km: quizá toque cambiarlas`);
   }
 
-  function cardHTML(type) {
-    if (!uses(type)) return '';
-    const shoes = list().filter(s => !s.retired), k = km();
-    setTimeout(warnOnce, 0);
-    const bar = s => { const v = k.get(s.id) || 0, p = Math.min(1, v / (s.alertKm || Shoes.DEFAULT_ALERT_KM)); return `<div class="shoe-row"><span>${s.isDefault ? '★ ' : ''}${esc(s.name)}<small class="sub">${Math.round(v)} de ${s.alertKm} km</small></span>
-      <div class="progress shoe-bar${p >= 0.95 ? ' warn' : ''}"><div style="width:${Math.round(p * 100)}%"></div></div></div>`; };
-    return `<section class="card"><div class="card-head"><h2>Mis zapatillas</h2><button class="link" data-shoes="manage">${shoes.length ? 'Gestionar' : '＋ Añadir'}</button></div>
-      ${shoes.length ? shoes.map(bar).join('') : '<p class="fine">Apunta tus zapatillas para saber cuántos km llevan y cuándo cambiarlas (suelen durar 500–800 km).</p>'}</section>`;
+  // Su página: tocar un par abre su menú.
+  function pageHTML() {
+    const k = km(), shoes = [...list()].sort((a, b) => !!a.retired - !!b.retired);
+    const row = s => { const v = k.get(s.id) || 0, p = Math.min(1, v / (s.alertKm || Shoes.DEFAULT_ALERT_KM));
+      return `<button class="hist-row shoe-row" data-shoe="${esc(s.id)}"><span class="hist-date">${s.isDefault ? '★ ' : ''}${esc(s.name)}<small>${Math.round(v)} de ${s.alertKm} km${s.retired ? ' · retiradas' : ''}</small>
+        <div class="progress shoe-bar${p >= 0.95 ? ' warn' : ''}"><div style="width:${Math.round(p * 100)}%"></div></div></span>${chevIcon}</button>`; };
+    return `${shoes.length ? `<div class="card list-wrap">${shoes.map(row).join('')}</div>` : '<p class="fine center">Apunta tus zapatillas para saber cuántos km llevan y cuándo cambiarlas (suelen durar 500–800 km).</p>'}
+      <button class="btn ${shoes.length ? 'btn-secondary' : 'btn-primary'} btn-block" data-shoe-add>＋ Añadir zapatillas</button>
+      ${shoes.length ? '<p class="fine">★ son las que se ponen solas a cada carrera o caminata nueva.</p>' : ''}`;
   }
 
   const menuItems = t => (uses(t.type) && list().length ? [{ label: `Zapatillas: ${list().find(s => s.id === t.shoeId)?.name || 'ninguna'}`, value: 'shoe' }] : []);
@@ -74,16 +75,11 @@ window.RunShoes = (() => {
       await save(Shoes.remove(list(), s.id));
     }
   }
-  async function manage() {
-    if (!list().length) return addShoe();
-    const k = km();
-    const v = await actionSheet('Mis zapatillas', [...list().map(s => ({ label: `${s.isDefault ? '★ ' : ''}${s.name}${s.retired ? ' (retiradas)' : ''}`, sub: `${Math.round(k.get(s.id) || 0)} km`, value: s.id })),
-      { label: '＋ Añadir zapatillas', value: 'add' }]);
-    if (v === 'add') return addShoe();
-    const s = list().find(x => x.id === v);
-    if (s) shoeMenu(s);
-  }
-
-  document.addEventListener('click', e => { if (e.target.closest('[data-shoes="manage"]')) manage(); });
-  return { forNew, cardHTML, menuItems, choose };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-shoe], [data-shoe-add]');
+    if (!b) return;
+    const s = list().find(x => x.id === b.dataset.shoe);
+    if (s) shoeMenu(s); else addShoe();
+  });
+  return { forNew, pageHTML, menuItems, choose, warnOnce };
 })();

@@ -9,6 +9,22 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.17.0', date: '2026-12-24', items: [
+      'Lupa nueva, arriba en todas las pestañas: escribe «zapatillas», «Excel» o «Hevy» y te lleva allí, aunque lo escribas con faltas. También encuentra tus rutinas y tus ejercicios.',
+      'Pantallas más cortas: se ve lo importante y lo demás está al tocar «Ver más datos». No se ha quitado nada.',
+      'Inicio: tu peso va lo primero, con el botón para apuntarlo. Debajo, tus pasos y el entreno de la semana. Los avisos salen de uno en uno.',
+      'Ajustes: Health Connect y Hevy están arriba del todo, en «Vincular otras apps».',
+      'Ajustes → Copias de seguridad: cinco botones en vez de diez.',
+      'Peso: tu último peso, el gráfico y lo que falta para el objetivo. Promedios, ritmo, IMC e hitos, en «Ver más datos».',
+      'Entreno: tus rutinas en una lista corta con «Empezar». Toca una para verla entera, editarla o borrarla.',
+      'Entreno: el historial va por meses y las estadísticas tienen su página. «Buscar por músculo» está en Ejercicios.',
+      'Correr: «Grabar» arriba, tu semana y las 5 últimas actividades. Las marcas y las zapatillas tienen su página.',
+      'Dieta: lo que te falta hoy, las comidas en una lista (toca una para verla o cambiarla), si la has cumplido y el agua.',
+      'Pasos, rutinas y fichas de ejercicio más cortas, sin datos repetidos y con frases claras: «7 min menos que la vez anterior».',
+      'Health Connect: si borras aquí un peso o un entreno que vino de allí, ya no vuelve a entrar. En Samsung Health no se toca nada. Para traerlo otra vez: Ajustes → Health Connect → Más opciones → «Recuperar lo que borré».',
+      'Arreglado: si el tema de la app y el del móvil eran distintos, la hora y los botones de Android casi no se veían.',
+      'Esta versión llega sola: no hace falta instalar otra app de Android.',
+    ] },
     { version: '3.16.0', date: '2026-12-24', items: [
       'La app abre antes y gasta menos memoria: solo prepara la pantalla que estás mirando.',
       'Guardar un peso o marcar una serie responde antes, también con años de datos.',

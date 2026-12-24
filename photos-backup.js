@@ -1,4 +1,5 @@
-/* Tracking · Ajustes → Copias de seguridad: exportar e importar las fotos de progreso en ZIP (C18c). */
+/* Tracking · Ajustes → Copias de seguridad → Fotos de progreso: guardarlas y recuperarlas en un ZIP (C18c).
+   El menú está en backup-menu.js. */
 'use strict';
 
 (() => {
@@ -56,8 +57,5 @@
   }
 
   input.addEventListener('change', onFile);
-  document.addEventListener('click', e => {
-    if (e.target.closest('[data-action="export-photos"]')) exportPhotos();
-    if (e.target.closest('[data-action="import-photos"]')) input.click();
-  });
+  window.PhotosBackup = Object.freeze({ save: exportPhotos, pick: () => input.click() });
 })();

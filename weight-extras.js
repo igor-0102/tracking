@@ -35,4 +35,3 @@ async function exportWeightExcel() {
   const name = `tracking-pesos-${todayISO()}.xlsx`;
   await exportBlob(blob, name, { title: 'Pesos de Tracking', dialogTitle: 'Guardar o enviar Excel', shared: 'Excel exportado', downloaded: 'Excel descargado', failed: 'No se pudo exportar el Excel' });
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-action="export-excel"]')) exportWeightExcel(); });

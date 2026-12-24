@@ -15,6 +15,15 @@ function whenReady(fn) {
   if (dbReady) fn(); else setTimeout(() => whenReady(fn), 250);
 }
 
+/* ================= Barras del móvil ================= */
+// v3.17.0 · La hora y los iconos de arriba (y los botones de abajo), según el tema de la app: en oscuro, blancos. Android
+// los elegía por el tema del móvil y, si no era el mismo, casi no se veían.
+function syncBars() {
+  if (hasPlugin('SystemBars')) callNative('SystemBars', 'setStyle', { style: document.documentElement.dataset.theme === 'light' ? 'LIGHT' : 'DARK' });
+}
+new MutationObserver(syncBars).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncBars();
+
 /* ================= Notificación del entreno ================= */
 function workoutTarget() {
   const a = G.active;
@@ -120,11 +129,8 @@ function reminderHTML() {
     <div><div class="label">🔔 Recordatorio para pesarte</div><div class="quick-val">${r.on ? `Cada día a las ${esc(r.time)}` : 'Desactivado'}</div><small class="sub">Toca para activarlo o cambiar la hora</small></div>${chevIcon}
   </button>`;
 }
-// Está en Peso → Resumen y en Ajustes → Peso.
-function renderReminder() {
-  const html = reminderHTML();
-  ['#reminder-box', '#reminder-settings'].forEach(id => { const box = $(id); if (box) box.innerHTML = html; });
-}
+// Está en Ajustes → Peso.
+function renderReminder() { $('#reminder-settings').innerHTML = reminderHTML(); }
 async function scheduleReminder(r) {
   await callNative(LN, 'cancel', { notifications: [{ id: REMINDER_ID }] });
   if (!r.on) return true;

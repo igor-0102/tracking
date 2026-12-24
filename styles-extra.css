@@ -63,6 +63,8 @@
 /* Ajustes: los botones de valor («20 kg», «1:30») nunca se parten y los selectores caben en 360 px. */
 .pill-btn { white-space: nowrap; flex: none; }
 .field > .seg { flex: none; max-width: 62%; }
+.field-stack { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 12px 0; }
+.field-stack > .seg { max-width: none; }
 @media (max-width: 380px) {
   .field > .seg-small button { padding: 0 7px; font-size: 12.5px; }
   .field > span:first-child { min-width: 0; }
@@ -70,24 +72,19 @@
 /* Entreno → Ejercicios: el grupo muscular debajo del nombre y «26 veces» en una línea. */
 #ex-list .hist-date { min-width: 0; overflow-wrap: anywhere; }
 #ex-list .hist-date small { display: block; margin-left: 0; }
-#ex-list .hist-row > .sub { white-space: nowrap; flex: none; }
 /* Entreno → Correr: los tipos de actividad caben en 360 px («Senderismo» se cortaba). */
 #run-type { display: flex; }
 #run-type button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { #run-type button { font-size: 12px; } }
 
 /* C64 · «Mejor día» tocable en la página de pasos: tarjeta-botón del mismo aspecto que las demás. */
-.stat-btn { display: block; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stat-btn { display: flex; flex-direction: column; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .stat-btn:active { transform: scale(.98); }
 
 /* C65 · Vista «Año» de pasos: los meses que aún no han llegado, atenuados y sin tocar. */
 .cal-year-month:disabled { opacity: .38; cursor: default; }
 
 /* C68 · Agua del día. */
-.water-card .card-head { margin-bottom: 0; }
-.water-card .progress { margin: 10px 0 6px; }
-.water-card .progress > div { background: linear-gradient(90deg, #5ac8fa, #2f8cff); }
-.water-line { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; }
 .stepper button:disabled { opacity: .35; }
 
 /* C69 · Lista de la compra: tachar lo comprado. */
@@ -103,8 +100,6 @@
 .mg-zone { background: color-mix(in srgb, var(--fg) 12%, transparent); }
 
 /* C74 · Semana de descarga. */
-.deload-card { margin-top: 14px; }
-.deload-card .sub { margin: 0 0 10px; }
 
 /* C76–C77 · Grasa corporal estimada y cintura ÷ estatura (Peso → Medidas). */
 .bf-card { margin-top: 12px; }
@@ -113,7 +108,6 @@
 #measure-list > .card + .card, #measure-list > .bf-card + .card { margin-top: 12px; }
 
 /* C78–C79 · Peso → Resumen: tu semana de peso e hitos. */
-#pace > .card + .card { margin-top: 12px; }
 .wk-weight .card-head b { font-size: 15px; text-align: right; }
 .wk-badges .badge-list { margin: 4px 0 0; }
 
@@ -225,3 +219,92 @@
 .ht-new { padding: 1px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
 .ht-when { max-width: 205px; }
 .ht-manual summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+/* ---------- 3.17.0 · pantallas más cortas ---------- */
+/* Inicio: tu peso, un solo aviso, los pasos y el entreno. */
+#home-notices { display: grid; gap: 10px; }
+#tab-inicio > :empty { display: none; }          /* sin avisos no queda un hueco */
+.hc-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.hc-open .spark { margin-bottom: 0; }
+.hc-kg { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hc-kg small { color: var(--muted); font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.home-card > .btn { margin-top: 12px; }
+.home-empty { margin: 6px 0 0; }
+.hc-late { margin: 12px 0 0; color: var(--goal); font-size: 14px; font-weight: 600; }
+.hc-late + .btn { margin-top: 6px; }
+.btn-gym { background: #27c08a; color: #062418; }
+
+/* Filas que llevan a otra pantalla, «Ver más datos» y la marca de «aquí está» (nav.js). */
+.nav-row { min-height: 62px; padding-top: 11px; padding-bottom: 11px; }
+.nav-row small { display: block; margin: 2px 0 0; line-height: 1.35; }
+.nav-row .chev { flex: none; }
+#pace > * + * { margin-top: 12px; }
+@keyframes nav-mark { 0%, 60% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.nav-mark { border-radius: 12px; animation: nav-mark 1.8s ease-out; }
+
+/* Peso → «Ver más datos»: promedios dentro de una tarjeta. */
+.avg-list { margin: 0 -16px; }
+#weight-averages .btn { margin-top: 10px; }
+.hist-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+
+/* Ajustes → vincular: cada interruptor con su explicación debajo, y lo que casi no se usa en «Más opciones». */
+.list-card .field { padding: 8px 16px; }
+.list-card .field small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.list-card > .btn-block { width: calc(100% - 32px); margin: 6px 16px 12px; }
+.list-card > .fine.center { padding: 0 16px; }
+.more-box > summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; font-weight: 700; list-style: none; cursor: pointer; }
+.more-box > summary::-webkit-details-marker { display: none; }
+.more-box > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.more-box[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.more-box .fine { padding: 4px 16px; margin: 0; }
+.card > .more-box > summary { padding: 0; }   /* dentro de una tarjeta, al mismo borde que su texto */
+.photos-save { display: block; margin: 0 auto; }
+/* Selectores pequeños: cada botón mide lo que su texto («Semanas» y «Temporizador» tocaban los bordes). */
+.seg-small button { flex: 1 1 auto; }
+
+/* Entreno → Rutinas: una línea por rutina, con «Empezar» a la derecha. */
+.list-head { margin: 4px 4px 8px; }
+.routine { min-height: 66px; padding: 10px 16px; cursor: default; }
+.routine:active { background: transparent; }
+.routine-open { flex: 1; min-width: 0; align-self: stretch; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.routine-open b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.routine-open small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.routine .btn { flex: none; }
+.deload-card { padding: 0; }
+.deload-card > :not(summary) { margin: 0 16px 14px; }
+.muscle-entry { margin-bottom: 12px; }
+
+/* Entreno → Historial. */
+.hist-hc { min-height: 44px; font-size: 14px; }
+#gym-hist-list > * + * { margin-top: 14px; }
+#gym-hist-list .month-head { margin-top: 4px; }
+
+/* Entreno → Correr. */
+.run-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.run-totals { margin: 8px 0 0; }
+[data-run-open] .hist-date { min-width: 0; overflow-wrap: anywhere; }
+[data-run-open] .hist-date small { display: block; margin-left: 0; }
+.shoe-row { padding: 12px 16px; }
+.shoe-row .progress { height: 6px; margin: 8px 0 2px; }
+.pr-row .chev { flex: none; }
+
+/* Dieta: una línea por comida y el agua en otra. */
+.diet-missing { margin: 0 0 10px; }
+.meal-row em { margin-left: 4px; color: var(--muted); font-style: normal; }
+.meal-row small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meal-row .hist-date { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.meal-row small { font-weight: 500; }
+.meal-kcal { flex: none; color: var(--muted); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meal-page > * + * { margin-top: 12px; }
+.meal-page .meal-items { margin-bottom: 0; }
+.meal-page .card > .sub { margin: 0 0 4px; }
+.water-card { display: flex; align-items: center; gap: 8px; }
+.water-card h2 { flex: 1; min-width: 0; }
+.water-card h2 small { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.page-body > .card > h2 + p { margin-top: 6px; }
+
+/* La lupa: botón en la cabecera y su página, con el buscador en la barra. */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topbar .icon-btn { margin: -4px 0; }
+.find-page .search { flex: 1; min-width: 0; }
+.find-page .search input { height: 46px; }

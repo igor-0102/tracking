@@ -85,9 +85,15 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
 
   // v3.8.0 · C48 semana, C49 ritmo en Inicio, C50 logros (y C55 botones con nombre).
   async function stepsExtras(page) {
-    if (await page.locator('.page.open #st-week .st-chart').count()) ok('pasos: sale «Esta semana»'); else fail('pasos: no sale «Esta semana»');
+    await page.click('.page.open [data-st-more]');
+    await page.waitForTimeout(400);
+    if (await page.locator('.page.open .stw-legend').count()) ok('pasos: «Ver más datos» enseña la semana'); else fail('pasos: no sale «Esta semana»');
+    await checkWidth(page, 'más datos de los pasos');
+    if (unnamedButtons) await unnamedButtons(page, 'más datos de los pasos');
+    await page.evaluate(() => popLayer());
+    await page.waitForTimeout(400);
     const pace = await page.evaluate(() => document.querySelector('#home-pace')?.textContent || '');
-    if (/A esta hora sueles llevar/.test(pace)) ok(`Inicio: «${pace}»`); else fail('Inicio: no sale «A esta hora sueles llevar…»');
+    if (/otros días a esta hora/.test(pace)) ok(`Inicio: «${pace}»`); else fail(`Inicio: no compara con otros días a esta hora: «${pace}»`);
     if (unnamedButtons) await unnamedButtons(page, 'página de pasos');
     await page.click('.page.open [data-st-badges]');
     await page.waitForTimeout(400);

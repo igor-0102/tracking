@@ -1,20 +1,16 @@
-/* Buscador de ejercicios por zonas del mapa y texto. */
+/* Buscador de ejercicios por zonas del mapa y texto. v3.17.0: es una página que se abre desde Entreno → Ejercicios
+   (antes era una quinta pestaña). */
 'use strict';
 
 (() => {
-  const root = document.querySelector('#gym-muscle-search');
-  const selected = new Set();
-  let side = 'front';
-  const catalog = window.ExerciseCatalog;
+  const selected = new Set(), catalog = window.ExerciseCatalog;
+  let root = null, side = 'front';                 // root: el contenido de la página, mientras está abierta
 
-  function renderShell() {
-    root.innerHTML = `<div class="search"><input id="muscle-search-query" type="search" placeholder="Busca ejercicio o material" autocomplete="off"></div>
-      <p class="fine center">Elige una o varias zonas en el dibujo.</p>
+  const shellHTML = () => `<div class="search"><input id="muscle-search-query" type="search" placeholder="Busca ejercicio o material" autocomplete="off"></div>
       <div class="seg seg-small muscle-side-seg"><button data-muscle-side="front" class="on">Frente</button><button data-muscle-side="back">Espalda</button></div>
       <div class="muscle-map-pair"><div class="muscle-map-pane" data-muscle-map="front"></div><div class="muscle-map-pane" data-muscle-map="back"></div></div>
       <p class="fine muscle-selected" id="muscle-selected"></p><div id="muscle-search-results"></div>`;
-    drawMaps(); renderResults();
-  }
+  const entryHTML = () => `<div class="card list-wrap muscle-entry">${Nav.row('data-muscle-open', 'Buscar por músculo', 'Toca el músculo en el dibujo')}</div>`;
 
   function drawMaps() {
     root.querySelectorAll('[data-muscle-map]').forEach(pane => {
@@ -25,7 +21,7 @@
     root.querySelectorAll('[data-muscle-side]').forEach(button => button.classList.toggle('on', button.dataset.muscleSide === side));
     root.querySelector('#muscle-selected').innerHTML = selected.size
       ? `<div class="chips muscle-chips">${[...selected].map(region => `<button class="chip chip-s" data-chip-region="${region}" aria-label="Quitar ${esc(BodyMap.REGIONS[region])}">${esc(BodyMap.REGIONS[region])} ✕</button>`).join('')}${selected.size > 1 ? '<button class="link" data-chip-clear>Borrar todo</button>' : ''}</div>`
-      : '';   // v3.12.0: sin zonas no se repite el aviso (debajo ya dice «Toca una zona muscular…», centrado)
+      : '';
   }
 
   function exerciseRows(query) {
@@ -49,7 +45,7 @@
 
   function renderResults() {
     const box = root.querySelector('#muscle-search-results');
-    if (!selected.size) { box.innerHTML = '<p class="fine center">Toca una zona muscular para buscar ejercicios.</p>'; return; }
+    if (!selected.size) { box.innerHTML = '<p class="fine center">Toca una o varias zonas del dibujo.</p>'; return; }
     const rows = exerciseRows(root.querySelector('#muscle-search-query').value.trim());
     const html = resultsHTML(rows, 'primary', 'La trabajan como músculo principal')
       + resultsHTML(rows, 'secondary', 'También la trabajan');
@@ -72,7 +68,7 @@
       event.currentTarget.disabled = true;
       try {
         const id = await GymExercisePicker.storeSelection(`catalog:${item.id}`);
-        renderExList(); renderResults();
+        renderExList(); if (root) renderResults();
         closeSheet();
         setTimeout(() => openExercise(id), 280);
       }
@@ -80,8 +76,7 @@
     });
   }
 
-  root.addEventListener('input', event => { if (event.target.id === 'muscle-search-query') renderResults(); });
-  root.addEventListener('click', event => {
+  function onClick(event) {
     const sideButton = event.target.closest('[data-muscle-side]');
     if (sideButton) { side = sideButton.dataset.muscleSide; drawMaps(); return; }
     const zone = event.target.closest('[data-region]');
@@ -93,13 +88,23 @@
     if (own) { openExercise(own.dataset.ownId); return; }
     const item = catalog.exercises.find(exercise => exercise.id === event.target.closest('[data-catalog-id]')?.dataset.catalogId);
     if (item) showCatalog(item);
-  });
-  root.addEventListener('keydown', event => {
-    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-region]')) {
-      event.preventDefault(); toggleRegion(event.target.dataset.region);
-    }
-  });
-  root.closest('#tab-entreno').querySelector('[data-view="buscar"]').addEventListener('click', renderResults);
-  window.GymMuscleSearch = Object.freeze({ render: renderShell });
-  renderShell();
+  }
+  function open() {
+    const pg = Nav.page({ title: 'Buscar por músculo', body: shellHTML });
+    selected.clear();
+    side = 'front';
+    root = pg.body;
+    pg.onClose = () => { root = null; };
+    root.addEventListener('input', event => { if (event.target.id === 'muscle-search-query') renderResults(); });
+    root.addEventListener('click', onClick);
+    root.addEventListener('keydown', event => {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-region]')) {
+        event.preventDefault(); toggleRegion(event.target.dataset.region);
+      }
+    });
+    drawMaps(); renderResults();
+  }
+
+  document.addEventListener('click', event => { if (event.target.closest('[data-muscle-open]')) open(); });
+  window.GymMuscleSearch = Object.freeze({ open, entryHTML });
 })();

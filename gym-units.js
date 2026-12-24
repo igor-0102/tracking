@@ -11,6 +11,8 @@
     return /^\d+(?:\.\d{1,2})?$/.test(text) ? Number(text) : NaN;
   };
   const formatWeight = kg => kg == null ? '' : num(unitFor('weight') === 'lb' ? kg * LB_PER_KG : kg);
+  // Volumen (peso × repeticiones): sin decimales y con punto en los miles, «11.035».
+  const formatVolume = kg => fmtInt(unitFor('weight') === 'lb' ? kg * LB_PER_KG : kg);
   const compactWeight = kg => { const v = unitFor('weight') === 'lb' ? kg * LB_PER_KG : kg; return v >= 1000 ? `${fmtN(Math.round(v / 100) / 10)}k` : fmtInt(v); };
   const formatSuggestion = kg => {
     if (kg == null) return '';
@@ -107,5 +109,5 @@
     if (set) updateSet(set, input.dataset.f, input.value);
   }, true);
   updateControls();
-  window.GymUnits = Object.freeze({ unitFor, formatWeight, compactWeight, formatSuggestion, suggestionKg, parseWeight, formatDistance, parseDistance, parseDuration, formatDuration, isDistanceExercise, fmtSet, setInputs, setHeadings, updateSet, validateRow, updateControls });
+  window.GymUnits = Object.freeze({ unitFor, formatWeight, formatVolume, compactWeight, formatSuggestion, suggestionKg, parseWeight, formatDistance, parseDistance, parseDuration, formatDuration, isDistanceExercise, fmtSet, setInputs, setHeadings, updateSet, validateRow, updateControls });
 })();

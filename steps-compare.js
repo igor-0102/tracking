@@ -24,7 +24,7 @@
     const cur = sum('cur', upto + 1), prev = sum('prev', upto + 1);
     // El % compara solo días completos (de lunes a ayer): hoy va a medias. El lunes aún no hay %.
     const doneCur = sum('cur', upto), donePrev = sum('prev', upto);
-    return { from: mon, days, cur, prev, diff: cur - prev, done: upto, pct: upto && donePrev ? Math.round(((doneCur - donePrev) / donePrev) * 100) : null };
+    return { from: mon, days, cur, prev, diff: cur - prev, done: upto, doneCur, donePrev, pct: upto && donePrev ? Math.round(((doneCur - donePrev) / donePrev) * 100) : null };
   }
 
   const upTo = (hours, hour) => (hours || []).slice(0, Math.max(0, Math.min(23, hour)) + 1).reduce((a, n) => a + Math.max(0, Number(n) || 0), 0);

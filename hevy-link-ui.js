@@ -1,4 +1,4 @@
-/* Tracking · v3.14.0 · Ajustes → Vinculaciones → Hevy: pegar la clave una vez y los entrenos llegan solos (solo lectura).
+/* Tracking · v3.14.0 · Ajustes → Hevy: pegar la clave una vez y los entrenos llegan solos (solo lectura).
    Lógica en hevy-api.js. Las llamadas van por el cliente nativo de la app Android (el navegador no puede hablar con Hevy).
    S.hevy = { key, user, last, lastSummary, map: { ejercicio de Hevy: ejercicio de aquí }, removed: [ids borrados en Hevy],
               seen: [ids de la última lectura: si aquí ya no están, es que los borraste tú y no vuelven] }.
@@ -178,13 +178,18 @@ window.HevyLinkUI = (() => {
   function boxHTML() {
     const c = cfg(), row = (act, title, sub, cls = '') => `<button class="row-btn${cls}" data-hevy="${act}" ${busy ? 'disabled' : ''}><span>${title}</span><small>${sub}</small></button>`;
     if (!c.key) return `<button class="row-btn" data-ht-paste><span>Pegar un entreno</span><small>Gratis: en Hevy, Compartir → Copiar texto, y aquí lo pegas</small></button>
+      <button class="row-btn" data-action="import-file"><span>Traer todo mi historial</span><small>Gratis: el archivo CSV que exportas desde Hevy</small></button>
       ${available() ? row('connect', 'Conectar con Hevy Pro', 'Si pagas Hevy Pro, tus entrenos llegan solos') : ''}`;
     const n = (c.removed || []).length;
     return `${row('sync', busy ? esc(busy) : c.last ? 'Traer ahora' : 'Traer mis entrenos', c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')} · se mira solo al abrir la app` : 'Falta la primera carga: verás lo que entra antes de guardarlo')}
       ${n ? row('removed', `${nOf(n, 'entreno borrado', 'entrenos borrados')} en Hevy`, 'Aquí siguen: toca para decidir') : ''}
       ${row('off', 'Desconectar Hevy', c.user ? `Conectado como ${esc(c.user)}` : 'Conectado', ' danger')}`;
   }
-  function render() { const box = document.getElementById('hevy-box'); if (box) box.innerHTML = boxHTML(); }
+  function render() {
+    const c = cfg(), box = document.getElementById('hevy-box'), state = document.getElementById('hevy-state');
+    if (box) box.innerHTML = boxHTML();
+    if (state) state.textContent = c.key ? `Conectado${c.user ? ` como ${c.user}` : ''}` : 'Trae tus entrenos, también gratis';
+  }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-hevy]');

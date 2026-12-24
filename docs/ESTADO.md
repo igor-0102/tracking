@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 447/447 en verde; `npm run smoke` → 114 comprobaciones en ~25 s.
+Versión actual: **3.17.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 460/460 en verde; `npm run smoke` → 136 comprobaciones en ~30 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -200,6 +200,16 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   (`Num.forAndroid`, vale con los APK anteriores) y lo nativo lee con `Numbers.asLong`. `HealthImport.redo` repite una vez lo
   que se quedó a medias (`S.health.dates`), sin traer lo que ya entró y borraste (`S.health.seen`). Si Android corta por pedir mucho
   seguido, la lectura siguiente empieza donde se cortó (`S.health.from`). Nunca usar `call.getDouble` ni `getLong` para una fecha.
+- 3.17.0 (pedido del usuario: «más intuitiva, no satures mucho con excesiva información», D17; maquetas aprobadas antes de
+  programar). Nada se ha quitado: lo que no se usa a diario está a un toque. Largo de cada pantalla a 360 px con los mismos
+  datos: Correr 3819 → 1168 px, Historial de entrenos 7472 → 3072, ficha de ejercicio más de 5000 → 1862, Peso 1789 → 959,
+  Rutinas 1403 → 780, Pasos 2131 → 1248. Quién pinta cada cosa: ver «Estructura» en `CLAUDE.md`.
+  **Lupa** (`find-*.js`): 56 destinos, tus rutinas y tus ejercicios; entiende plurales, una letra mal y lo escrito como suena
+  («zapatiyas»). **Ajustes** en tres grupos, con Health Connect y Hevy arriba (`settings-health`, `settings-hevy`,
+  `settings-apps` sustituyen a `settings-links`). **Lo borrado de Health Connect no vuelve:** `S.health.goneDays`
+  (días de peso) y `S.health.goneStarts` (entrenos), en `health-import.js`; «Deshacer» y «Recuperar lo que borré» lo quitan de ahí.
+  **Barras de Android** (`native.js`): `SystemBars.setStyle` según el tema de la app (plugin de Capacitor, ya venía en el APK).
+  Solo web: `MIN_NATIVE` sigue en 3.14.0. Pruebas nuevas: `tests/find.test.mjs` y `tools/smoke-simple.cjs`.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
