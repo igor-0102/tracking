@@ -1,5 +1,5 @@
-/* Tracking · C70 · línea «Esta semana: 5 de 6 días cumplidos · +650 kcal extra · ≈ −0,4 kg previstos» bajo
-   la tira de 7 días de «Dieta cumplida». Cálculos en diet-week.js. */
+/* Tracking · C70 · línea «Esta semana: 5 de 6 días cumplidos · +650 kcal extra · ≈ −0,4 kg previstos» en
+   Dieta → «Ver más datos». Cálculos en diet-week.js. */
 'use strict';
 
 window.DietWeekUI = (() => {

@@ -196,6 +196,7 @@ const selectedOptions = d => d.meals.map(m => m.options.find(o => o.id === d.sel
 function dietRenderAll() {
   renderProfileSettings();
   renderDietTab();
+  DietTab.refresh();
 }
 
 function barHTML(label, val, target, unit, cls = '') {
@@ -204,62 +205,7 @@ function barHTML(label, val, target, unit, cls = '') {
   return `<div class="mbar ${cls}"><div class="mbar-top"><span>${label}</span><b>${unit === 'kcal' ? fK(val) : fM(val)}${target > 0 ? ` <small>/ ${unit === 'kcal' ? fK(target) : fK(target)} ${unit}</small>` : ` <small>${unit}</small>`}</b></div>${target > 0 ? `<div class="mbar-track"><div class="${over ? 'over' : ''}" style="width:${pct.toFixed(1)}%"></div></div>` : ''}</div>`;
 }
 
-// Cabecera: TMB, GET y objetivo, o aviso de completar el perfil.
-function dietHeadHTML(pc) {
-  if (pc.bmr == null || pc.get == null) return `<div class="card diet-head"><p class="fine" style="margin:0 0 10px">Completa tu perfil para calcular tu metabolismo y tu objetivo de calorías. Falta: ${pc.missing.join(', ')}.</p><button class="btn btn-secondary btn-block btn-small" data-goto="ajustes:profile">Completar perfil</button></div>`;
-  return `<div class="card diet-head">
-      <div class="stats stats-flat">
-        <div class="stat"><div class="label">TMB</div><div class="val">${fK(pc.bmr)}</div></div>
-        <div class="stat"><div class="label">GET${pc.realGet ? ' real' : ''}</div><div class="val">${fK(pc.get)}</div></div>
-        <div class="stat"><div class="label">Objetivo</div><div class="val accent-t">${pc.target ? fK(pc.target.kcal) : '—'}</div></div>
-      </div>
-      <div class="label">Tipo de día</div><div class="seg seg-small seg-block" id="day-seg">
-        <button data-day="auto" class="${S.dayType === 'auto' || !S.dayType ? 'on' : ''}">Automático<small>hoy: ${dayTypeAuto() === 'train' ? 'entreno' : 'descanso'}</small></button>
-        <button data-day="train" class="${S.dayType === 'train' ? 'on' : ''}">Entreno</button>
-        <button data-day="rest" class="${S.dayType === 'rest' ? 'on' : ''}">Descanso</button>
-      </div>
-    </div>`;
-}
-const dietWelcomeHTML = () => `<div class="card welcome"><div class="welcome-icon">🥗</div><h2>Tu primera dieta</h2>
-      <p>Crea una dieta con sus comidas (desayuno, comida, cena…) y varias opciones para cada una. Luego eliges una opción por comida y ves las calorías y los macros del día.</p>
-      <button class="btn btn-primary btn-block" data-dt="new-diet">Crear dieta</button></div>`;
-function dayTotalHTML(tot, pc) {
-  const tg = pc.target;
-  return `<div class="card day-total">
-    <div class="card-head"><h2>Total del día</h2>${tg ? `<span class="sub">${tot.kcal > tg.kcal ? `+${fK(tot.kcal - tg.kcal)} kcal` : `faltan ${fK(tg.kcal - tot.kcal)} kcal`}</span>` : ''}</div>
-    ${barHTML('Calorías', tot.kcal, tg ? tg.kcal : 0, 'kcal', 'mbar-k')}
-    <div class="mbar-grid">
-      ${barHTML('Proteína', tot.p, tg ? tg.p : 0, 'g', 'mbar-p')}
-      ${barHTML('Carbohidratos', tot.c, tg ? tg.c : 0, 'g', 'mbar-c')}
-      ${barHTML('Grasa', tot.f, tg ? tg.f : 0, 'g', 'mbar-f')}
-    </div>
-    ${gkgLine(tot, tg, pc.kg)}${tot.fiber || tot.sugar || tot.salt ? `<p class="fine" style="margin:10px 0 0">Fibra ${fM(tot.fiber)} g · Azúcar ${fM(tot.sugar)} g · Sal ${fM(tot.salt)} g</p>` : ''}
-  </div>`;
-}
-function mealCardHTML(d, m) {
-  const sel = m.options.find(o => o.id === d.sel[m.id]);
-  return `<div class="card meal" data-meal="${m.id}">
-      <div class="meal-head"><h3>${esc(m.name)}</h3>${sel ? `<span class="sub">${macroLine(Nutri.optionMacros(sel))}</span>` : ''}</div>
-      <div class="chips">${m.options.map(o => `<button class="chip${sel && sel.id === o.id ? ' on' : ''}" data-dt="sel" data-opt="${o.id}">${esc(o.name)}</button>`).join('')}<button class="chip chip-add" data-dt="add-opt" aria-label="Añadir opción">＋</button></div>
-      ${sel ? `<div class="meal-items">${sel.items.length ? sel.items.map(it => `<div><span>${esc(it.name)}</span><small>${esc(itemQtyText(it))}</small></div>`).join('') : '<p class="fine" style="margin:0">Esta opción aún no tiene ingredientes.</p>'}</div>
-        <button class="btn btn-ghost btn-small btn-block" data-dt="edit-opt" data-opt="${sel.id}">${sel.items.length ? 'Editar opción' : 'Añadir ingredientes'}</button>`
-      : `<p class="fine" style="margin:8px 0 0">${m.options.length ? 'Elige una opción para este día.' : 'Pulsa ＋ para crear la primera opción.'}</p>`}
-    </div>`;
-}
-function renderDietTab() {
-  const box = $('#diet-root');
-  if (!box) return;
-  const pc = profileCalc(), d = curDiet();
-  if (!d) { box.innerHTML = dietHeadHTML(pc) + dietWelcomeHTML(); return; }
-  const tot = Nutri.dayMacros(selectedOptions(d));
-  box.innerHTML = dietHeadHTML(pc) + doneCardHTML(d) + (window.WaterUI?.html() ?? '')
-    + `<div class="diet-bar"><button class="diet-pick" data-dt="pick-diet"><span>${esc(d.name)}</span>${downIcon}</button><button class="icon-btn" data-dt="diet-menu" aria-label="Opciones de la dieta">${dotsIcon}</button></div>`
-    + dayTotalHTML(tot, pc) + theoryCardHTML(tot.kcal, pc) + adjustCardHTML(pc)
-    + d.meals.map(m => mealCardHTML(d, m)).join('')
-    + `<button class="btn btn-secondary btn-block" data-dt="shopping">🛒 Lista de la compra</button>
-    <button class="btn btn-ghost btn-block" data-dt="edit-meals">Editar comidas</button>
-    <p class="fine center">Datos nutricionales: USDA SR28 (dominio público) y tus alimentos.</p>`;
-}
+/* Lo que se ve en la pestaña y sus páginas: diet-tab.js */
 /* ----- Dieta cumplida, peso teórico y gasto real ----- */
 let logDate = todayISO();
 const dietKcalNow = () => { const d = curDiet(); return d ? Nutri.dayMacros(selectedOptions(d)).kcal : 0; };
@@ -267,30 +213,6 @@ const recentLogs = (days = 28) => {
   const t = isoToIdx(todayISO());
   return Object.entries(Dt.log).map(([date, l]) => ({ ...l, date, x: isoToIdx(date) })).filter(l => l.x > t - days && l.x <= t);
 };
-function doneCardHTML() {
-  const today = todayISO();
-  if (logDate > today) logDate = today;
-  const cur = Dt.log[logDate];
-  const t = isoToIdx(today);
-  const strip = Array.from({ length: 7 }, (_, i) => {
-    const iso = idxToISO(t - 6 + i), l = Dt.log[iso];
-    return `<button class="wday${iso === logDate ? ' sel' : ''}${l ? (l.ok ? ' ok' : ' no') : ''}" data-logday="${iso}"><small>${fmtD(F.wd, iso).slice(0, 2)}</small><b>${l ? (l.ok ? '✓' : '✗') : '·'}</b></button>`;
-  }).join('');
-  const a = Nutri.adherence(recentLogs());
-  return `<div class="card done-card">
-    <div class="done-head">
-      <div><h2>Dieta cumplida <button class="info-btn" data-info="get" aria-label="Cómo se calcula tu gasto real">i</button></h2><span class="sub">${logDate === today ? 'Hoy' : cap(fmtD(F.wdDayMon, logDate))}</span></div>
-      <div class="done-btns">
-        <button class="sq sq-ok${cur && cur.ok ? ' on' : ''}" data-dt="done-ok" aria-label="Sí, cumplida">✓</button>
-        <button class="sq sq-no${cur && !cur.ok ? ' on' : ''}" data-dt="done-no" aria-label="No cumplida">✗</button>
-      </div>
-    </div>
-    ${cur && !cur.ok ? `<p class="done-extra">${cur.extra ? `${cur.extra > 0 ? '+' : '−'}${fK(Math.abs(cur.extra))} kcal extra estimadas` : 'Sin calorías extra apuntadas'} · <button class="link" style="padding:0" data-dt="done-extra">cambiar</button></p>` : ''}
-    <button class="btn btn-ghost btn-small cheat-meal" data-dt="cheat-meal">🍰 Comida trampa · ${fK(commonExtraCalories())} kcal</button>
-    <div class="wstrip">${strip}</div>${window.DietWeekUI?.html() ?? ''}
-    <p class="fine" style="margin:8px 0 0">${a.marked ? `Últimas 4 semanas: cumplida <b>${a.ok}</b> de ${a.marked} días marcados (${fK(a.pct)} %).` : 'Marca cada día si has seguido la dieta. Toca un día de la semana para marcar uno anterior.'}</p>
-  </div>`;
-}
 function theoryCardHTML(dietKcal, pc) {
   const wk = Nutri.weeklyChangeKg(dietKcal, pc.get);
   if (wk == null) return '';
@@ -325,7 +247,7 @@ function adjustCardHTML(pc) {
     }[r.reason];
     body = `<div class="sub" style="margin-top:4px">${why}</div>`;
   }
-  return `<div class="card theory-card"><div class="label">Tu gasto real estimado</div>${body}
+  return `<div class="card theory-card"><div class="label">Tu gasto real estimado <button class="info-btn" data-info="get" aria-label="Cómo se calcula tu gasto real">i</button></div>${body}
     ${S.getOverride > 0 ? '<button class="link" style="padding:8px 0 0" data-dt="formula">Volver a la fórmula</button>' : ''}</div>`;
 }
 // Línea para la pestaña Peso: fecha teórica del objetivo siguiendo la dieta.
@@ -408,7 +330,7 @@ async function dietRemove(d) {
   toast('Dieta borrada', { action: 'Deshacer', ms: 6000, onAction: async () => { Dt.diets.push(d); S.dietId = d.id; await saveDiet(d); await saveSettings(); dietDerive(); dietRenderAll(); } });
 }
 async function dietMenu(d) {
-  const v = await actionSheet(d.name, [{ label: 'Renombrar', value: 'ren' }, { label: 'Duplicar', value: 'dup' }, { label: 'Editar comidas', value: 'meals' }, { label: 'Borrar dieta', value: 'del', danger: true }]);
+  const v = await actionSheet(d.name, [{ label: 'Editar comidas', sub: 'Añadir, quitar, ordenar o cambiar el nombre', value: 'meals' }, { label: 'Renombrar', value: 'ren' }, { label: 'Duplicar', value: 'dup' }, { label: 'Borrar dieta', value: 'del', danger: true }]);
   if (v === 'ren') {
     const name = await promptText('Renombrar dieta', d.name);
     if (name && name.trim()) { d.name = name.trim(); await saveDiet(d); dietRenderAll(); }
@@ -419,18 +341,21 @@ async function dietMenu(d) {
   } else if (v === 'meals') editMeals(d);
   else if (v === 'del') await dietRemove(d);
 }
-// «Dieta cumplida», «No cumplida», calorías extra y comida trampa del día elegido.
+// ✓ y ✗ del día elegido. Con ✗ se pregunta cuánto te has pasado: una comida trampa (lo que más repites) u otra cantidad.
 async function dietDone(act) {
   const cur = Dt.log[logDate];
   const kcal = Math.round(dietKcalNow());
-  if (!kcal) return toast('Primero añade ingredientes a las opciones elegidas');
+  if (!kcal) return toast('Primero añade ingredientes a tus comidas');
   if (act === 'done-ok') return setLog(logDate, cur && cur.ok ? null : { ok: true, extra: 0, kcal });
   if (act === 'done-no' && cur && !cur.ok) return setLog(logDate, null);
-  const initialExtra = act === 'cheat-meal' ? commonExtraCalories() : cur && !cur.ok ? cur.extra : 0;
-  const extra = await askExtra(initialExtra);
-  if (extra == null) return;
-  if (act === 'cheat-meal' && extra <= 0) return toast('La comida trampa debe tener calorías extra positivas');
-  setLog(logDate, { ok: false, extra, kcal: cur ? cur.kcal || kcal : kcal });
+  const cheat = commonExtraCalories(), now = cur && !cur.ok ? cur.extra : 0;
+  const v = await actionSheet('¿Cuánto te has pasado?', [
+    { label: `🍰 Comida trampa · ${fK(cheat)} kcal`, value: cheat },
+    { label: 'Otra cantidad', sub: 'Escribe las kcal de más que calcules', value: 'ask' },
+    { label: 'No lo sé', sub: 'Solo marca el día como no cumplido', value: 0 },
+  ]);
+  const extra = v === 'ask' ? await askExtra(now) : v;
+  if (extra != null) setLog(logDate, { ok: false, extra, kcal: cur ? cur.kcal || kcal : kcal });
 }
 // Elegir, añadir o editar la opción de una comida.
 async function dietMealAction(act, b, d, meal) {
@@ -448,8 +373,9 @@ async function dietMealAction(act, b, d, meal) {
     if (o) editOption(d, meal, o);
   }
 }
-const DONE_ACTS = ['done-ok', 'done-no', 'done-extra', 'cheat-meal'];
-$('#tab-dieta').addEventListener('click', async e => {
+const DONE_ACTS = ['done-ok', 'done-no', 'done-extra'];
+// Los botones de la pestaña y de sus páginas (diet-tab.js).
+async function dietClick(e) {
   const ld = e.target.closest('[data-logday]');
   if (ld) { logDate = ld.dataset.logday; renderDietTab(); return; }
   const day = e.target.closest('#day-seg [data-day]');
@@ -466,8 +392,11 @@ $('#tab-dieta').addEventListener('click', async e => {
   if (act === 'use-real') { S.getOverride = +b.dataset.real; await saveSettings(); renderAll(); return toast('Objetivo recalculado con tu gasto real'); }
   if (act === 'formula') { S.getOverride = null; await saveSettings(); renderAll(); return toast('Vuelves a usar la fórmula'); }
   if (act === 'shopping') return DietShopping.open(d);
+  if (act === 'more') return DietTab.openMore();
+  if (meal && act === 'open-meal') return DietTab.openMeal(meal.id);
   if (meal) return dietMealAction(act, b, d, meal);
-});
+}
+$('#tab-dieta').addEventListener('click', dietClick);
 
 /* ================= Editor de comidas ================= */
 function editMeals(d) {

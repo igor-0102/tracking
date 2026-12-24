@@ -177,6 +177,7 @@ const ASSETS = [
   './foods-db.js',
   './foods-usda.js',
   './diet.js',
+  './diet-tab.js',
   './diet-option-editor.js',
   './diet-foods.js',
   './diet-adjustment.js',
