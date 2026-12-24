@@ -187,8 +187,9 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   pasar por la caché del navegador, USDA y Leaflet en gzip, 800 teselas. Relojes: `GymRest.nextTick` dice cuándo toca el
   siguiente repaso (antes, 4 por segundo siempre). Copia automática al salir o cada 3 min y solo si cambia su huella.
   **APK 3.16.0:** de 14,3 a 1,05 MB: `www/` solo lleva `offline.html`, código reducido (`minifyEnabled`) y pantalla de carga
-  dibujada; `copia_datos.xml` manda a Google solo `tracking-auto.json`; `MainActivity.clearOldCache` vacía una vez la caché
-  repetida. `tools/prueba-apk.cjs` prueba cada APK en un Android virtual antes de publicarlo.
+  dibujada; `GoogleBackup.java` manda a Google todo si cabe en 25 MB (sin lo que se vuelve a bajar, `copia_datos.xml`) y, si no,
+  solo `tracking-auto.json`; `MainActivity.clearOldCache` vacía una vez la caché repetida. `tools/prueba-apk.cjs` prueba cada
+  APK en un Android virtual antes de publicarlo.
   La prueba de la app (`tools/smoke*.cjs`) va por grupos en paralelo.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.

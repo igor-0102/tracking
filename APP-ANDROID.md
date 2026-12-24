@@ -8,7 +8,7 @@ La app de Android es un contenedor nativo hecho con [Capacitor](https://capacito
   - La primera vez que se abre hace falta internet. Después funciona sin conexión.
   - Los cambios normales de la app (`index.html`, `app.js`, `gym.js`, `styles.css`) llegan solos: al abrirla aparece «Nueva versión disponible · Actualizar». No hay que reinstalar nada.
   - Solo hay que recompilar el `.apk` si cambia la parte nativa: nombre, icono, permisos o plugins.
-- **Los datos** se guardan dentro de la app (IndexedDB). Además, la app escribe una copia automática (`tracking-auto.json`) en su carpeta privada, que Android incluye en la copia de seguridad de la cuenta de Google. Si la app arranca vacía y encuentra esa copia, ofrece restaurarla.
+- **Los datos** se guardan dentro de la app (IndexedDB). Además, la app escribe una copia automática (`tracking-auto.json`) en su carpeta privada, que Android incluye en la copia de seguridad de la cuenta de Google. Esa copia tiene un tope de 25 MB: si todo cabe, va todo (también las fotos de progreso); si no, va solo la copia automática. Si la app arranca vacía y encuentra esa copia, ofrece restaurarla.
 - **El `.apk` se compila en GitHub**, no en tu ordenador: el flujo `.github/workflows/android.yml` lo genera, lo firma y lo publica en *Releases*.
 
 ## Instalar en el móvil

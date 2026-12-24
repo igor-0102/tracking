@@ -18,7 +18,7 @@
       'La copia automática se hace al salir de la app y solo si algo ha cambiado, no después de cada serie.',
       'Los mapas que ves se guardan con un límite, para que no llenen el móvil.',
       'La app de Android pasa de 14 MB a 1 MB.',
-      'Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba demasiado. Ahora guarda solo tus datos y cabe de sobra.',
+      'Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba demasiado. Ahora se hace siempre: con todo si cabe y, si tienes muchas fotos de progreso, con tus datos sin las fotos.',
       'Arreglado: algunos botones («Calendario», «Logros», «Proteger mis datos»…) salían en gris y parecían apagados.',
       'Para liberar el espacio repetido y arreglar la copia de Google, instala la app de Android 3.16.0 (Ajustes → «Buscar actualizaciones» → «Instalar»). Lo demás llega solo.',
     ] },

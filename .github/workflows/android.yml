@@ -127,9 +127,12 @@ jobs:
         timeout-minutes: 8
         run: |
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          df -h / | tail -1
+          # avdmanager y el emulador tienen que mirar en la misma carpeta (en los ordenadores de GitHub no lo hacen solos).
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGEN" | tr '\r' '\n' | grep -vE '^\[|^ *$' || true
-          "$ANDROID_HOME/emulator/emulator" -version | head -2
+          sudo apt-get install -y -qq libpulse0 > /dev/null
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
 
       - name: Encender el móvil virtual
@@ -140,10 +143,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           nohup "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -cores 4 -memory 4096 > emulador.log 2>&1 &
-          if ! timeout 300 bash -c 'adb wait-for-device && until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'; then
-            cat emulador.log
-            exit 1
-          fi
+          MOVIL=$!
+          for i in $(seq 150); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then echo "Encendido en $((i * 2)) s"; exit 0; fi
+            if ! kill -0 "$MOVIL" 2>/dev/null; then echo '::error::El móvil virtual se ha apagado'; break; fi
+            sleep 2
+          done
+          cat emulador.log
+          exit 1
 
       - name: Probar el APK
         run: node tools/prueba-apk.cjs Tracking.apk publicado.apk "$RUNNER_TEMP/publicada"
@@ -151,9 +158,11 @@ jobs:
       - name: TEMPORAL · capturas en el registro
         if: always()
         run: |
+          [ -d prueba-apk ] || exit 0
           sudo apt-get install -y -qq imagemagick > /dev/null
           cd prueba-apk && montage *.png -resize 300x -geometry +8+8 -tile 6x -background gray todo.jpg && convert todo.jpg -quality 62 todo.jpg && ls -la
           echo "=== capturas"; base64 -w 3000 todo.jpg; echo "=== fin capturas"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
