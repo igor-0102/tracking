@@ -12,7 +12,7 @@
     { version: '3.16.0', date: '2026-12-24', items: [
       'La app abre antes y gasta menos memoria: solo prepara la pantalla que estás mirando.',
       'Guardar un peso o marcar una serie responde antes, también con años de datos.',
-      'Ocupa menos de la mitad: la app y las fotos de ejercicios se guardaban dos veces.',
+      'Ocupa mucho menos: con la app de Android 3.16.0, de 77 a 17 MB en las pruebas. Antes, la app y las fotos de ejercicios se guardaban dos veces.',
       'Tus carreras ocupan unas 5 veces menos y las fotos de ejercicios, la mitad, con la misma calidad.',
       'Gasta menos batería: los relojes y las animaciones se paran cuando no hacen falta.',
       'La copia automática se hace al salir de la app y solo si algo ha cambiado.',

@@ -180,7 +180,7 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   las series raras (calentamiento, tiempo, distancia) está deducido: lo que no se entiende se avisa y queda en las notas.
 - 3.16.0 (pedido del usuario: «que me optimices la app, que consuma menos recursos, que sea más rápida, que ocupe menos
   espacio»). Medido con 3 años de datos inventados y el procesador frenado 4 veces: abrir 941 → 429 ms, memoria 26 → 5 MB,
-  guardar un peso 106 → 21 ms, disco 40,7 → 15,2 MB, copia automática 8,7 → 2,0 MB.
+  guardar un peso 106 → 21 ms, disco 40,7 → 15,2 MB, copia automática 8,7 → 2,0 MB. En el Android virtual, de la 3.14.0 a la 3.16.0 (APK incluido): 77 → 17 MB.
   `paint.js` pinta solo la pantalla visible (lo escondido queda apuntado y se pinta al enseñarlo). `track-pack.js`: puntos y
   series de las carreras en texto (diferencias en base 64); `TracksStore` convierte las antiguas de 10 en 10. `sw.js`:
   `app-junto.js` con todos los scripts (los sueltos se cortan de ahí; si falla, la página vuelve con `?sueltos`), descargas sin
