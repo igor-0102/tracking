@@ -64,7 +64,7 @@ window.Home = (() => {
     const today = st.today != null ? st.today : (S.stepsLog || {})[todayISO()] || 0, v = Steps.gauge(today, goal());
     const wk = Steps.walk(v.count, body());
     el.innerHTML = `<button class="card steps-card" data-home-steps aria-label="Pasos de hoy: ${nf(v.count)}, unas ${nf(wk.kcal)} kcal. Ver detalle">${gaugeSVG(v)}
-      <small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados</small><small class="gauge-walk gauge-pace" id="home-pace"></small></button>`;
+      ${v.count ? `<small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km andados</small>` : ''}<small class="gauge-walk gauge-pace" id="home-pace"></small></button>`;
     window.StepsInsightsUI?.pace(el.querySelector('#home-pace'), v.count);
     window.StepsBadgesUI?.check();
     const needle = el.querySelector('.gauge-needle');

@@ -34,7 +34,7 @@ window.GymHistory = (() => {
     return `<div class="card"><div class="card-head"><h2>Últimas 12 semanas</h2></div>
       <div class="seg seg-small seg-block" id="stat-seg">${METRICS.map(([k, l]) => `<button data-st="${k}" class="${k === metric ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="bars">${list.map(x => `<div class="bar-col"><small>${x[metric] ? valueText(metric, x[metric]) : ''}</small><div class="bar" style="height:${(x[metric] / max * 100).toFixed(1)}%"></div><span>${new Date(x.t).getDate()}/${new Date(x.t).getMonth() + 1}</span></div>`).join('')}</div>
-      <p class="fine center">Esta semana: <b>${now.count}</b> ${now.count === 1 ? 'entreno' : 'entrenos'} · ${GymUnits.formatWeight(now.vol)} ${GymUnits.unitFor('weight')}</p></div>`;
+      <p class="fine center">Esta semana: <b>${now.count}</b> ${now.count === 1 ? 'entreno' : 'entrenos'} · ${GymUnits.formatVolume(now.vol)} ${GymUnits.unitFor('weight')}</p></div>`;
   }
   function openStats() {
     const pg = Nav.page({ title: 'Estadísticas de entreno', body: () => chartHTML() + muscleHTML() });

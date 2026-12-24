@@ -121,7 +121,7 @@ function workoutPRs(w) {
     for (const s of workSets(ex.sets)) { kg = Math.max(kg, s.kg || 0); e1 = Math.max(e1, e1rm(s.kg, s.reps)); vol = Math.max(vol, setVol(s)); }
     if (kg > prev.kg && prev.kg > 0) out.push({ exId: ex.exId, label: 'Peso máximo', value: `${GymUnits.formatWeight(kg)} ${GymUnits.unitFor('weight')}` });
     if (e1 > prev.e1 + 0.01 && prev.e1 > 0) out.push({ exId: ex.exId, label: '1RM estimado', value: `${GymUnits.formatWeight(Math.round(e1 * 10) / 10)} ${GymUnits.unitFor('weight')}` });
-    else if (vol > prev.vol && prev.vol > 0) out.push({ exId: ex.exId, label: 'Mejor serie (volumen)', value: `${GymUnits.formatWeight(vol)} ${GymUnits.unitFor('weight')}` });
+    else if (vol > prev.vol && prev.vol > 0) out.push({ exId: ex.exId, label: 'Mejor serie (volumen)', value: `${GymUnits.formatVolume(vol)} ${GymUnits.unitFor('weight')}` });
   }
   return out;
 }
@@ -422,7 +422,7 @@ function renderDetail(id) {
     <div class="page-body">
       <div class="stats">
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatWeight(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
+        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatVolume(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
         <div class="card stat"><div class="label">Récords</div><div class="val">${prs.length ? '🏆 ' + prs.length : '—'}</div></div>
       </div>${window.HealthNote?.detailHTML(w) || ''}
       ${w.exercises.map(e => `<div class="card ex-detail">

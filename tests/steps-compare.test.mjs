@@ -18,6 +18,7 @@ test('week: de lunes a hoy contra los mismos días de la semana pasada', () => {
   assert.equal(w.prev, 27999);                            // L 8000 + M 10000 + X 9999
   assert.equal(w.pct, 22);                                // % solo con días completos (L+M): 22000 contra 18000
   assert.equal(w.done, 2);
+  assert.deepEqual([w.doneCur, w.donePrev], [22000, 18000]);   // las mismas cifras que da el %
   assert.equal(w.days.length, 7);
   assert.equal(w.days[2].cur, 0);                         // miércoles sin datos y ya llegado: 0
   assert.equal(w.days[3].cur, null);                      // jueves aún no ha llegado

@@ -63,6 +63,8 @@
 /* Ajustes: los botones de valor («20 kg», «1:30») nunca se parten y los selectores caben en 360 px. */
 .pill-btn { white-space: nowrap; flex: none; }
 .field > .seg { flex: none; max-width: 62%; }
+.field-stack { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 12px 0; }
+.field-stack > .seg { max-width: none; }
 @media (max-width: 380px) {
   .field > .seg-small button { padding: 0 7px; font-size: 12.5px; }
   .field > span:first-child { min-width: 0; }
@@ -76,7 +78,7 @@
 @media (max-width: 380px) { #run-type button { font-size: 12px; } }
 
 /* C64 · «Mejor día» tocable en la página de pasos: tarjeta-botón del mismo aspecto que las demás. */
-.stat-btn { display: block; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stat-btn { display: flex; flex-direction: column; width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .stat-btn:active { transform: scale(.98); }
 
 /* C65 · Vista «Año» de pasos: los meses que aún no han llegado, atenuados y sin tocar. */
@@ -255,6 +257,7 @@
 .more-box > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
 .more-box[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 .more-box .fine { padding: 4px 16px; margin: 0; }
+.card > .more-box > summary { padding: 0; }   /* dentro de una tarjeta, al mismo borde que su texto */
 .photos-save { display: block; margin: 0 auto; }
 /* Selectores pequeños: cada botón mide lo que su texto («Semanas» y «Temporizador» tocaban los bordes). */
 .seg-small button { flex: 1 1 auto; }

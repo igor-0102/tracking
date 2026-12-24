@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 const source = await readFile(new URL('../gym-units.js', import.meta.url), 'utf8');
 const context = vm.createContext({ window: {}, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener() {} }, S: {}, fmtN: n => String(Math.round(n * 100) / 100),
-  exById: new Map([['run', { name: 'Correr', muscle: 'Cardio' }], ['press', { name: 'Press de banca', muscle: 'Pecho' }]]), saveSettings() {}, gymRenderAll() {}, toast() {} });
+  exById: new Map([['run', { name: 'Correr', muscle: 'Cardio' }], ['press', { name: 'Press de banca', muscle: 'Pecho' }]]), saveSettings() {}, gymRenderAll() {}, toast() {}, fmtInt: n => Math.round(n).toLocaleString('es-ES') });
 vm.runInContext(source, context);
 const { GymUnits } = context.window;
 
@@ -15,6 +15,14 @@ test('kg y lb convierten sin cambiar la unidad canónica y redondean sugerencias
   assert.ok(Math.abs(GymUnits.parseWeight('77,16') - 35) < 0.01);
   assert.equal(GymUnits.formatSuggestion(35), '77');
   assert.ok(Math.abs(GymUnits.suggestionKg(35) * 2.2046226218 - 77) < 0.001);
+});
+
+test('el volumen va sin decimales y con punto en los miles', () => {
+  context.S.gymWeightUnit = 'kg';
+  assert.equal(GymUnits.formatVolume(11035.4), '11.035');
+  assert.equal(GymUnits.formatVolume(0), '0');
+  context.S.gymWeightUnit = 'lb';
+  assert.equal(GymUnits.formatVolume(10000), '22.046');
 });
 
 test('no borra cargas de tres decimales ni acepta repeticiones decimales', () => {

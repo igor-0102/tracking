@@ -119,13 +119,13 @@ function renderProfileSettings() {
   const cfg = S.dietGoal[day];
   const t = Nutri.goalTargets({ tdee: pc.get, pct: cfg.pct, kg: pc.kg, protGkg: cfg.prot, fatGkg: cfg.fat });
   g.innerHTML = `
-    <div class="seg seg-block" id="goal-type">${Nutri.GOAL_TYPES.map(x => `<button data-gt="${x.id}" class="${S.goalType === x.id ? 'on' : ''}">${x.label}</button>`).join('')}</div>
+    <div class="seg seg-small seg-block" id="goal-type">${Nutri.GOAL_TYPES.map(x => `<button data-gt="${x.id}" class="${S.goalType === x.id ? 'on' : ''}">${x.label}</button>`).join('')}</div>
     <div class="seg seg-small seg-block" id="goal-day" style="margin-top:10px"><button data-gd="train" class="${day === 'train' ? 'on' : ''}">Día de entreno</button><button data-gd="rest" class="${day === 'rest' ? 'on' : ''}">Día de descanso</button></div>
     <label class="field"><span>Ajuste sobre el GET</span><span class="input-unit"><input data-goal="pct" type="text" inputmode="text" value="${String(cfg.pct).replace('.', ',')}"><em>%</em></span></label>
     <label class="field"><span>Proteína</span><span class="input-unit"><input data-goal="prot" type="text" inputmode="decimal" value="${String(cfg.prot).replace('.', ',')}"><em>g/kg</em></span></label>
     <label class="field"><span>Grasa</span><span class="input-unit"><input data-goal="fat" type="text" inputmode="decimal" value="${String(cfg.fat).replace('.', ',')}"><em>g/kg</em></span></label>
     <div class="pf-result">${t
-      ? `<div><span class="label">Objetivo · ${day === 'train' ? 'entreno' : 'descanso'}</span><b>${fK(t.kcal)} kcal</b></div><div><span class="label">Proteína · Carbohidratos · Grasa</span><b>${fK(t.p)} · ${fK(t.c)} · ${fK(t.f)} g</b></div>${t.over ? '<p class="fine bad">La proteína y la grasa ya superan las calorías del objetivo: baja los g/kg o sube el ajuste.</p>' : ''}`
+      ? `<div><span class="label">Objetivo · ${day === 'train' ? 'entreno' : 'descanso'}</span><b>${fK(t.kcal)} kcal</b></div><p class="sub">${fK(t.p)} g de proteína, ${fK(t.c)} g de carbohidratos y ${fK(t.f)} g de grasa</p>${t.over ? '<p class="fine bad">La proteína y la grasa ya superan las calorías del objetivo: baja los g/kg o sube el ajuste.</p>' : ''}`
       : '<p class="fine">Completa el perfil para ver tu objetivo.</p>'}</div>`;
 }
 let goalEditDay = 'train';

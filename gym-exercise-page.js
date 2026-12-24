@@ -15,7 +15,7 @@ function exStatsHTML(id, ss) {
   return `<div class="stats stats-2">
       <div class="card stat"><div class="label">Peso máximo</div><div class="val">${GymUnits.formatWeight(b.kg)} ${u}</div></div>
       <div class="card stat"><div class="label">1RM estimado</div><div class="val">${GymUnits.formatWeight(Math.round(b.e1 * 10) / 10)} ${u}</div><div class="sub">${bestE1 ? esc(fmtSet(bestE1)) : ''}</div></div>
-      <div class="card stat"><div class="label">Mejor serie</div><div class="val">${GymUnits.formatWeight(b.vol)} ${u}</div><div class="sub">volumen (${u} × reps)</div></div>
+      <div class="card stat"><div class="label">Mejor serie</div><div class="val">${GymUnits.formatVolume(b.vol)} ${u}</div><div class="sub">volumen (${u} × reps)</div></div>
       <div class="card stat"><div class="label">Máx. reps</div><div class="val">${b.reps}</div><div class="sub">${maxReps ? esc(fmtSet(maxReps)) : ''}</div></div>
     </div>`;
 }
@@ -28,7 +28,7 @@ function exSessionHTML({ w, ex }) {
       s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${u}` : ''}</small></div>`).join('')}</div>`;
 }
 function exHistoryHTML(id, ss) {
-  return `<h3 class="section-title">Historial</h3>${ss.slice(0, EX_FIRST).map(exSessionHTML).join('')}
+  return `${ss.slice(0, EX_FIRST).map(exSessionHTML).join('')}
     ${ss.length > EX_FIRST ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="${EX_FIRST}">Ver más sesiones (${ss.length - EX_FIRST})</button>` : ''}`;
 }
 function exShowMore(button) {
@@ -55,8 +55,8 @@ function exPageHTML(ex, ss, metric, range) {
       <button class="icon-btn" data-x="menu">${dotsIcon}</button>
     </div>
     <div class="page-body">${muscleGuessHTML(ex)}
-      ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}${window.GymRoutinePage?.exerciseAnalysisHTML(id) || ''}
-      ${ss.length ? `${exStatsHTML(id, ss)}${exChartHTML(metric, range)}${exHistoryHTML(id, ss)}` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
+      ${typeof exerciseGuideHTML === 'function' ? exerciseGuideHTML(ex, true) : ''}
+      ${ss.length ? `${exStatsHTML(id, ss)}${exChartHTML(metric, range)}${window.GymRoutinePage?.exerciseAnalysisHTML(id) || ''}${exHistoryHTML(id, ss)}` : '<p class="fine center" style="margin-top:30px">Aún no has hecho este ejercicio.</p>'}
       <div style="height:40px"></div>
     </div>`;
 }

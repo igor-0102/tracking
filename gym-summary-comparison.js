@@ -1,4 +1,4 @@
-/* Completa el resumen al terminar con la sesión comparable más reciente. */
+/* Compara un entreno con la sesión parecida más reciente (página de la rutina). */
 'use strict';
 
 (() => {
@@ -26,15 +26,13 @@
       durationDelta: (workout.end - workout.start) - (previous.end - previous.start) };
   }
 
-  function comparisonCard(result) {
-    if (!result) return null;
-    const card = document.createElement('div');
-    card.className = 'card summary-comparison';
-    const delta = value => `${value > 0 ? '+' : ''}${Math.round(value).toLocaleString('es-ES')}`;
-    const unit = 'kg', volumeDelta = result.volumeDelta;
-    card.innerHTML = `<div class="label">Comparación con «${esc(result.previous.title || 'Entreno anterior')}»</div><p>Volumen ${delta(volumeDelta)} ${unit} · Series ${delta(result.setDelta)} · Duración ${delta(result.durationDelta / 60000)} min</p>`;
-    return card;
+  // «350 kg más, 7 min menos que la vez anterior». Lo que no cambia no se dice; '' si no hay con qué comparar.
+  function comparisonText(result, weight = kg => `${Math.round(kg)} kg`) {
+    if (!result) return '';
+    const says = (delta, text) => (delta ? `${text(Math.abs(delta))} ${delta > 0 ? 'más' : 'menos'}` : '');
+    const parts = [says(Math.round(result.volumeDelta), weight), says(result.setDelta, n => `${n} ${n === 1 ? 'serie' : 'series'}`), says(Math.round(result.durationDelta / 60000), n => `${n} min`)].filter(Boolean);
+    return parts.length ? `${parts.join(', ')} que la vez anterior` : 'Igual que la vez anterior';
   }
 
-  window.GymSummaryComparison = Object.freeze({ volume, setCount, sameExercises, comparison, comparisonCard });
+  window.GymSummaryComparison = Object.freeze({ volume, setCount, sameExercises, comparison, comparisonText });
 })();

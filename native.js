@@ -15,6 +15,15 @@ function whenReady(fn) {
   if (dbReady) fn(); else setTimeout(() => whenReady(fn), 250);
 }
 
+/* ================= Barras del móvil ================= */
+// v3.17.0 · La hora y los iconos de arriba (y los botones de abajo), según el tema de la app: en oscuro, blancos. Android
+// los elegía por el tema del móvil y, si no era el mismo, casi no se veían.
+function syncBars() {
+  if (hasPlugin('SystemBars')) callNative('SystemBars', 'setStyle', { style: document.documentElement.dataset.theme === 'light' ? 'LIGHT' : 'DARK' });
+}
+new MutationObserver(syncBars).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncBars();
+
 /* ================= Notificación del entreno ================= */
 function workoutTarget() {
   const a = G.active;

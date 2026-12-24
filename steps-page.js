@@ -1,14 +1,15 @@
 /* Tracking · página de pasos (v3.6.0): se abre tocando el velocímetro de Inicio.
    Velocímetro de hoy, barras de los últimos 7 o 30 días con la línea del objetivo, resumen y cambiar el objetivo.
    v3.7.0: km y kcal aproximados (C40), calendario (C39, steps-calendar-ui.js), Excel (C44, steps-xlsx.js) y
-   pasos por horas de un día (steps-day-ui.js; tocar una barra elige el día). */
+   pasos por horas de un día (steps-day-ui.js; tocar una barra elige el día).
+   v3.17.0: la semana contra la pasada, las medias, la racha y los pasos con el peso están en «Ver más datos» (openMore). */
 'use strict';
 
 window.StepsPage = (() => {
   const nf = n => Steps.fmt(n);
   const goal = () => Steps.goalOf(S.stepsGoal);
   const GOALS = [5000, 6000, 7500, 8000, 10000, 12000, 15000, 20000];
-  let range = 7, day = null, repaint = null;
+  let range = 7, day = null, repaint = null, more = null;  // more: la página «Más datos», si está abierta
 
   function barsSVG(days, g) {
     const W = 320, H = 130, top = 10, base = H - 18, max = Math.max(g, ...days.map(d => d.count)) * 1.08, bw = W / days.length;
@@ -28,7 +29,7 @@ window.StepsPage = (() => {
     const g = goal();
     return `<div class="card"><div class="card-head"><h2>Pasos por día</h2><div class="seg seg-small" data-st-range>
         <button data-r="7" class="${range === 7 ? 'on' : ''}">Semana</button><button data-r="30" class="${range === 30 ? 'on' : ''}">Mes</button></div></div>
-        ${barsSVG(Steps.lastDays(S.stepsLog || {}, todayISO(), range), g)}<p class="fine">La línea es tu objetivo. En verde, los días que lo cumpliste.</p></div>`;
+        ${barsSVG(Steps.lastDays(S.stepsLog || {}, todayISO(), range), g)}<p class="fine">En verde, los días que cumpliste. Toca uno para verlo por horas.</p></div>`;
   }
 
   // Tarjetas de medias, racha y mejor día (C62: de cuántos días es la media; C63: mejor racha; C64: mejor día tocable).
@@ -41,18 +42,19 @@ window.StepsPage = (() => {
   }
 
   function bodyHTML() {
-    const log = S.stepsLog || {}, today = todayISO(), g = goal(), st = Steps.stats(log, today, g);
-    const now = HealthUI.steps().today ?? log[today] ?? 0;
-    const box = (label, val, sub = '') => `<div class="card stat"><div class="label">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
-    const wk = Steps.walk(now, Home.body());
-    return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}<small class="gauge-walk">≈ ${Steps.fmtKm(wk.km)} km · ${nf(wk.kcal)} kcal · aproximado (zancada ${String(wk.stride).replace('.', ',')} m)</small></div>
+    const g = goal(), now = HealthUI.steps().today ?? (S.stepsLog || {})[todayISO()] ?? 0;
+    return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}${now ? `<small class="gauge-walk">≈ ${Steps.fmtKm(Steps.walk(now, Home.body()).km)} km andados</small>` : ''}</div>
       <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-badges>🏅 Logros</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
-      <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-week"></div>
-      <div id="st-bars">${barsCardHTML()}</div>
-      <div class="stats stats-2">${statsHTML(st, log, g, box)}</div>
-      <div id="st-weight"></div>
-      <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
-      <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
+      <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-bars">${barsCardHTML()}</div>
+      <div class="card list-wrap">${Nav.row('data-st-goal', 'Objetivo diario', `${nf(g)} pasos`)}</div>
+      ${Nav.more('data-st-more', 'Tu semana, medias, racha, y pasos con tu peso')}`;
+  }
+  function moreHTML() {
+    const log = S.stepsLog || {}, g = goal(), st = Steps.stats(log, todayISO(), g), stride = String(Steps.walk(1, Home.body()).stride).replace('.', ',');
+    const box = (label, val, sub = '') => `<div class="card stat"><div class="label">${label}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
+    return `${StepsInsightsUI.weekHTML()}<div class="stats stats-2">${statsHTML(st, log, g, box)}</div>${StepsInsightsUI.weightHTML()}
+      <p class="fine center">${st.days ? `Tienes ${nf(st.days)} días guardados. ` : ''}Los km y las kcal son aproximados (zancada de ${stride} m).</p>
+      ${HealthUI.steps().available ? '<p class="fine center">¿Faltan años? <button class="link-btn" data-goto="ajustes:health">Tráelos de Health Connect</button></p>' : ''}`;
   }
 
   async function pickGoal() {
@@ -105,8 +107,7 @@ window.StepsPage = (() => {
       if (e.target.closest('[data-st-cal]')) return StepsCalendarUI.open();
       if (e.target.closest('[data-st-xlsx]')) return exportExcel();
       if (e.target.closest('[data-st-badges]')) return StepsBadgesUI.open();
-      const top = e.target.closest('[data-st-best]');
-      if (top) { openDay(top.dataset.stBest); return page.el.querySelector('#st-day')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      if (e.target.closest('[data-st-more]')) return openMore();
       const pick = e.target.closest('[data-st-pick], [data-st-day]');
       if (pick) { day = pick.dataset.stPick || todayISO(); return paintPart(page.el, true); }
       const r = e.target.closest('[data-st-range] [data-r]');
@@ -115,15 +116,22 @@ window.StepsPage = (() => {
     });
   }
 
+  function openMore() {
+    more = Nav.page({ title: 'Más datos de tus pasos', body: moreHTML });
+    more.onClose = () => { more = null; };
+    more.el.addEventListener('click', e => { const b = e.target.closest('[data-st-best]'); if (b) { popLayer(); openDay(b.dataset.stBest); } });
+  }
+
   /* C52 · Elegir un día desde el calendario: la página de pasos (abierta debajo) enseña ese día por horas. */
   function openDay(date) {
     if (!repaint) open();
     day = date;
     repaint();
+    document.querySelector('.page #st-day')?.scrollIntoView({ block: 'start' });
   }
 
   /* v3.9.0 · Repinta la página si está abierta (al llegar los pasos de hoy). */
-  const refresh = () => { if (repaint) repaint(); };
+  const refresh = () => { if (repaint) repaint(); if (more) more.draw(); };
 
-  return { open, openDay, pickGoal, refresh, exportExcel };
+  return { open, openDay, openMore, pickGoal, refresh, exportExcel };
 })();

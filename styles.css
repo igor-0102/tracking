@@ -847,8 +847,8 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .dashboard-latest h2 { margin: 3px 0; overflow-wrap: anywhere; font-size: 18px; }
 .dashboard-latest .card-head { align-items: center; min-width: 0; }
 .dashboard-latest .card-head > div { min-width: 0; overflow-wrap: anywhere; }
-.dashboard-latest .stats { margin-top: 12px; }
-.dashboard-latest .summary-comparison { margin-top: 12px; overflow-wrap: anywhere; }
+.dashboard-latest .card-head { margin: 0; }
+.dashboard-latest .sub { margin: 6px 0 0; }
 .exercise-analysis { min-width: 0; padding: 14px; }
 .exercise-analysis h3 { margin: 0; font-size: 16px; }
 .exercise-analysis .stats { margin: 8px 0; }
@@ -971,7 +971,7 @@ button.pr-row:last-child { border-bottom: 0; }
 .rec-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--accent); }
 .rec-dot.kg { background: #f4a23b; }
 .plateau-card { border: 1px solid rgba(244, 162, 59, .45); }
-.plateau-tips { margin: 6px 0 0; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+.plateau-tips { margin: 0 0 6px; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
 .plateau-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #f4a23b; margin-left: 6px; vertical-align: middle; }
 /* Rutinas de ejemplo (C34) */
 .tpl-card { display: grid; gap: 4px; width: 100%; text-align: left; color: inherit; font: inherit; border: 0; cursor: pointer; }
@@ -999,8 +999,7 @@ button.pr-row:last-child { border-bottom: 0; }
 .ex-thumb { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: #fff; vertical-align: middle; }
 .ex-thumb img { width: 44px; height: 44px; object-fit: cover; display: block; }
 .ex-ini { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 800; font-size: 20px; color: var(--mc, var(--muted)); background: color-mix(in srgb, var(--mc, #8b93a7) 22%, var(--surface)); }
-.ex-name { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ex-detail .ex-name small { flex-basis: 100%; padding-left: 54px; margin-top: -8px; }
+.ex-name { display: inline-flex; align-items: center; gap: 10px; }
 .hist-row .ex-thumb { margin-right: 10px; }
 .muscle-exercise-row.has-thumb { flex-direction: row; align-items: center; gap: 12px; }
 .muscle-exercise-row.has-thumb > span:last-child { display: flex; flex-direction: column; gap: 3px; }

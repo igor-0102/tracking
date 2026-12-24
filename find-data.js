@@ -26,6 +26,7 @@ const FIND_DATA = Object.freeze([
 
   /* ---------- Pasos ---------- */
   { t: 'Pasos', w: 'Inicio › Pasos de hoy', go: 'inicio', open: 'StepsPage.open', top: true, k: 'andar caminar podómetro kilómetros horas semana día' },
+  { t: 'Más datos de tus pasos', w: 'Inicio › Pasos de hoy › Ver más datos', go: 'inicio', open: 'StepsPage.openMore', k: 'media racha mejor día récord semana pasada comparar pasos y peso' },
   { t: 'Objetivo de pasos', w: 'Inicio › Pasos de hoy', go: 'inicio', open: 'StepsPage.pickGoal', k: 'meta diaria andar caminar' },
   { t: 'Calendario de pasos', w: 'Inicio › Pasos de hoy', go: 'inicio', open: 'StepsCalendarUI.open', k: 'mes año días andar' },
   { t: 'Logros de pasos', w: 'Inicio › Pasos de hoy', go: 'inicio', open: 'StepsBadgesUI.open', k: 'insignias medallas racha récord' },

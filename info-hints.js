@@ -41,13 +41,11 @@
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.parentElement.closest(SKIP)) continue;
-      const found = firstMatch(node.nodeValue, screen);
+      const found = firstMatch(node.nodeValue, screen);   // la palabra que se explica puede ir en medio
       if (!found) continue;
-      let end = found.match.index + found.match[0].length;
-      if (node.nodeValue[end] === ')') end += 1;
-      // C47 · la palabra y la «i» van juntas en un span sin salto de línea (la «i» no se queda sola abajo).
-      const word = node.splitText(found.match.index);
-      word.splitText(end - found.match.index);
+      // C47 · la «i» va pegada a la última palabra, en un span sin salto de línea (así no se queda sola abajo).
+      const text = node.nodeValue.trimEnd(), word = node.splitText(text.search(/\S+$/));
+      word.splitText(text.length - text.search(/\S+$/));
       const glue = Object.assign(document.createElement('span'), { className: 'hint-glue' });
       word.replaceWith(glue);
       glue.append(word, hintButton(found.rule.id, found.rule.hint));
