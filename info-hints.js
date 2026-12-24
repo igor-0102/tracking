@@ -22,7 +22,12 @@
     return button;
   }
 
+  // Primero todas las palabras a la vez: casi ningún texto lleva ninguna y así no se busca una a una (v3.16.0).
+  const anyOf = (list, flags) => new RegExp(`(?<![\\p{L}\\d])(?:${list.map(rule => rule.hint.pattern).join('|')})(?![\\p{L}\\d])`, flags);
+  const ANY = [anyOf(RULES.filter(r => isAcronym(r.hint.label)), 'u'), anyOf(RULES.filter(r => !isAcronym(r.hint.label)), 'iu')];
+
   function firstMatch(text, screen) {
+    if (!ANY.some(re => re.test(text))) return null;
     for (const rule of RULES) {
       const match = rule.re.exec(text);
       if (match && !screen.querySelector(`.info-hint[data-hint="${rule.id}"]`)) return { rule, match };
@@ -50,7 +55,7 @@
     }
   }
 
-  function decorate() { document.querySelectorAll(SCOPE).forEach(decorateElement); }
+  function decorate(root = document) { root.querySelectorAll(SCOPE).forEach(decorateElement); }
 
   function closeBubble() {
     if (!bubble) return;
@@ -85,15 +90,26 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeBubble(); });
   window.addEventListener('scroll', closeBubble, true);
 
-  let queued = false;
-  const relevant = records => records.some(r => !(r.target.closest && r.target.closest('.rest-bar, [data-clock], .info-bubble')));
+  // Solo se repasa lo que ha cambiado (antes, la página entera en cada cambio).
+  const changed = new Set(), skip = '.rest-bar, [data-clock], .info-bubble';
   const observer = new MutationObserver(records => {
-    if (queued || !relevant(records)) return;
-    queued = true;
+    const queued = changed.size > 0;
+    for (const r of records) {
+      if (!r.addedNodes.length || r.target.closest(skip)) continue;
+      if (r.target !== document.body) changed.add(r.target);
+      else for (const el of r.addedNodes) if (el.nodeType === 1 && !el.matches(skip)) changed.add(el);   // una página o un aviso nuevo
+    }
+    if (queued || !changed.size) return;
     requestAnimationFrame(() => {
-      queued = false;
+      const roots = [...changed];
+      changed.clear();
       observer.disconnect();
-      decorate();
+      for (const el of roots) {
+        if (!el.isConnected || roots.some(o => o !== el && o.contains(el))) continue;
+        const own = el.closest(SCOPE);
+        if (own) decorateElement(own);
+        decorate(el);
+      }
       observer.observe(document.body, { childList: true, subtree: true });
     });
   });

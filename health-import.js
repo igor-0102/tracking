@@ -60,7 +60,7 @@
     const busy = (workouts || []).filter(w => Number.isFinite(w.start)).map(w => ({ start: w.start - SAME_MS, end: (Number.isFinite(w.end) ? w.end : w.start) + SAME_MS }));
     const out = [];
     for (const s of [...(sessions || [])].sort((a, b) => a.start - b.start)) {
-      if (!s || !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.end <= s.start) continue;
+      if (!s || !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.end <= s.start || isLimit(s.aggError)) continue;
       if (takenStarts.some(t => Math.abs(t - s.start) <= SAME_MS) || busy.some(b => overlaps(b, s))) continue;
       const [title, exercise] = PLAIN[s.type] || ['Actividad', 'Otra actividad'];
       const note = ['Health Connect', s.avgHr ? `${Math.round(s.avgHr)} ppm de media` : '', s.kcal ? `${Math.round(s.kcal)} kcal` : ''].filter(Boolean).join(' · ');
@@ -87,5 +87,27 @@
     return parts.length ? parts.join(', ') : 'Nada nuevo';
   }
 
-  return { TYPE_MAP, PLAIN, localDate, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
+  // Desde cuándo se lee. El primer repaso del día mira 30 días atrás, por si el reloj u otra app tardó en mandar algo; los
+  // demás, 2. full = todo el historial. from = donde se cortó la lectura anterior (cutAt).
+  const DAY = 864e5, MONTH = 30 * DAY;
+  function readSince({ last = 0, full = false, from = null } = {}, now = Date.now()) {
+    if (full) return Date.UTC(2010, 0, 1);
+    const since = last && localDate(last) === localDate(now) ? last - 2 * DAY : (last || now) - MONTH;
+    return from ? Math.min(from, since) : since;
+  }
+  // Health Connect corta si se piden muchos datos seguidos: se para y se sigue la próxima vez.
+  const isLimit = error => /quota|rate.?limit/i.test(String((error && error.message) || error));
+  // Un segundo antes de la primera sesión que por eso llegó sin distancia ni pulso, o null.
+  const cutAt = sessions => { const cut = (sessions || []).filter(s => s && isLimit(s.aggError)); return cut.length ? Math.min(...cut.map(s => s.start)) - 1000 : null; };
+  // v3.16.0 · Hasta ahora Android no entendía la fecha y solo daba 30 días: lo que ya se dio por hecho se repite una vez.
+  const redo = (cfg, history) => ({ full: !cfg.dates && !!cfg.fullDone && !!history, fill: !cfg.dates && !!cfg.richDone });
+  // El periodo que sí se leyó entonces, [desde, hasta], o null: al repetirlo se salta, porque lo que falte ahí lo borraste tú.
+  const seenSpan = cfg => (cfg.fullDone < cfg.last ? [cfg.fullDone - MONTH, cfg.last - MONTH] : null);
+  function unseen(r, span) {
+    if (!span) return r;
+    const isNew = t => t < span[0] || t >= span[1];
+    return { ...r, weights: (r.weights || []).filter(w => isNew(w.time)), sessions: (r.sessions || []).filter(s => isNew(s.start)) };
+  }
+
+  return { TYPE_MAP, PLAIN, localDate, readSince, isLimit, cutAt, redo, seenSpan, unseen, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
 });

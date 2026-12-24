@@ -310,7 +310,7 @@ function renderRoutines() {
   const last = G.workouts[0];
   let html = `<div class="gym-actions">
     <button class="btn btn-primary btn-block" data-g="empty">Entrenar sin rutina</button>
-    ${last ? `<button class="btn btn-ghost btn-block" data-g="repeat"><span>Repetir último: <b>${esc(last.title)}</b> · ${fmtWDate(last.start)}</span></button>` : ''}
+    ${last ? `<button class="btn btn-ghost btn-block" data-g="repeat"><span>Repetir último: <b>${esc(last.title)}</b> · ${fmtWDate(last.start)}</span></button>` : ''}${window.HevyTextUI?.buttonHTML() || ''}
   </div>${window.DeloadUI?.html() || ''}
   <div class="card-head" style="margin-top:20px"><h2>Mis rutinas</h2><button class="link" data-g="new">＋ Nueva</button></div>${window.RoutineTemplatesUI?.buttonHTML() || ''}`;
   if (!G.routines.length) html += `<div class="card empty-card"><p>Aún no tienes rutinas. Una rutina guarda tus ejercicios y series para repetirlos con un toque.</p><button class="btn btn-secondary btn-block" data-g="new">Crear rutina</button><button class="btn btn-ghost btn-block" data-action="import-file">Importar CSV de Hevy</button></div>`;

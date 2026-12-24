@@ -45,9 +45,16 @@ android {
     buildTypes {
         release {
             if (hasSigning) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // v3.16.0: fuera el código y los recursos de las librerías que no se usan (ocupa mucho menos instalada).
+            // Cada APK se abre y se prueba en un móvil virtual antes de publicarse (tools/prueba-apk.cjs).
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+    // Textos de las librerías: en español (y en inglés, que es el de por defecto).
+    androidResources {
+        localeFilters += ['es', 'en']
     }
 }
 

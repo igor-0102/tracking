@@ -8,7 +8,7 @@ La app de Android es un contenedor nativo hecho con [Capacitor](https://capacito
   - La primera vez que se abre hace falta internet. Después funciona sin conexión.
   - Los cambios normales de la app (`index.html`, `app.js`, `gym.js`, `styles.css`) llegan solos: al abrirla aparece «Nueva versión disponible · Actualizar». No hay que reinstalar nada.
   - Solo hay que recompilar el `.apk` si cambia la parte nativa: nombre, icono, permisos o plugins.
-- **Los datos** se guardan dentro de la app (IndexedDB). Además, la app escribe una copia automática (`tracking-auto.json`) en su carpeta privada, que Android incluye en la copia de seguridad de la cuenta de Google. Si la app arranca vacía y encuentra esa copia, ofrece restaurarla.
+- **Los datos** se guardan dentro de la app (IndexedDB). Además, la app escribe una copia automática (`tracking-auto.json`) en su carpeta privada, que Android incluye en la copia de seguridad de la cuenta de Google. Esa copia tiene un tope de 25 MB: si todo cabe, va todo (también las fotos de progreso); si no, va solo la copia automática. Si la app arranca vacía y encuentra esa copia, ofrece restaurarla.
 - **El `.apk` se compila en GitHub**, no en tu ordenador: el flujo `.github/workflows/android.yml` lo genera, lo firma y lo publica en *Releases*.
 
 ## Instalar en el móvil
@@ -32,7 +32,7 @@ tracking/
 ├── index.html, styles.css, app.js, gym.js, sw.js, manifest.webmanifest, icons/   ← la app (web)
 ├── capacitor.config.json      ← nombre, identificador y dirección que carga la app
 ├── package.json               ← dependencias de Capacitor y comandos
-├── tools/build-www.mjs        ← copia la web a www/ (carpeta que se empaqueta)
+├── tools/build-www.mjs        ← prepara www/ (lo que se empaqueta: solo el aviso de «Sin conexión»)
 ├── native/offline.html        ← pantalla «Sin conexión» del primer arranque
 ├── android/                   ← proyecto nativo de Android (generado por Capacitor)
 │   ├── app/build.gradle       ← versión y firma (la clave llega por secretos de GitHub)
@@ -71,7 +71,7 @@ En Android Studio, la primera vez: *More Actions → SDK Manager* y marca **Andr
 git clone https://github.com/igor-0102/tracking.git
 cd tracking
 npm install                 # a) instala dependencias
-npm run sync                # copia la web a www/ y la sincroniza con el proyecto Android
+npm run sync                # prepara www/ y sincroniza el proyecto Android (la web se abre desde GitHub Pages)
 npm run open                # b) abre Android Studio: pulsa ▶ para probar en el móvil (con depuración USB) o en un emulador
 cd android
 .\gradlew.bat assembleRelease   # c) genera el .apk firmado

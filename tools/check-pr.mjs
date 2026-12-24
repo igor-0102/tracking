@@ -13,7 +13,7 @@ const bad = msg => problems.push(msg);
 
 const BIG_FILES = ['app.js', 'gym.js', 'diet.js'];
 const CODEX_FORBIDDEN = [/^android\//, /^native\//, /^\.github\//, /^\.claude\//, /^capacitor\.config\.json$/, /^CLAUDE\.md$/, /^changelog\.js$/,
-  /^AGENTS\.md$/, /^docs\//, /^foods-usda\.js$/, /^tools\/(?!(foods-es\.txt|build-www\.mjs)$)/, /^package-lock\.json$/];
+  /^AGENTS\.md$/, /^docs\//, /^foods-usda\.js$/, /^tools\/(?!foods-es\.txt$)/, /^package-lock\.json$/];
 const WEB_JS = f => /\.js$/.test(f) && !/^(tests|tools|android|native|www|node_modules|CODEX_HANDOFF|vendor)\//.test(f) && !/^foods-(db|usda)\.js$/.test(f);
 
 function changedFiles() {
@@ -60,12 +60,10 @@ function checkCodeRules(files) {
 function checkScriptsRegistered() {
   const html = readFileSync('index.html', 'utf8');
   const sw = readFileSync('sw.js', 'utf8');
-  const www = readFileSync('tools/build-www.mjs', 'utf8');
   for (const [, src] of html.matchAll(/<script[^>]+src="([^"]+)"/g)) {
     if (/^https?:/.test(src)) { bad(`index.html carga ${src} de internet: la app debe funcionar sin conexión.`); continue; }
     if (!existsSync(src)) bad(`index.html carga ${src}, pero el archivo no existe.`);
     if (!sw.includes(`'./${src}'`) && !sw.includes(`'${src}'`)) bad(`${src} no está en ASSETS de sw.js (no funcionaría sin conexión).`);
-    if (!www.includes(`'${src}'`)) bad(`${src} no está en files de tools/build-www.mjs (faltaría en el APK).`);
   }
 }
 

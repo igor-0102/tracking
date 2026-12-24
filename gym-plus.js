@@ -58,7 +58,16 @@ function restEnded(late) {
   if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
   toast('⏱ ¡Descanso terminado!');
 }
+let clockTimer = 0;
 function tick() {
+  paintClocks();
+  clearTimeout(clockTimer);
+  const wait = G.active ? window.GymRest.nextTick(G.active, Date.now(), document.hidden) : null;
+  if (wait != null) clockTimer = setTimeout(tick, wait);
+  if (typeof nativeWorkoutSync === 'function') nativeWorkoutSync();
+}
+document.addEventListener('visibilitychange', tick);
+function paintClocks() {
   const now = Date.now(), a = G.active;
   $$('[data-clock]').forEach(el => { if (a) el.textContent = fmtClock((now - a.start) / 1000); });
   const stopwatch = a ? window.GymRest.isStopwatch(a, isStopwatch()) : isStopwatch();
@@ -77,7 +86,6 @@ function tick() {
     document.body.classList.remove('resting');
   }
 }
-setInterval(tick, 250);
 
 function renderRestModeSetting() {
   $$('#set-restmode [data-rm]').forEach(b => b.classList.toggle('on', b.dataset.rm === (S.restMode || 'timer')));

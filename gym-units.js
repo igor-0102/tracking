@@ -33,8 +33,13 @@
     const ex = exById.get(id);
     return !!ex && (ex.muscle === 'Cardio' || /correr|cinta|running|treadmill|bicicleta|bici|cycling|spinning|el[ií]ptica|elliptical|remo indoor|erg[oó]metro/i.test(ex.name));
   };
+  // 45 → «45 s» · 65 → «1 min 5 s» · 1800 → «30 min» · 3900 → «1 h 5 min»
+  const timeText = sec => {
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.round(sec % 60);
+    return [h && `${h} h`, m && `${m} min`, s && `${s} s`].filter(Boolean).join(' ');
+  };
   const fmtSet = s => {
-    if (s.km || s.sec) return [s.km ? `${formatDistance(s.km)} ${unitFor('distance')}` : '', s.sec ? `${formatDuration(s.sec)} min` : ''].filter(Boolean).join(' · ');
+    if (s.km || s.sec) return [s.kg ? `${formatWeight(s.kg)} ${unitFor('weight')}` : '', s.reps ? `${s.reps} reps` : '', s.km ? `${formatDistance(s.km)} ${unitFor('distance')}` : '', s.sec ? timeText(s.sec) : ''].filter(Boolean).join(' · ');
     return s.kg ? `${formatWeight(s.kg)} ${unitFor('weight')} × ${s.reps || 0}` : `${s.reps || 0} reps`;
   };
   const setInputs = (ex, s, p) => {

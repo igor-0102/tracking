@@ -7,10 +7,16 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- v3.15.0: botón «Abrir Hevy» para copiar un entreno -->
+        <package android:name="com.hevy" />
     </queries>
 
     <application
         android:allowBackup="true"
+        android:backupAgent=".GoogleBackup"
+        android:fullBackupOnly="true"
+        android:dataExtractionRules="@xml/copia_datos"
+        android:fullBackupContent="@xml/copia_datos_android11"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

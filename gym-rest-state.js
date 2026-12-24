@@ -79,5 +79,17 @@
     return { seconds, fraction: Math.min(1, seconds / (active.restTotal || 1)) };
   }
 
-  window.GymRest = Object.freeze({ start, pause, resume, toggle, reset, adjust, stop, read, isStopwatch: (active, fallback) => active.restStopwatch ?? fallback });
+  /* v3.16.0 · Milisegundos hasta que cambie algo en la pantalla: el reloj del entreno o el del descanso (antes se miraba 4
+     veces por segundo, también sin entrenar). Con la app escondida solo importa el final de la cuenta atrás, para avisar.
+     null = no hay nada que esperar. */
+  function nextTick(active, now, hidden) {
+    const part = ms => ((ms % 1000) + 1000) % 1000, left = !active.restPaused && active.restEnd ? active.restEnd - now : null, LATE = 10;
+    if (hidden) return left == null ? null : Math.max(0, left) + LATE;
+    const waits = [1000 - part(now - active.start)];
+    if (left != null) waits.push(left > 0 ? part(left) || 1000 : 0);
+    else if (!active.restPaused && active.restStart) waits.push(1000 - part((active.restElapsed || 0) * 1000 + now - active.restStart));
+    return Math.min(...waits) + LATE;
+  }
+
+  window.GymRest = Object.freeze({ start, pause, resume, toggle, reset, adjust, stop, read, nextTick, isStopwatch: (active, fallback) => active.restStopwatch ?? fallback });
 })();

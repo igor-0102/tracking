@@ -23,8 +23,7 @@
       .map(w => (w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w))
       .filter(w => !['de', 'con', 'en', 'la', 'el', 'a', 'al'].includes(w)).join(' ');
   }
-  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-  const wid = s => s.id || 'hevy-' + hash(s.title + '|' + s.start);
+  const wid = s => s.id || 'hevy-' + HevyText.hidOf(s.title, s.start);
 
   /* ---------- Leer el CSV ---------- */
   function columns(head) {
@@ -108,7 +107,7 @@
       const exs = [];
       for (const e of s.ex.values()) {
         const id = idFor(e.name), sets = e.sets.sort((a, b) => a.i - b.i).map(({ i, ...rest }) => rest), prev = exs.find(x => x.exId === id);
-        if (prev) prev.sets.push(...sets); else exs.push({ exId: id, notes: e.notes, ...(e.sup ? { sup: 'h' + hash(s.title + s.start + e.sup) } : {}), sets });
+        if (prev) prev.sets.push(...sets); else exs.push({ exId: id, notes: e.notes, ...(e.sup ? { sup: 'h' + HevyText.hash(s.title + s.start + e.sup) } : {}), sets });
       }
       return { id: wid(s), title: s.title, routineId: null, start: s.start, end: s.end, notes: s.notes, exercises: exs };
     };
@@ -125,7 +124,7 @@
   }
   async function save(x) {
     const toWorkout = workoutMaker(x.merges), { routines, byTitle } = buildRoutines(x.routineOpts, toWorkout);
-    const ws = x.list.filter(s => !x.already.has(wid(s))).map(s => {
+    const ws = x.fresh.map(s => {
       const w = toWorkout(s), ro = byTitle.get(norm(s.title));
       if (ro) w.routineId = ro.id;
       return w;
@@ -163,8 +162,10 @@
   }
   function openReview(app, read) {
     if (!read.list.length) return toast('No he encontrado entrenos en el CSV');
-    const already = new Set(G.workouts.map(w => w.id));
-    const x = { app, ...read, already, merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list).map(r => ({ ...r, on: r.on && app !== 'FitNotes' })), newCount: read.list.filter(s => !already.has(wid(s))).length };
+    // Ya está si tiene el mismo id o empieza en el mismo minuto (por ejemplo, pegado como texto). FitNotes no da la hora.
+    const ids = new Set(G.workouts.map(w => w.id)), isNew = s => !ids.has(wid(s)) && (app === 'FitNotes' || !HevyText.already(s, G.workouts));
+    const fresh = read.list.filter(isNew);
+    const x = { app, ...read, fresh, merges: mergeGroups(read.nameCount), routineOpts: routineOptions(read.list).map(r => ({ ...r, on: r.on && app !== 'FitNotes' })), newCount: fresh.length };
     const pg = openPage();
     pg.el.innerHTML = pageHTML(x);
     pg.el.addEventListener('change', e => {

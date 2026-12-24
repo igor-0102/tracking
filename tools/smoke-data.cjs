@@ -1,4 +1,4 @@
-/* Prueba de humo · v3.8.2: que nunca se pierdan datos. La usa tools/smoke.cjs al final, con los datos de las demás pruebas.
+/* Prueba de humo · v3.8.2: que nunca se pierdan datos. La usa tools/smoke.cjs al final de un grupo, con los datos de las demás pruebas (los que falten se añaden aquí).
    1) Copia JSON → borrar todo → importar la copia: todo vuelve igual (pesos, entrenos, rutinas, ejercicios, dietas,
       medidas, pasos, recorridos y el perfil, también el objetivo de dieta). 2) Copias de versiones antiguas se abren sin
    errores y se suman a lo que hay. Datos inventados: nunca se usan datos reales. */
@@ -23,6 +23,8 @@ module.exports = ({ ok, fail }) => {
       S.waterLog = { [todayISO()]: 5 }; S.shopDone = { d1: { sig: '7|a', keys: ['k'] } }; S.deloadHideUntil = '2099-01-01'; S.backupNudgeHide = '2099-01-02';
       await saveSettings();
       await bodyImportBackup({ measures: [{ id: '2026-01-10', date: '2026-01-10', v: { cintura: 84 } }] });
+      await dietImportBackup({ diets: [{ id: 'd1', name: 'Dieta', meals: [{ id: 'm1', name: 'Comida', options: [{ id: 'o1', items: [] }] }] }], customFoods: [{ id: 'f1', name: 'Batido', per100: { kcal: 120, p: 20, c: 5, f: 2 } }], dietLog: {} });
+      S.stepsLog = { '2026-01-09': 9000, '2026-01-10': 7000, ...(S.stepsLog || {}) };
     });
     const before = await summary(page);
     const text = await page.evaluate(() => JSON.stringify(backupData()));
@@ -52,7 +54,7 @@ module.exports = ({ ok, fail }) => {
     const bad = Object.keys(want).filter(k => now[k] !== want[k]);
     if (bad.length) fail(`copias antiguas: ${bad.map(k => `${k} ${now[k]} (esperaba ${want[k]})`).join(' · ')}`);
     else ok('copias antiguas (1.x solo pesos y 2.x sin campos nuevos): se suman sin errores y se descarta el peso mal escrito');
-    const shown = await page.evaluate(() => { renderAll(); return document.querySelectorAll('#history-list .hist-row').length > 0; });
+    const shown = await page.evaluate(() => { renderAll(); showTab('peso'); showPesoView('historial'); return document.querySelectorAll('#history-list .hist-row').length > 0; });
     if (!shown) fail('copias antiguas: el historial de peso sale vacío tras importar');
   }
 

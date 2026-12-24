@@ -38,8 +38,8 @@ async function copyAll() {
 
 /* ----- App nativa (Android con Capacitor) ----- */
 const isNative = () => !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-const nativeCall = (plugin, method, opts) => window.Capacitor.nativePromise(plugin, method, opts || {});
-const AUTO_FILE = 'tracking-auto.json';
+const nativeCall = (plugin, method, opts) => window.Capacitor.nativePromise(plugin, method, Num.forAndroid(opts));
+const AUTO_FILE = 'tracking-auto.json', AUTO_MARK = 'tracking-auto-huella', AUTO_WAIT = 180000;
 let autoTimer = 0;
 let dbReady = false;
 
@@ -58,10 +58,11 @@ const hasData = d => !!(d.entries.length || d.activeWorkout || (d.workouts && d.
 
 // Copia automática: en la app nativa se guarda un archivo con todo en la carpeta privada de la app.
 // Android incluye esa carpeta en la copia de seguridad de la cuenta de Google del móvil.
+// v3.16.0 · Se escribe al salir de la app o, si sigues dentro, como mucho cada 3 minutos, y solo si algo ha cambiado. Antes se
+// escribía el archivo entero a los 4 segundos de cada cambio: con cada serie del entreno, por ejemplo.
 function scheduleAutoBackup() {
-  if (!isNative() || !dbReady) return;
-  clearTimeout(autoTimer);
-  autoTimer = setTimeout(writeAutoBackup, 4000);
+  if (!isNative() || !dbReady || autoTimer) return;
+  autoTimer = setTimeout(writeAutoBackup, AUTO_WAIT);
 }
 async function writeAutoBackup() {
   clearTimeout(autoTimer); autoTimer = 0;
@@ -69,7 +70,10 @@ async function writeAutoBackup() {
   try {
     const d = backupData();
     if (!hasData(d)) return;
-    await nativeCall('Filesystem', 'writeFile', { path: AUTO_FILE, data: JSON.stringify(d), directory: 'DATA', encoding: 'utf8' });
+    const text = JSON.stringify({ ...d, exported: '' }), mark = BackupSummary.fingerprint(text);
+    if (localStorage.getItem(AUTO_MARK) === mark) return;
+    await nativeCall('Filesystem', 'writeFile', { path: AUTO_FILE, data: text.replace('"exported":""', `"exported":"${d.exported}"`), directory: 'DATA', encoding: 'utf8' });
+    localStorage.setItem(AUTO_MARK, mark);
   } catch (e) { console.warn('Copia automática:', e); }
 }
 async function offerAutoRestore() {
@@ -284,7 +288,7 @@ async function wipeAll() {
   if (typeof gymWipe === 'function') await gymWipe();
   if (typeof dietWipe === 'function') await dietWipe();
   if (typeof bodyWipe === 'function') await bodyWipe(); await window.TracksStore?.wipe();
-  if (isNative()) { clearTimeout(autoTimer); autoTimer = 0; try { await nativeCall('Filesystem', 'deleteFile', { path: AUTO_FILE, directory: 'DATA' }); } catch (error) { console.warn('No había copia automática que borrar:', error); } }
+  if (isNative()) { clearTimeout(autoTimer); autoTimer = 0; localStorage.removeItem(AUTO_MARK); try { await nativeCall('Filesystem', 'deleteFile', { path: AUTO_FILE, directory: 'DATA' }); } catch (error) { console.warn('No había copia automática que borrar:', error); } }
   S = { ...DEFAULTS, theme: S.theme, firstUse: todayISO() };
   S.dietGoal = JSON.parse(JSON.stringify(DEFAULTS.dietGoal));
   await saveSettings();

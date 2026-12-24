@@ -7,6 +7,14 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.16.0 (APK 3.16.0): instalarlo, ver en Android → Ajustes → Aplicaciones → Tracking lo que ocupa ahora y que sigue todo
+  (pesos, entrenos, carreras con mapa, widgets y avisos del entreno).
+- [?] v3.16.0 (vale con el APK que ya hay): al abrir la app llegan de Health Connect los datos de hace más de 30 días y se
+  completan las carreras antiguas. En un entreno, el aviso enseña el tiempo que llevas y la cuenta atrás del descanso.
+- [?] v3.15.0: en Hevy, un entreno → Compartir → «Copiar texto», y en Tracking, Ajustes → Vinculaciones → Hevy → «Pegar un
+  entreno». Mirar sobre todo si salen bien las series de calentamiento, las de tiempo y las que llevan nota.
+- [?] v3.15.0 (APK 3.15.0): pegar con un toque y «Abrir Hevy». En Hevy, Ajustes → Integraciones → Health Connect, y ver que
+  Inicio avisa del siguiente entreno.
 - [?] v3.14.0 (APK 3.14.0): instalarlo, Vinculaciones → Health Connect → conectar otra vez (hay permisos nuevos) y «Traer
   ahora». Abrir una carrera de Samsung Health: pulso, ritmo, parciales y, si Samsung lo comparte, el mapa.
 - [?] v3.14.0 (APK 3.14.0): si no llega el mapa, exportar el GPX desde Samsung Health y «Compartir → Tracking».
@@ -571,9 +579,13 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 (Nada: C10e/f la hizo Claude en v3.13.0 a petición del usuario.)
 
 ## Tareas para Claude
-(Ninguna pendiente: escribir en Health Connect y el widget grande de pasos se hicieron en v3.13.0.)
+- [ ] Optimizar la app: más rápida, menos recursos y menos espacio (pedido del usuario, 2026-12-24).
+- [ ] Hacerla más intuitiva y con menos información en pantalla (pedido del usuario, 2026-12-24).
 
 ## Decisiones del usuario
+- **D16 · Hevy sin Hevy Pro:** pegando el texto que copia Hevy, con aviso en Inicio cuando falten las series y leyendo lo
+  copiado solo al tocar «Pegar» (2026-12-24). Descartado: pedir el usuario y la contraseña de Hevy o leer su web (lo
+  prohíben sus condiciones) y su conexión para otras apps (exige Hevy Pro y un servidor).
 - **D14 · Hevy:** conexión directa con la clave de Hevy Pro; solo de Hevy a Tracking, nunca al revés. Cambia D9 solo para
   Hevy, porque Health Connect no guarda series ni kilos (2026-12-23).
 - **D15 · Otras apps de gimnasio:** Strong y FitNotes por su archivo CSV (2026-12-23).
@@ -598,6 +610,23 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.16.0 (pedido del usuario, 2026-12-24)
+- [x] Más rápida: pintar solo lo que se ve (`paint.js`), carreras compactas (`track-pack.js`) y un solo archivo de scripts.
+- [x] Menos consumo: relojes y animaciones solo cuando hacen falta; copia automática al salir y solo si hay cambios.
+- [x] Menos espacio: nada guardado dos veces (`sw.js`), mapas con límite e iconos comprimidos sin perder calidad.
+- [x] Fotos de ejercicios en paquetes (la mitad de espacio) y, si se corta la descarga, sigue por donde iba.
+- [x] APK de 14,3 a 1,05 MB, copia de Google arreglada y prueba automática en un Android virtual (`tools/prueba-apk.cjs`).
+- [x] Arreglado: las fechas no llegaban a la parte nativa (historial de Health Connect cortado a 30 días y aviso del entreno).
+- [x] Fallo: los botones sin color propio (`.btn`) salían grises y parecían apagados.
+- [x] Prueba de la app por grupos en paralelo: de 68 a unos 25 segundos.
+
+## Hecho en v3.15.0 (pedido del usuario, 2026-12-24)
+- [x] Pegar entrenos de Hevy sin Hevy Pro (D16): `hevy-text.js`, `hevy-text-ui.js`, tarjeta de Inicio, botón en Entreno y en
+  Vinculaciones, `readClipboard` y `openHevy` en Android. Pruebas en `tests/hevy-text.test.mjs` y `tools/smoke-links.cjs`.
+- [x] El CSV no repite los entrenos que ya están (mismo minuto), vengan de la clave, del texto o de otro CSV.
+- [x] Fallo: editar un entreno borraba de dónde vino (`source`, `hevyId`…) y podía repetirse (`gym-workout.js`).
+- [x] Series con tiempo: «1 min 5 s» y con sus kilos (`GymUnits.fmtSet`).
 
 ## Hecho en v3.14.0 (pedido del usuario, 2026-12-23)
 - [x] Carreras de Health Connect completas (pulso, ritmo, cadencia, pasos, vueltas, desnivel, recorrido) y las antiguas se

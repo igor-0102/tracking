@@ -102,7 +102,7 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 50px; padding: 0 20px;
-  border: 0; border-radius: 16px;
+  border: 0; border-radius: 16px; background: var(--surface-2); color: var(--fg);
   font-weight: 700; font-size: 16px;
   transition: transform .12s ease, opacity .12s ease, background .2s;
 }
@@ -525,7 +525,7 @@ textarea:focus { border-color: var(--accent); }
   border: 1px solid var(--good); border-radius: 18px; background: var(--surface); text-align: left;
   box-shadow: var(--shadow); max-width: 616px; margin: 0 auto;
 }
-.ab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); animation: pulse 1.6s infinite; flex: none; }
+.ab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); animation: pulse 1.6s 5; flex: none; }
 @keyframes pulse { 50% { opacity: .3; } }
 .ab-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ab-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -540,7 +540,7 @@ body.has-active main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 180px
 }
 body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76px); }
 .rest-progress { height: 4px; background: var(--surface-2); }
-.rest-progress div { height: 100%; background: var(--accent); transition: width .25s linear; }
+.rest-progress div { height: 100%; background: var(--accent); }
 .rest-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
 .rest-controls { display: flex; gap: 8px; padding: 0 10px 10px; }
 .rest-controls .rest-btn { flex: 1; min-width: 0; height: 36px; font-size: 14px; font-weight: 700; background: transparent; color: var(--muted); }

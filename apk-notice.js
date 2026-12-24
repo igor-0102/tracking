@@ -9,7 +9,7 @@
     const v = await ApkUpdate.installed(), n = ApkVersion.notice(v, S.apkLatest, S.apkDismissed);
     if (!n) { el.innerHTML = ''; return; }
     const why = n.required
-      ? 'Trae el botón ⟳ del widget de pasos y tus pasos hora a hora (además de Health Connect, la carpeta de fotos y el GPS con la pantalla apagada).'
+      ? 'Trae tus carreras enteras, con mapa, pulso y ritmo, y pega tus entrenos de Hevy con un toque.'
       : 'Mira lo que trae en Ajustes → Acerca de → «Novedades».';
     el.innerHTML = `<div class="card apk-card"><b>Hay una app de Android nueva (${esc(n.version)})</b>
       <p class="fine">Tienes la ${esc(v)}. ${why} Se descarga aquí mismo y Android te pide tocar «Actualizar». No se borra nada.</p>

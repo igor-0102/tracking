@@ -1,6 +1,7 @@
 name: Compilar APK de Android
 
 # Se ejecuta al cambiar la parte nativa, o a mano desde la pestaña Actions ("Run workflow").
+# Tres partes: compila y firma, lo prueba en un móvil Android virtual y, solo si funciona y es main, lo publica.
 # Los cambios normales de la app (index.html, app.js, gym.js, styles.css) NO necesitan
 # recompilar: la app instalada los descarga sola de GitHub Pages.
 on:
@@ -17,11 +18,14 @@ on:
       - '.github/workflows/android.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
+    name: Compilar y firmar
     runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.clave.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
 
@@ -75,8 +79,100 @@ jobs:
           name: Tracking-apk
           path: Tracking.apk
 
-      - name: Publicar en Releases
-        if: steps.clave.outputs.ok == 'true' && github.ref == 'refs/heads/main'
+      # Qué se ha quitado al reducir el código, por si algo falla en el móvil.
+      - uses: actions/upload-artifact@v4
+        if: steps.clave.outputs.ok == 'true'
+        with:
+          name: Codigo-reducido
+          path: android/app/build/outputs/mapping/release/
+          retention-days: 7
+
+  prueba:
+    name: Probar en un móvil virtual
+    needs: apk
+    if: needs.apk.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMAGEN: system-images;android-35;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tracking-apk
+
+      - name: Bajar la versión publicada (para probar la actualización)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(gh release view --json tagName --jq .tagName)"
+          gh release download "$TAG" --pattern Tracking.apk --output publicado.apk
+          git worktree add "$RUNNER_TEMP/publicada" "$TAG"
+          echo "PUBLICADA=$TAG" >> "$GITHUB_ENV"
+
+      - name: Bajar el móvil virtual
+        timeout-minutes: 15
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # avdmanager y el emulador tienen que mirar en la misma carpeta (en los ordenadores de GitHub no lo hacen solos).
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGEN" | tr '\r' '\n' | grep -vE '^\[|^ *$' || true
+          sudo apt-get install -y -qq libpulse0 > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
+
+      - name: Encender el móvil virtual
+        timeout-minutes: 6
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -cores 4 -memory 4096 > emulador.log 2>&1 &
+          MOVIL=$!
+          for i in $(seq 150); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then echo "Encendido en $((i * 2)) s"; exit 0; fi
+            if ! kill -0 "$MOVIL" 2>/dev/null; then echo '::error::El móvil virtual se ha apagado'; break; fi
+            sleep 2
+          done
+          cat emulador.log
+          exit 1
+
+      - name: Probar el APK
+        run: node tools/prueba-apk.cjs Tracking.apk publicado.apk "$RUNNER_TEMP/publicada"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Prueba-del-apk
+          path: |
+            prueba-apk/
+            emulador.log
+          retention-days: 7
+
+  publicar:
+    name: Publicar en Releases
+    needs: [apk, prueba]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tracking-apk
+
+      - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

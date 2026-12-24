@@ -65,7 +65,7 @@ function nativeWorkoutSync() {
   lastWorkoutSig = sig;
   callNative(TN, 'workoutShow', p);
 }
-setInterval(nativeWorkoutSync, 1000);
+// La llama tick() (gym-plus.js): cada segundo mientras entrenas y al empezar, marcar, descansar o terminar.
 
 // Botón «Hecha» de la notificación: marca la serie que toca (también si se pulsó con la app cerrada).
 async function applyPendingChecks() {

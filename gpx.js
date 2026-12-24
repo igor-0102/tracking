@@ -1,10 +1,9 @@
 /* Tracking · leer y escribir recorridos GPX y TCX (C19b). Lógica pura, sin DOMParser (funciona en Node).
    Un punto es { lat, lon, ele?, t? } (t en ms), como en geo.js. */
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Gpx = api;
-})(typeof self !== 'undefined' ? self : globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./track-pack.js'));
+  else root.Gpx = factory(root.TrackPack);
+})(typeof self !== 'undefined' ? self : globalThis, function (TrackPack) {
   'use strict';
 
   const TYPES = [
@@ -112,10 +111,10 @@ ${pts}
 `;
   }
 
-  // Guardado compacto: [lat, lon, ele|null, t|null] con 6 decimales (~10 cm).
+  // Guardado: [lat, lon, ele|null, t|null] con 6 decimales (~10 cm). TracksStore lo pasa a texto (track-pack.js); unpack lee los dos.
   const pack = points => points.map(p => [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lon * 1e6) / 1e6,
     Number.isFinite(p.ele) ? Math.round(p.ele * 10) / 10 : null, Number.isFinite(p.t) ? p.t : null]);
-  const unpack = rows => (Array.isArray(rows) ? rows : []).map(r => point(r[0], r[1], r[2] == null ? NaN : r[2], r[3] == null ? NaN : r[3])).filter(valid);
+  const unpack = rows => TrackPack.unpack(rows).map(r => point(r[0], r[1], r[2] == null ? NaN : r[2], r[3] == null ? NaN : r[3])).filter(valid);
 
   return { TYPES, guessType, parseGpx, parseTcx, parseTrackFile, toGpx, pack, unpack };
 });

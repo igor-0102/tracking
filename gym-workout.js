@@ -275,12 +275,14 @@ function bestSet(sets) {
 }
 
 async function saveEditedWorkout() {
-  const d = wkData;
+  const d = wkData, before = G.workouts.find(x => x.id === d.id) || {};
   const w = {
+    ...before,                                                          // de dónde vino (Hevy, Health Connect…) no se pierde al editar
     id: d.id, title: (d.title || '').trim() || 'Entreno', routineId: d.routineId || null, start: d.start, end: d.end, notes: d.notes || '',
     exercises: d.exercises.map(e => ({ exId: e.exId, notes: e.notes || '', ...(e.sup ? { sup: e.sup } : {}), sets: e.sets.filter(s => s.done !== false).map(s => ({ type: s.type, kg: s.kg ?? s.ph?.kg ?? 0, reps: s.reps ?? s.ph?.reps ?? 0, ...(s.km ? { km: s.km } : {}), ...(s.sec ? { sec: s.sec } : {}) })) })).filter(e => e.sets.length),
   };
   if (!w.exercises.length) return toast('El entreno no tiene ninguna serie');
+  if (w.end - w.start !== before.end - before.start) delete w.hevyEst;  // la duración ya la has puesto tú
   await DB.put('workouts', w);
   G.workouts = G.workouts.filter(x => x.id !== w.id);
   G.workouts.push(w);

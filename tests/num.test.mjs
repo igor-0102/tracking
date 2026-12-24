@@ -1,7 +1,7 @@
 // Tests de num.js (C60) y del 1RM único de gymcalc.js (C59). Ejecutar con: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -15,6 +15,20 @@ test('round1 redondea a un decimal', () => {
   assert.equal(N.round1(-1.26), -1.3);
   assert.equal(N.round1(0), 0);
   assert.equal(N.round1(5), 5);
+});
+test('forAndroid: las fechas en milisegundos no se pierden al pasar a la parte nativa', () => {
+  // Como PluginCall.getDouble de Capacitor: un entero que no cabe en 32 bits cuenta como no enviado.
+  const getDouble = v => { const n = JSON.parse(JSON.stringify(v)); return Number.isInteger(n) && Math.abs(n) > 0x7fffffff ? null : n; };
+  const start = Date.UTC(2026, 11, 24, 10, 30), sent = N.forAndroid({ startMs: start, restEndMs: 0, count: 4321, kg: 80.4, title: 'Empuje', on: true, days: { a: start } });
+  assert.equal(getDouble(start), null);
+  assert.equal(Math.trunc(getDouble(sent.startMs)), start);
+  assert.deepEqual({ ...sent, startMs: 0 }, { startMs: 0, restEndMs: 0, count: 4321, kg: 80.4, title: 'Empuje', on: true, days: { a: start } });
+  assert.deepEqual(N.forAndroid(), {});
+});
+test('lo nativo se llama solo desde nativeCall, que pasa por forAndroid', () => {
+  const web = readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.js')), calls = web.flatMap(f => read(f).split('\n').filter(l => l.includes('nativePromise(')).map(l => [f, l]));
+  assert.equal(calls.length, 1, calls.map(([f]) => f).join(', '));
+  assert.match(calls[0][1], /Num\.forAndroid\(/);
 });
 test('e1rm (fórmula de Epley)', () => {
   assert.equal(G.e1rm(0, 5), 0);

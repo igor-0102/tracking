@@ -12,17 +12,19 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - JavaScript sin framework ni bundler: `index.html`, `styles.css` y scripts sueltos.
 - Tests: `npm test` (node:test, archivos en `tests/`).
 - Regenerar alimentos: `npm install && npm run build:foods` (fuente: `tools/foods-es.txt`).
-- Android: `npm run sync` (copia a `www/` con `tools/build-www.mjs`); el APK se compila en GitHub Actions.
+- Android: el APK abre la web de GitHub Pages y dentro solo lleva el aviso de «Sin conexión» (`npm run sync` prepara `www/`);
+  se compila en GitHub Actions y se prueba en un móvil virtual (`tools/prueba-apk.cjs`) antes de publicarse.
 
 ## Estructura
 - `app.js` peso y ajustes (`backup.js` copias) · `gym.js` entrenos y rutinas (`gym-workout.js` entreno en curso,
   `gym-hevy.js` importar CSV de Hevy, Strong y FitNotes, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura; `steps-*.js` página, calendario, horas y Excel de pasos; widget en `StepsWidget.kt`)
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - Correr: `run-series.js` (pulso, ritmo, parciales; lógica pura) · `run-activity.js` pantalla de la actividad · `health-runs*.js` carreras de Health Connect
-- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código)
+- `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto»
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
-- `sw.js` service worker (al instalarse guarda `index.html` con todos los scripts dentro para abrir antes) · `android/`, `native/`, `capacitor.config.json` parte nativa
+- `paint.js` pinta solo la pantalla que se ve (pantalla nueva → añádela a `VIEWS`) · `track-pack.js` carreras en texto compacto (se leen con `Gpx.unpack` y `TrackPack.series`, nunca a mano)
+- `sw.js` service worker (al instalarse junta todos los scripts en `app-junto.js` para abrir antes; por eso no puede haber dos nombres iguales en el primer nivel de dos scripts; las fotos de ejercicios van en paquetes: si cambian, sube `IMG_CACHE`) · `android/`, `native/`, `capacitor.config.json` parte nativa
 
 ## Convenciones
 - Al publicar: sube `VERSION` en `sw.js`, `APP_VERSION` en `app.js` y `version` de `package.json` (mismo número).
@@ -30,7 +32,7 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   todo lo que cambia (frases cortas para el usuario) y regenera `docs/NOVEDADES.md` con `npm run build:novedades`
   (el test falla si no coinciden). La app la enseña en Ajustes → Acerca de → «Novedades» y una vez tras actualizar.
   Al terminar, en el chat, dale al usuario la **lista de todas las actualizaciones** de esa versión.
-- Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js` y en `files` de `tools/build-www.mjs`.
+- Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js`.
 - Nunca rompas los datos guardados de versiones anteriores: migra, no borres.
 - La lógica pura va separada de la interfaz y con tests (como `nutri.js`).
 
@@ -51,7 +53,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   parte del trabajo de Codex).
 - Cada PR pasa sola las **Comprobaciones** (`.github/workflows/checks.yml`): sintaxis de los `.js`, `npm test`,
   normas de este archivo (`npm run check` → `tools/check-pr.mjs`) y prueba de la app en un navegador de móvil
-  (`npm run smoke` → `tools/smoke.cjs`: que abra, no se cuelgue, importe, recorra las pestañas y quepa en la pantalla).
+  (`npm run smoke` → `tools/smoke.cjs`: que abra, no se cuelgue, importe, recorra las pestañas y quepa en la pantalla;
+  va por grupos a la vez y se puede pasar uno solo: `node tools/smoke.cjs . peso`).
 - La descripción de la PR sigue la plantilla `.github/pull_request_template.md` (Tarea · Cambios · Pruebas · Dudas y riesgos).
 - **Quién integra:** Claude, con las comprobaciones en verde y el OK del usuario. Si el usuario pidió el cambio
   («haz…», «publica…»), ese pedido ya es el OK. Método: «Squash and merge» o «Merge» desde GitHub; luego se borra la rama.
@@ -69,7 +72,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
 
 ### Qué puede tocar y qué no
 - **Sí:** archivos web (`*.js`, `index.html`, `styles.css`), `tests/`, `tools/foods-es.txt` y archivos nuevos.
-- **No:** `main` (ni commits ni push), `.claude/`, `tools/` (salvo `tools/foods-es.txt` y la lista `files` de `tools/build-www.mjs`), `android/`, `.github/`, `capacitor.config.json`, claves o secretos,
+- **No:** `main` (ni commits ni push), `.claude/`, `tools/` (salvo `tools/foods-es.txt`), `android/`, `.github/`, `capacitor.config.json`, claves o secretos,
   `foods-db.js` y `foods-usda.js` a mano (se generan con `npm run build:foods`), `CLAUDE.md`, `AGENTS.md` y `docs/`
   (los mantiene Claude), ni `VERSION` / `APP_VERSION` ni `changelog.js` (los mantiene Claude al publicar).
 - **Sin dependencias nuevas** (npm o CDN) ni llamadas a internet: la app funciona sin conexión y los datos no salen del móvil.
@@ -82,7 +85,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
   - La lógica pura (cálculos, sin pantalla) va en su propio archivo con el patrón de `nutri.js`
     (funciona en el navegador y en Node) y con tests en `tests/<nombre>.test.mjs`, añadidos al script `test` de `package.json`.
   - Escapa con `esc()` todo texto del usuario o importado antes de meterlo en `innerHTML`.
-  - Archivo web nuevo → añádelo a `index.html` (en el orden correcto), a `ASSETS` de `sw.js` y a `files` de `tools/build-www.mjs`.
+  - Archivo web nuevo → añádelo a `index.html` (en el orden correcto) y a `ASSETS` de `sw.js`.
   - Datos guardados: nunca borres ni cambies el formato sin migrar los de versiones anteriores.
   - Textos de la app en español, sencillos. Estilo visual: reutiliza las clases que ya existen (`card`, `btn`, `seg`…).
 - Reutiliza lo que ya hay (`openSheet`, `actionSheet`, `openPage`, `toast`, `ask`, `fmtKg`, `fmtD`…) antes de crear nada parecido.

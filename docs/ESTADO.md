@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.14.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.14.0** para las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» (`ApkVersion.MIN_NATIVE` = 3.14.0, la app avisa en Inicio); con un APK anterior todo lo demás sigue igual. Tests: `npm test` → 403/403 en verde; `npm run smoke` prueba también carreras de Health Connect, Hevy (simulados) y el CSV de Strong.
+Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 447/447 en verde; `npm run smoke` → 114 comprobaciones en ~25 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -171,6 +171,35 @@ Versión actual: **3.14.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   **CSV:** `workout-csv.js` (Strong y FitNotes) con la misma pantalla que Hevy (`gym-hevy.js`).
   **Arranque:** `sw.js` guarda `index-junto.html` (la página con los scripts dentro): de 417 a 229 ms con el procesador
   frenado 4 veces. Samsung Health puede no pasar el recorrido a Health Connect: por eso se puede añadir el GPX a mano.
+- 3.15.0 (pedido del usuario: «alguna manera para vincular Hevy sin tener premium», D16). Hevy copia el entreno como texto
+  (Compartir → «Copiar texto») y Tracking lo lee: `hevy-text.js` (lógica, con tests) → `hevy-text-ui.js` («Pegar», vista
+  previa y tarjeta de Inicio). Guarda con el mismo id que el CSV y reutiliza `HevyLinkUI.store`. Health Connect dice cuándo
+  hubo entreno (`app: 'com.hevy'`) pero no las series: esos entrenos se marcan con `hevyWait` y, al pegar, se sustituyen
+  conservando duración y pulso. Nativo (APK 3.15.0, opcional: `MIN_NATIVE` sigue en 3.14.0): `readClipboard` y `openHevy`
+  en `TrackingNativePlugin.java`; con un APK anterior se pega a mano en un cuadro. El formato en español es el real; el de
+  las series raras (calentamiento, tiempo, distancia) está deducido: lo que no se entiende se avisa y queda en las notas.
+- 3.16.0 (pedido del usuario: «que me optimices la app, que consuma menos recursos, que sea más rápida, que ocupe menos
+  espacio»). Medido con 3 años de datos inventados y el procesador frenado 4 veces: abrir 941 → 429 ms, memoria 26 → 5 MB,
+  guardar un peso 106 → 21 ms, disco 40,7 → 15,2 MB, copia automática 8,7 → 2,0 MB. En el Android virtual, de la 3.14.0 a la 3.16.0 (APK incluido): 77 → 17 MB.
+  `paint.js` pinta solo la pantalla visible (lo escondido queda apuntado y se pinta al enseñarlo). `track-pack.js`: puntos y
+  series de las carreras en texto (diferencias en base 64); `TracksStore` convierte las antiguas de 10 en 10. `sw.js`:
+  `app-junto.js` con todos los scripts (los sueltos se cortan de ahí; si falla, la página vuelve con `?sueltos`), descargas sin
+  pasar por la caché del navegador, USDA y Leaflet en gzip, 800 teselas. Relojes: `GymRest.nextTick` dice cuándo toca el
+  siguiente repaso (antes, 4 por segundo siempre). Copia automática al salir o cada 3 min y solo si cambia su huella.
+  **APK 3.16.0:** de 14,3 a 1,05 MB: `www/` solo lleva `offline.html`, código reducido (`minifyEnabled`) y pantalla de carga
+  dibujada; `GoogleBackup.java` manda a Google todo si cabe en 25 MB (sin lo que se vuelve a bajar, `copia_datos.xml`) y, si no,
+  solo `tracking-auto.json`; `MainActivity.clearOldCache` vacía una vez la caché repetida. `tools/prueba-apk.cjs` prueba cada
+  APK en un Android virtual antes de publicarlo.
+  La prueba de la app (`tools/smoke*.cjs`) va por grupos en paralelo.
+  **Fotos de ejercicios** (`sw.js`): en paquetes de 40 con un índice (caché `trk-ex-img-2`). Sueltas ocupaban en Android ~18 MB
+  para 7,6 MB de fotos. Las que ya estaban se convierten sin bajarlas otra vez. Las guarda el mensaje «fotos» que manda
+  `app-update.js` 8 s después de abrir, y si se corta sigue por donde iba (antes no seguía hasta la versión siguiente).
+  **Arreglado de paso:** `PluginCall.getDouble` de Capacitor ignora los enteros de más de 32 bits, así que las fechas en ms no
+  llegaban a la parte nativa: Health Connect leía siempre 30 días (también con «todo el historial»), el aviso del entreno no
+  llevaba su hora ni la cuenta atrás y el GPS devolvía todos los puntos. Ahora `nativeCall` las manda con decimales
+  (`Num.forAndroid`, vale con los APK anteriores) y lo nativo lee con `Numbers.asLong`. `HealthImport.redo` repite una vez lo
+  que se quedó a medias (`S.health.dates`), sin traer lo que ya entró y borraste (`S.health.seen`). Si Android corta por pedir mucho
+  seguido, la lectura siguiente empieza donde se cortó (`S.health.from`). Nunca usar `call.getDouble` ni `getLong` para una fecha.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 
@@ -179,7 +208,7 @@ La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 - Todo entra en `main` por Pull Request con Comprobaciones automáticas (tests, normas y prueba de la app en el navegador); `main` protegido en GitHub (regla «Proteger main», activa desde el 2026-11-29: sin subidas directas ni borrados, PR obligatoria y Comprobaciones en verde).
 - Sin servidor: los datos nunca salen del móvil (privacidad y funcionamiento sin conexión).
 - El APK carga la web desde GitHub Pages: los cambios web llegan sin reinstalar.
-- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14).
+- Google Fit y demás apps (Samsung Health, Fitbit, Garmin…) solo a través de Health Connect (2026-12-06, D9). Única conexión directa: Hevy, solo leer (2026-12-23, D14); sin Hevy Pro, pegando su texto (D16).
 - Mapa de recorridos con OpenStreetMap (solo el fondo del mapa usa internet); Health Connect: leer y, desde 3.13.0, mandar pesos y entrenos si se activa; sin Strava directo (2026-12-01).
 - Alimentos del USDA (dominio público) generados con `npm run build:foods`.
 

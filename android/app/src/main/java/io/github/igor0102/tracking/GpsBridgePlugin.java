@@ -55,7 +55,7 @@ public class GpsBridgePlugin extends Plugin {
     public void points(PluginCall call) {
         try {
             JSObject r = new JSObject();
-            r.put("points", GpsService.since(call.getDouble("since", 0.0).longValue()));
+            r.put("points", GpsService.since(Numbers.asLong(call, "since", 0)));
             r.put("running", GpsService.isRunning());
             call.resolve(r);
         } catch (Exception e) {

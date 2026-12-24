@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 y posteriores (v3.16.0): qué va en la copia de la cuenta de Google y al pasar los datos a otro móvil. Todo menos
+     lo que la app vuelve a bajar sola: la web guardada, las fotos de ejercicios y los mapas (unos 20 MB, y Google no guarda
+     nada si se pasa de 25). Si aun así no cabe, GoogleBackup.java manda solo la copia automática. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview/Default/Service Worker" />
+        <exclude domain="root" path="app_webview/Default/GPUCache" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview/Default/Service Worker" />
+        <exclude domain="root" path="app_webview/Default/GPUCache" />
+    </device-transfer>
+</data-extraction-rules>

@@ -64,7 +64,7 @@ window.HealthRunsUI = (() => {
       let detail = null;
       if (!stop && i < batch) {
         try { detail = await HealthUI.call('session', { id: s.id }); }
-        catch (error) { console.warn('Actividad de Health Connect:', error); stop = HealthRuns.isLimit(error); if (!stop) left.push({ ...s, tries: (s.tries || 0) + 1 }); }
+        catch (error) { console.warn('Actividad de Health Connect:', error); stop = HealthImport.isLimit(error); if (!stop) left.push({ ...s, tries: (s.tries || 0) + 1 }); }
       }
       if (!detail && (stop || i >= batch)) left.push(s);
       try { await store(s, detail, counts); }
@@ -77,6 +77,7 @@ window.HealthRunsUI = (() => {
   async function take(sessions, counts, { full = false } = {}) {
     if ((HealthUI.status() || {}).routes == null && !HealthRuns.supported(sessions)) return false;
     await bring(planFor(sessions), counts, full ? BATCH_FULL : BATCH);
+    if (HealthImport.redo(cfg()).fill) await save({ richDone: 0 });   // la marca se quita ya: si Android corta, se repite la próxima vez
     if (!cfg().richDone) {
       try { await fillHistory(counts); }
       catch (error) { console.warn('Completar las actividades antiguas:', error); }   // se intenta otra vez en la próxima lectura

@@ -28,7 +28,7 @@ function renderRanges() {
   box.innerHTML = rangeButtons(chartPresets().small, 'range', S.range)
     + '<button data-range="edit" class="rng-pen" aria-label="Configurar los botones del gráfico">✎</button>';
   chart.setRange(smallRangeDays(S.range));
-  revealActive(box);
+  requestAnimationFrame(() => revealActive(box));   // con todo pintado: medir antes obligaba a colocar la pantalla dos veces
 }
 $('#range-seg').addEventListener('click', async e => {
   const b = e.target.closest('[data-range]');

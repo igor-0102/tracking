@@ -3,6 +3,32 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.16.0 · 2026-12-24
+- La app abre antes y gasta menos memoria: solo prepara la pantalla que estás mirando.
+- Guardar un peso o marcar una serie responde antes, también con años de datos.
+- Ocupa mucho menos: con la app de Android 3.16.0, de 77 a 17 MB en las pruebas. Antes, la app y las fotos de ejercicios se guardaban dos veces.
+- Tus carreras ocupan unas 5 veces menos y las fotos de ejercicios, la mitad, con la misma calidad.
+- Gasta menos batería: los relojes y las animaciones se paran cuando no hacen falta.
+- La copia automática se hace al salir de la app y solo si algo ha cambiado.
+- Los mapas que ves se guardan con un límite, para que no llenen el móvil.
+- La app de Android pasa de 14 MB a 1 MB.
+- Arreglado: Health Connect solo traía los últimos 30 días. Si ya habías pedido todo el historial, se repite solo una vez.
+- Arreglado: el aviso del entreno en Android enseña bien el tiempo que llevas y la cuenta atrás del descanso.
+- Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba mucho. Si no caben las fotos de progreso, se guarda todo lo demás.
+- Arreglado: si cerrabas la app mientras se bajaban las fotos de ejercicios, no se veían todas sin internet.
+- Arreglado: algunos botones («Calendario», «Logros»…) salían en gris y parecían apagados.
+- Para liberar espacio y arreglar la copia de Google, instala la app de Android 3.16.0: Ajustes → «Buscar actualizaciones» → «Instalar».
+
+## 3.15.0 · 2026-12-24
+- Hevy gratis, sin Hevy Pro: en Hevy abre el entreno, toca Compartir → «Copiar texto» y en Tracking toca «Pegar». Lo ves antes de guardarlo y entra con sus series, kilos y repeticiones.
+- «Pegar» está en Ajustes → Vinculaciones → Hevy y, si ya usas Hevy, también en Entreno. Tracking solo mira lo que has copiado cuando tocas el botón.
+- Inicio te avisa cuando a un entreno de Hevy le faltan las series. Para eso activa en Hevy: Ajustes → Integraciones → Health Connect.
+- Al pegarlo conserva la duración y el pulso que trajo Health Connect, y nada se repite: tampoco si luego importas el archivo CSV de Hevy.
+- Si lo cambias en Hevy y lo copias otra vez, puedes actualizar el que ya tenías.
+- Las series con tiempo se leen mejor: «1 min 5 s» en vez de «1,08 min», y ya no esconden los kilos.
+- Arreglado: al editar un entreno que vino de Hevy o de Health Connect se olvidaba de dónde venía.
+- Con la app de Android 3.15.0 se pega con un toque y hay un botón «Abrir Hevy» (Ajustes → «Buscar actualizaciones» → «Instalar»). Con la anterior también puedes: se pega a mano en un cuadro.
+
 ## 3.14.0 · 2026-12-23
 - Correr: las carreras, caminatas, rutas de montaña y salidas en bici de Health Connect llegan enteras: pulso, ritmo, cadencia, pasos, vueltas, desnivel, calorías y el recorrido si la otra app lo comparte.
 - Las que ya tenías se completan solas con esos datos, sin repetirse y sin cambiar lo que ya había.

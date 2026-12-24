@@ -1,6 +1,7 @@
 package io.github.igor0102.tracking;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import com.getcapacitor.BridgeActivity;
@@ -14,7 +15,17 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HealthBridgePlugin.class);
         registerPlugin(ApkUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
+        clearOldCache();
         handleAction(getIntent());
+    }
+
+    // v3.16.0: hasta ahora la web quedaba guardada dos veces, en la app y en la caché del navegador (unos 12 MB de más). Esa
+    // caché se vacía una sola vez. No toca los datos ni lo que la app guarda para abrir sin conexión.
+    private void clearOldCache() {
+        SharedPreferences prefs = getSharedPreferences("app", MODE_PRIVATE);
+        if (bridge == null || prefs.getBoolean("cache316", false)) return;
+        bridge.getWebView().clearCache(true);
+        prefs.edit().putBoolean("cache316", true).apply();
     }
 
     @Override

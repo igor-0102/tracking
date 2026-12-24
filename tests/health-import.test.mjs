@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const H = createRequire(import.meta.url)('../health-import.js');
-const at = (date, h) => new Date(`${date}T${String(h).padStart(2, '0')}:00:00`).getTime();
+const at = (date, h = 12) => new Date(`${date}T${String(h).padStart(2, '0')}:00:00`).getTime();
 
 test('newWeights: uno por día, el último, y sin pisar los que ya tienes', () => {
   const out = H.newWeights([{ date: '2026-03-02', kg: 80 }], [
@@ -57,4 +57,51 @@ test('mergeSteps: un número por día, se actualiza y no borra los anteriores', 
   assert.deepEqual(log, { '2026-03-01': 5200, '2026-03-02': 7000 });
   assert.deepEqual(H.mergeSteps(null, null), {});
   assert.equal(H.summary({ plain: 2, steps: 1 }), '2 actividades sin recorrido, 1 día de pasos');
+});
+
+test('readSince: el primer repaso del día mira 30 días atrás y los demás, 2', () => {
+  const DAY = 864e5, now = at('2026-03-10', 18);
+  assert.equal(H.readSince({}, now), now - 30 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-09', 23) }, now), at('2026-03-09', 23) - 30 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9) }, now), at('2026-03-10', 9) - 2 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9), full: true }, now), Date.UTC(2010, 0, 1));
+});
+
+test('redo: lo que se leyó con la fecha mal se repite una sola vez', () => {
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6 }, true), { full: true, fill: true });
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6 }, false), { full: false, fill: true });   // sin permiso de historial no hay más que traer
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6, dates: 1 }, true), { full: false, fill: false });
+  assert.deepEqual(H.redo({}, true), { full: false, fill: false });                             // instalación nueva: nada que repetir
+});
+
+test('si Android corta por pedir mucho: esa sesión no se guarda a medias y la próxima lectura empieza en ella', () => {
+  const DAY = 864e5, now = at('2026-03-10', 20), cut = 'API call quota exceeded, availableQuota: 0', gym = (day, extra) => ({ type: 70, start: at(day, 18), end: at(day, 19), ...extra });
+  const list = [gym('2025-01-10', { avgHr: 120 }), gym('2025-02-10', { aggError: cut }), gym('2025-03-10', { aggError: cut }), gym('2025-04-10', { aggError: 'SecurityException' })];
+  assert.deepEqual(H.plainSessions([], list).map(p => p.start), [list[0].start, list[3].start]);
+  assert.equal(H.cutAt(list), list[1].start - 1000);
+  assert.equal(H.cutAt([list[0], list[3]]), null);
+  assert.equal(H.cutAt(undefined), null);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9), from: list[1].start }, now), list[1].start);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9), from: null }, now), at('2026-03-10', 9) - 2 * DAY);
+});
+
+test('isLimit: distingue «has pedido demasiado» de otros fallos', () => {
+  assert.equal(H.isLimit(new Error('API call quota exceeded')), true);
+  assert.equal(H.isLimit('Rate limited'), true);
+  assert.equal(H.isLimit(new Error('sin permiso')), false);
+  assert.equal(H.isLimit(undefined), false);
+});
+
+test('seenSpan y unseen: al repetir el historial no vuelve lo que borraste', () => {
+  const cfg = { fullDone: at('2026-02-01'), last: at('2026-03-10', 9) }, span = H.seenSpan(cfg), DAY = 864e5;
+  assert.deepEqual(span, [cfg.fullDone - 30 * DAY, cfg.last - 30 * DAY]);
+  const r = { weights: [{ time: at('2025-06-01'), kg: 80 }, { time: at('2026-01-20'), kg: 79 }, { time: at('2026-03-10', 8), kg: 78 }],
+    sessions: [{ start: at('2025-12-01') }, { start: at('2026-01-20') }, { start: at('2026-02-20') }], steps: [{ date: '2026-01-20', count: 5000 }] };
+  const out = H.unseen(r, span);
+  assert.deepEqual(out.weights.map(w => w.kg), [80, 78]);
+  assert.deepEqual(out.sessions.map(s => s.start), [at('2025-12-01'), at('2026-02-20')]);
+  assert.deepEqual(out.steps, r.steps);                              // los pasos no se borran: se actualizan
+  assert.deepEqual(H.unseen({}, span), { weights: [], sessions: [] });
+  assert.equal(H.unseen(r, null), r);
+  assert.equal(H.seenSpan({ fullDone: 5, last: 5 }), null);          // solo se leyó una vez: no hay nada que saltarse
 });

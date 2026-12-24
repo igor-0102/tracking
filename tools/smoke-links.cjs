@@ -1,4 +1,4 @@
-/* Prueba de humo · v3.14.0 · carreras completas de Health Connect, Hevy y CSV de Strong (tools/smoke.cjs).
+/* Prueba de humo · v3.14.0 · carreras completas de Health Connect, Hevy (con clave y pegando texto) y CSV de Strong (tools/smoke.cjs).
    Health Connect y Hevy se simulan en el navegador con datos inventados. */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -21,7 +21,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const runs = [run('smoke-a', 0, 'none'), run('smoke-b', 1, 'consent')];
     let always = false;
     window.__healthMock = { status: () => ({ available: true, granted: ['s'], all: true, history: true, routes: always }), connect: () => ({ granted: ['s'], all: true }), hours: () => ({ hours: Array(24).fill(0), origins: [] }),
-      read: () => ({ weights: [], steps: [], sessions: runs.map(r => r.base) }), session: ({ id }) => runs.find(r => r.base.id === id).detail,
+      read: ({ since }) => { (window.__reads = window.__reads || []).push(since); return { weights: [], steps: [], sessions: runs.map(r => r.base) }; }, session: ({ id }) => runs.find(r => r.base.id === id).detail,
       connectRoute: ({ id }) => { always = true; return { route: runs.find(r => r.base.id === id).route, always: false }; } };
   });
 
@@ -33,6 +33,26 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const r = await page.evaluate(() => ({ n: G.workouts.length, t: TracksStore.all().filter(t => t.hc && /^smoke/.test(t.hc.id)).map(t => [t.id, t.hc.id, t.summary.avgHr, Object.keys(t.series).length]) }));
     expect(r.n === n0 + 2 && r.t.length === 2 && r.t.every(t => t[2] === 150 && t[3] === 4), 'carreras de Health Connect: llegan enteras y no se repiten', `carreras de Health Connect: ${JSON.stringify(r)}`);
     const id = k => r.t.find(t => t[1] === k)[0];
+    // Quien trajo «todo el historial» antes de la 3.16.0 solo recibió 30 días: se repite una vez, y luego vuelve lo normal.
+    const redo = await page.evaluate(async () => {
+      window.__reads = []; delete S.health.dates; Object.assign(S.health, { fullDone: Date.now() - 864e5, richDone: 1 });
+      const n = G.workouts.length;
+      await HealthUI.sync({ quiet: true }); const first = window.__reads[0]; window.__reads = [];
+      await HealthUI.sync({ quiet: true });
+      return { first, then: Math.round((Date.now() - window.__reads[0]) / 864e5), more: G.workouts.length - n };
+    });
+    expect(redo.first === Date.UTC(2010, 0, 1) && redo.then === 2 && redo.more === 0, 'Health Connect: el historial a medias se vuelve a traer una vez, sin repetir nada', `Health Connect, repetir el historial: ${JSON.stringify(redo)}`);
+    // Android corta si se le pide mucho seguido: lo que se quedó a medias entra entero en la lectura siguiente.
+    const cut = await page.evaluate(async () => {
+      const start = Date.parse('2026-08-01T18:00:00Z'), swim = { id: 'smoke-n', type: 74, start, end: start + 18e5, title: '', app: 'x' }, mock = window.__healthMock, { read } = mock, n = G.workouts.length, asked = [];
+      const answer = async extra => { mock.read = ({ since }) => { asked.push(since); return { sessions: [{ ...swim, ...extra }] }; }; await HealthUI.sync({ quiet: true }); };
+      await answer({ aggError: 'API call quota exceeded' }); const half = G.workouts.length - n;
+      await answer({ distanceM: 1000 }); const w = G.workouts.find(x => x.start === start);
+      mock.read = read;
+      if (w) { await DB.del('workouts', w.id); G.workouts = G.workouts.filter(x => x !== w); gymDerive(); }
+      return { half, again: asked[1] === start - 1000, km: w && w.exercises[0].sets[0].km, from: S.health.from };
+    });
+    expect(cut.half === 0 && cut.again && cut.km === 1 && cut.from === null, 'Health Connect: si Android corta la lectura, sigue por donde iba', `Health Connect, lectura cortada: ${JSON.stringify(cut)}`);
     await page.evaluate(x => RunActivity.open(x), id('smoke-a'));
     await page.waitForSelector('.page.open #ra-charts');
     const seen = await page.evaluate(() => ({ charts: document.querySelectorAll('#ra-charts .rc-svg').length, zones: document.querySelectorAll('.run-zones b').length, laps: document.querySelectorAll('.run-laps .rl-bar').length }));
@@ -78,6 +98,50 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await page.evaluate(() => { delete window.__hevyMock; });
   }
 
+  // Sin Hevy Pro: Health Connect trae el entreno sin series, Inicio avisa y se pega el texto copiado de Hevy.
+  async function hevyTextFlow(page) {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    const text = await page.evaluate(async () => {
+      S.hevy = {}; await saveSettings();
+      const d = new Date(Date.now() - 864e5); d.setHours(18, 30, 0, 0);
+      const session = { id: 'smoke-h', type: 70, title: 'Pegado', app: 'com.hevy', start: d.getTime(), end: d.getTime() + 74 * 60000, avgHr: 118, kcal: 420, distanceM: 0 };
+      window.__healthMock = { status: () => ({ available: true, granted: ['s'], all: true, history: true }), connect: () => ({ granted: ['s'], all: true }), hours: () => ({ hours: Array(24).fill(0), origins: [] }), read: () => ({ weights: [], steps: [], sessions: [session] }) };
+      await HealthUI.refresh(); await HealthUI.sync({ quiet: true });
+      return `Pegado\nlunes, ${d.getDate()} de ${d.toLocaleDateString('es-ES', { month: 'short' })} de ${d.getFullYear()} a las 18:30\n\nSentadilla con barra\nSerie 1: 82.5 kg x 8\nSerie 2: 90 kg x 5\n\nPlancha frontal\nSerie 1: 1min 5s\n\n@hevyapp\nhttps://hevy.com/workout/Prueba123`;
+    });
+    await page.click('[data-tab="inicio"]');
+    expect(await page.locator('#home-quick [data-ht-paste]').count() === 1, 'Hevy gratis: Inicio avisa de que faltan las series');
+    await page.evaluate(() => navigator.clipboard.writeText('otra cosa'));
+    await page.click('#home-quick [data-ht-paste]');
+    await page.waitForSelector('.page.open .run-steps', { timeout: 5000 });
+    await checkWidth(page, 'pegar de Hevy: cómo se copia');
+    await page.evaluate(t => navigator.clipboard.writeText(t), text);
+    await page.click('.page.open [data-ht="paste"]');
+    await page.waitForSelector('#ht-min', { timeout: 5000 });
+    await checkWidth(page, 'pegar de Hevy: revisar');
+    await unnamedButtons(page, 'pegar de Hevy: revisar');
+    await page.click('.page.open [data-ht="save"]');
+    await page.waitForFunction(() => !document.querySelector('.page.open'), null, { timeout: 5000 });
+    const r = await page.evaluate(async () => { await HealthUI.sync({ quiet: true }); const list = G.workouts.filter(w => w.title === 'Pegado'); return { n: list.length, src: list[0].source, min: (list[0].end - list[0].start) / 60000, hr: /118 ppm/.test(list[0].notes), sets: list[0].exercises.map(e => e.sets.length).join(), card: document.querySelectorAll('.ht-go').length }; });
+    expect(r.n === 1 && r.src === 'hevy' && r.min === 74 && r.hr && r.sets === '2,1' && !r.card, 'Hevy gratis: pegado con su duración y su pulso, sin repetirse', `Hevy gratis: ${JSON.stringify(r)}`);
+    await page.click('[data-tab="entreno"]');
+    await page.click('#gym-seg [data-view="rutinas"]');
+    await page.click('#gym-rutinas [data-ht-paste]');
+    expect(await page.waitForSelector('.page.open [data-ht="view"]', { timeout: 5000 }).then(() => true, () => false), 'Hevy gratis: si ya lo tienes, lo dice');
+    await closeAll(page);
+    // Al editarlo aquí no se pierde de dónde vino (si no, se repetiría o se mandaría a Health Connect).
+    await page.evaluate(() => openWorkoutDetail(G.workouts.find(w => w.title === 'Pegado').id));
+    await page.click('.page.open [data-d="edit"]');
+    await page.click('.wk-page .set-row .set-in[data-f="reps"] >> nth=0');
+    await page.fill('.wk-page .set-row .set-in[data-f="reps"] >> nth=0', '9');
+    await page.evaluate(() => saveEditedWorkout());
+    await page.waitForTimeout(400);
+    const e = await page.evaluate(() => { const w = G.workouts.find(x => x.title === 'Pegado'); return [w.source, w.hevyLink, w.exercises[0].sets[0].reps]; });
+    expect(e.join() === 'hevy,Prueba123,9', 'editar un entreno de Hevy: conserva de dónde vino', `editar un entreno de Hevy: ${e}`);
+    await closeAll(page);
+    await page.evaluate(() => { delete window.__healthMock; });
+  }
+
   async function strongFlow(page) {
     const file = path.join(os.tmpdir(), `tracking-strong-${process.pid}.csv`);
     fs.writeFileSync(file, 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2025-03-02 18:05:00,"Strong",45m,Squat (Barbell),1,100,5,0,0,"","",\n');
@@ -89,5 +153,5 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const kg = await page.evaluate(() => { const w = G.workouts.find(x => /^strong-/.test(x.id)); return w && w.exercises[0].sets[0].kg; });
     expect(kg === 45.36, 'Strong (CSV): pregunta la unidad y pasa las libras a kilos', `Strong (CSV): ${kg}`);
   }
-  return { healthRunsFlow, hevyFlow, strongFlow };
+  return { healthRunsFlow, hevyFlow, hevyTextFlow, strongFlow };
 };
