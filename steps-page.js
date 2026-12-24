@@ -46,8 +46,8 @@ window.StepsPage = (() => {
     return `<div class="card steps-card">${Home.gaugeSVG(Steps.gauge(now, g))}${now ? `<small class="gauge-walk">≈ ${Steps.fmtKm(Steps.walk(now, Home.body()).km)} km andados</small>` : ''}</div>
       <div class="st-tools"><button class="btn" data-st-cal>📅 Calendario</button><button class="btn" data-st-badges>🏅 Logros</button><button class="btn" data-st-xlsx aria-label="Exportar a Excel">⬇ Excel</button></div>
       <div id="st-goal-hint"></div><div id="st-day"></div><div id="st-bars">${barsCardHTML()}</div>
-      <div class="card list-wrap">${Nav.row('data-st-goal', 'Objetivo diario', `${nf(g)} pasos`)}</div>
-      ${Nav.more('data-st-more', 'Tu semana, medias, racha, y pasos con tu peso')}`;
+      <div class="card list-wrap">${Nav.row('data-st-goal', 'Objetivo diario', `${nf(g)} pasos`)}
+        ${Nav.more('data-st-more', 'Tu semana, medias, racha, y pasos con tu peso')}</div>`;
   }
   function moreHTML() {
     const log = S.stepsLog || {}, g = goal(), st = Steps.stats(log, todayISO(), g), stride = String(Steps.walk(1, Home.body()).stride).replace('.', ',');

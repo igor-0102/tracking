@@ -88,14 +88,15 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await closeAll(page);
     await page.evaluate(async () => { for (const [date, kg] of [['2026-02-01', 81], ['2026-02-15', 80.2]]) if (!entries.some(e => e.date === date)) { await DB.putEntry({ date, kg }); entries.push({ date, kg }); } sortEntries(); renderAll(); });
     await page.click('[data-tab="peso"]'); await page.click('#peso-seg [data-view="resumen"]');
-    // El botón «＋ Añadir» flota abajo a la derecha: lo que falta para el objetivo no puede quedar debajo.
+    // El botón «＋ Añadir» flota abajo a la derecha: ni lo que falta para el objetivo ni «Ver más datos» pueden quedar debajo.
     const [text, button] = await page.evaluate(() => {
+      const right = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect().right; };
       const goal = S.goal; S.goal = 74; renderHome();
-      const x = [document.querySelector('#weight-goal h2').getBoundingClientRect().right, document.getElementById('fab').getBoundingClientRect().left].map(Math.round);
+      const texts = [document.querySelector('#weight-goal h2'), document.querySelector('[data-weight-more] .hist-date').firstChild].map(right);
       S.goal = goal; renderHome();
-      return x;
+      return [Math.max(...texts), document.getElementById('fab').getBoundingClientRect().left].map(Math.round);
     });
-    expect(text > 0 && text < button, 'Peso: «＋ Añadir» no tapa lo que falta para el objetivo', `Peso: el texto llega a ${text} px y el botón empieza en ${button}`);
+    expect(text > 0 && text < button, 'Peso: «＋ Añadir» no tapa lo que falta ni «Ver más datos»', `Peso: el texto llega a ${text} px y el botón empieza en ${button}`);
     await visit('[data-weight-more]', 'Más datos de tu peso');
     await page.click('[data-tab="entreno"]'); await page.click('#gym-seg [data-view="correr"]');
     await visit('[data-run-page="shoes"]', 'Mis zapatillas');

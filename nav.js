@@ -35,8 +35,8 @@ window.Nav = (() => {
   /* ---------- Piezas ---------- */
   // Fila que lleva a otra pantalla: qué es y, en pequeño, para qué sirve.
   const row = (attr, title, sub = '') => `<button class="hist-row nav-row" ${attr}><span class="hist-date">${title}${sub ? `<small>${sub}</small>` : ''}</span>${chevIcon}</button>`;
-  // «Ver más datos»: lo que no hace falta ver siempre está ahí detrás.
-  const more = (attr, sub) => `<div class="nav-more"><button class="btn btn-ghost btn-block" ${attr}>Ver más datos</button><p class="fine center">${sub}</p></div>`;
+  // «Ver más datos»: lo que no hace falta ver siempre está ahí detrás. Es una fila más: va dentro de una .card.list-wrap.
+  const more = (attr, sub) => row(attr, 'Ver más datos', sub);
 
   /* Página con título y «volver». body() da el contenido; pg.draw() lo vuelve a pintar sin moverla. */
   function page({ title, sub = '', cls = '', body }) {

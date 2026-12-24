@@ -10,7 +10,7 @@ function renderHome() {
   if (!has) return;
   $('#summary').innerHTML = WeightHome.lastHTML();
   WeightHome.drawChart();
-  $('#pace').innerHTML = WeightHome.goalHTML() + Nav.more('data-weight-more', 'Ritmo, cambios, mínimo, IMC, promedios e hitos');
+  $('#pace').innerHTML = `${WeightHome.goalHTML()}<div class="card list-wrap">${Nav.more('data-weight-more', 'Ritmo, cambios, mínimo, IMC, promedios e hitos')}</div>`;
 }
 
 window.WeightHome = (() => {

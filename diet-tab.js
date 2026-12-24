@@ -47,8 +47,8 @@ window.DietTab = (() => {
     if (!d) return profileHTML(pc) + welcomeHTML();
     return `${profileHTML(pc)}<div class="diet-bar"><button class="diet-pick" data-dt="pick-diet"><span>${esc(d.name)}</span>${downIcon}</button><button class="icon-btn" data-dt="diet-menu" aria-label="Opciones de la dieta">${dotsIcon}</button></div>
       ${todayHTML(Nutri.dayMacros(selectedOptions(d)), pc.target)}${mealsHTML(d)}${doneHTML()}${WaterUI.html()}
-      <div class="card list-wrap">${Nav.row('data-dt="shopping"', 'Lista de la compra', 'Lo que necesitas para los días que elijas')}</div>
-      ${Nav.more('data-dt="more"', 'Tu gasto, ritmo previsto, tipo de día y fibra')}`;
+      <div class="card list-wrap">${Nav.row('data-dt="shopping"', 'Lista de la compra', 'Lo que necesitas para los días que elijas')}
+        ${Nav.more('data-dt="more"', 'Tu gasto, ritmo previsto, tipo de día y fibra')}</div>`;
   }
 
   /* ---------- Sus páginas ---------- */

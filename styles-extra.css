@@ -238,7 +238,6 @@
 .nav-row { min-height: 62px; padding-top: 11px; padding-bottom: 11px; }
 .nav-row small { display: block; margin: 2px 0 0; line-height: 1.35; }
 .nav-row .chev { flex: none; }
-.nav-more .fine { margin: 6px 0 0; }
 #pace > * + * { margin-top: 12px; }
 @keyframes nav-mark { 0%, 60% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 .nav-mark { border-radius: 12px; animation: nav-mark 1.8s ease-out; }
