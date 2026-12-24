@@ -42,7 +42,8 @@ window.WeightHome = (() => {
   function goalHTML() {
     if (S.goal == null) return `<div class="card list-wrap">${Nav.row('data-goto="ajustes:weight"', 'Pon un peso objetivo', 'Y verás cuánto te falta')}</div>`;
     const g = goalState();
-    return `<div class="card"><div class="card-head"><h2>Objetivo: ${fmtKg(S.goal)} kg</h2><span class="sub">${g.reached ? '🎉 ¡Conseguido!' : `faltan ${fmt1(Math.abs(g.left))} kg`}</span></div>
+    // Lo que falta, a la izquierda: a la derecha lo tapaba el botón «＋ Añadir».
+    return `<div class="card" id="weight-goal"><div class="card-head"><h2>${g.reached ? '🎉 ¡Conseguido!' : `Te faltan ${fmt1(Math.abs(g.left))} kg`}</h2><span class="sub">Objetivo: ${fmtKg(S.goal)} kg</span></div>
       <div class="progress"><div style="width:${(g.part * 100).toFixed(1)}%"></div></div></div>`;
   }
 
