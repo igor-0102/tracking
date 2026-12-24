@@ -79,12 +79,6 @@ jobs:
           name: Tracking-apk
           path: Tracking.apk
 
-      - name: TEMPORAL · qué lleva el APK
-        run: |
-          M=android/app/build/outputs/mapping/release
-          unzip -lv Tracking.apk | sort -k3 -n -r | head -25
-          grep -n -B1 -A5 -iE "health|GeneratedMessageLite" $M/configuration.txt | head -90
-          grep -nE "^androidx.health.platform.client.permission|^androidx.health.platform.client.service.*Service |^io.github.igor0102" $M/mapping.txt | head -60
       # Qué se ha quitado al reducir el código, por si algo falla en el móvil.
       - uses: actions/upload-artifact@v4
         if: steps.clave.outputs.ok == 'true'
@@ -98,7 +92,7 @@ jobs:
     needs: apk
     if: needs.apk.outputs.ok == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       IMAGEN: system-images;android-35;google_apis;x86_64
     steps:
@@ -124,7 +118,7 @@ jobs:
           echo "PUBLICADA=$TAG" >> "$GITHUB_ENV"
 
       - name: Bajar el móvil virtual
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: |
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           # avdmanager y el emulador tienen que mirar en la misma carpeta (en los ordenadores de GitHub no lo hacen solos).
@@ -154,14 +148,6 @@ jobs:
 
       - name: Probar el APK
         run: node tools/prueba-apk.cjs Tracking.apk publicado.apk "$RUNNER_TEMP/publicada"
-
-      - name: TEMPORAL · capturas en el registro
-        if: always()
-        run: |
-          [ -d prueba-apk ] || exit 0
-          sudo apt-get install -y -qq imagemagick > /dev/null
-          cd prueba-apk && montage *.png -resize 300x -geometry +8+8 -tile 6x -background gray todo.jpg && convert todo.jpg -quality 62 todo.jpg && ls -la
-          echo "=== capturas"; base64 -w 3000 todo.jpg; echo "=== fin capturas"
 
       - uses: actions/upload-artifact@v4
         if: always()
