@@ -76,11 +76,15 @@ window.ExerciseBankPicker = (() => {
     });
   }
 
-  // Fila de Ajustes → Entreno (en index.html: botón #set-ex-missing).
+  // Fila de Ajustes → Entreno (en index.html: botón #set-ex-missing). Se cuenta con el bloque abierto: hay que buscar
+  // la foto de cada ejercicio.
   function renderSetting() {
     const el = document.getElementById('set-ex-missing-n');
-    if (el) { const n = ExerciseThumb.missing().length; el.textContent = n ? `${n} sin foto` : 'Todos con foto'; }
+    if (!el || !el.closest('details')?.open) return;
+    const n = ExerciseThumb.missing().length;
+    el.textContent = n ? `${n} sin foto` : 'Todos con foto';
   }
+  document.getElementById('settings-training')?.addEventListener('toggle', renderSetting);
   document.addEventListener('click', e => { if (e.target.closest('#set-ex-missing')) openMissing(); });
 
   return { open, openMissing, renderSetting };

@@ -90,6 +90,7 @@ module.exports = ({ ok, fail, checkWidth }) => {
         read: () => ({ weights: [{ time: Date.parse('2026-01-05T08:00:00'), kg: 81.2 }], steps: [], sessions: [] }) };
     });
     await tab(page, 'peso');
+    await page.click('#peso-seg [data-view="resumen"]'); await page.waitForTimeout(100);   // las fotos se pintan al entrar
     await page.click('#peso-seg [data-view="fotos"]'); await page.waitForTimeout(500);
     await page.click('[data-folder="pick"]'); await page.waitForTimeout(800);
     const folder = await page.locator('#photos-gallery .photo-thumb span', { hasText: '📁' }).count();

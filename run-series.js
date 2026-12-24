@@ -4,11 +4,12 @@
      series: { hr: [[seg, ppm]], cad: [[seg, pasos/min]], spd: [[seg, m/s]], dist: [[seg, metros acumulados]] }  (seg desde start)
      start, end (ms) · laps: [[segInicio, segFin, metros]] · indoor: true (cinta o bici estática) · notes
      hc: { id, app, device, route: 'ok' | 'consent' | 'none' }  → de Health Connect
+   Guardados, points y cada serie son un texto compacto (track-pack.js, v3.16.0); aquí se aceptan de las dos formas.
    Un punto del hilo: { s, mv, d, v, up, down, ele?, hr?, cad?, lat?, lon? } (seg, seg en movimiento, metros, m/s…). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./geo.js'), require('./gpx.js'));
-  else root.RunSeries = factory(root.Geo, root.Gpx);
-})(typeof self !== 'undefined' ? self : globalThis, function (Geo, Gpx) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./geo.js'), require('./gpx.js'), require('./track-pack.js'));
+  else root.RunSeries = factory(root.Geo, root.Gpx, root.TrackPack);
+})(typeof self !== 'undefined' ? self : globalThis, function (Geo, Gpx, TrackPack) {
   'use strict';
 
   const MAX = 600, GAP = 60, MOVING_MPS = 0.5, NEAR = 30, SMOOTH = 15, KM = 1000, MI = 1609.344;
@@ -98,7 +99,7 @@
 
   /* Hilo completo de un recorrido. [] si no hay ni GPS con horas ni datos del reloj. */
   function stream(track) {
-    const series = (track && track.series) || {}, points = Gpx.unpack(track && track.points);
+    const series = TrackPack.series(track && track.series), points = Gpx.unpack(track && track.points);
     let base = fitDistance(fromPoints(points, track && track.start), track);
     if (!base.length) base = fromWatch(series, (track && track.summary) || {});
     if (!base.length) base = (series.hr || []).map(([s]) => ({ s, mv: s, d: 0, v: 0, up: 0, down: 0 }));
@@ -155,7 +156,7 @@
   const ZONES = [[0, 'Muy suave'], [0.6, 'Suave'], [0.7, 'Moderado'], [0.8, 'Fuerte'], [0.9, 'Máximo']];
   /* Segundos en cada zona de pulso según el pulso máximo: [{ zone: 1…5, name, from, to, sec, pct }] o [] sin datos. */
   function zones(hrRows, maxHr) {
-    const rows = hrRows || [];
+    const rows = TrackPack.unpack(hrRows);
     if (rows.length < 2 || !(maxHr > 0)) return [];
     const out = ZONES.map(([p, name], i) => ({ zone: i + 1, name, from: Math.round(p * maxHr), to: ZONES[i + 1] ? Math.round(ZONES[i + 1][0] * maxHr) - 1 : null, sec: 0 }));
     for (let i = 1; i < rows.length; i++) {
@@ -189,7 +190,7 @@
 
   /* Resumen que se guarda con el recorrido (en cinta o bici estática no hay marcas: no son comparables). act: { points, series, start, end, indoor, dev: { distanceM, movingSec, kcal, avgHr, maxHr, gainM, avgCad, maxSpeed, steps } }. */
   function summary(act, weightKg = null) {
-    const dev = act.dev || {}, series = act.series || {}, gps = (act.points || []).length > 1;
+    const dev = act.dev || {}, series = TrackPack.series(act.series), gps = (act.points || []).length > 1;
     const a = gps ? Geo.analyze(act.points, { unit: 'km', weightKg }) : null;
     const totalSec = Math.max(0, Math.round((act.end - act.start) / 1000)), km = round((dev.distanceM > 0 ? dev.distanceM : a ? a.distanceM : 0) / KM, 2);
     const track = { start: act.start, points: gps ? Gpx.pack(act.points) : [], series, summary: { km }, hc: act.hc }, nodes = stream(track);
@@ -205,12 +206,12 @@
     return out;
   }
 
-  const empty = track => !(Array.isArray(track && track.points) && track.points.length > 1);
+  const empty = track => !(track && track.points && track.points.length > 1);   // en texto siempre hay 2 puntos o más
   /* Completa un recorrido guardado con lo que traiga otra fuente. Nunca quita ni cambia lo que ya había; solo rellena huecos. */
   function merge(track, act, weightKg = null) {
     const out = { ...track }, gotRoute = empty(track) && (act.points || []).length > 1, half = empty(track) && !!(track.hc && track.hc.basic);
     if (gotRoute) out.points = Gpx.pack(act.points);
-    const have = track.series || {}, series = { ...(act.series || {}), ...Object.fromEntries(Object.entries(have).filter(([, v]) => v && v.length)) };
+    const have = TrackPack.series(track.series), series = { ...(act.series || {}), ...Object.fromEntries(Object.entries(have).filter(([, v]) => v && v.length)) };
     if (Object.values(series).some(v => v && v.length)) out.series = series;
     for (const k of ['start', 'end', 'laps', 'notes', 'indoor']) if (out[k] == null && act[k] != null) out[k] = act[k];
     if (act.hc || track.hc) out.hc = { ...(track.hc || {}), ...(act.hc || {}), ...(empty(out) ? {} : { route: 'ok' }) };

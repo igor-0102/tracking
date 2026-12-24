@@ -9,6 +9,9 @@
   'use strict';
 
   const VERSIONS = [
+    { version: '3.16.0', date: '2026-12-24', items: [
+      'La app abre más rápido y gasta menos: ahora solo prepara la pantalla que estás mirando.',
+    ] },
     { version: '3.15.0', date: '2026-12-24', items: [
       'Hevy gratis, sin Hevy Pro: en Hevy abre el entreno, toca Compartir → «Copiar texto» y en Tracking toca «Pegar». Lo ves antes de guardarlo y entra con sus series, kilos y repeticiones.',
       '«Pegar» está en Ajustes → Vinculaciones → Hevy y, si ya usas Hevy, también en Entreno. Tracking solo mira lo que has copiado cuando tocas el botón.',

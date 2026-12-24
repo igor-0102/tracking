@@ -1,7 +1,7 @@
 /* Tracking · registro de peso. Todo se guarda en este dispositivo (IndexedDB). */
 'use strict';
 
-const APP_VERSION = '3.15.0';
+const APP_VERSION = '3.16.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -24,7 +24,7 @@ function idxToISO(i) {
 }
 const isoToDMY = iso => { const [y, m, d] = iso.split('-'); return `${d}-${m}-${y}`; };
 const weekday = idx => ((idx + 4) % 7 + 7) % 7; // 0 = domingo
-const dtf = o => new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', ...o });
+const dtf = (o, f = null) => ({ format: d => (f ||= new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', ...o })).format(d) });   // se crea al usarse
 const F = {
   wdDayMon: dtf({ weekday: 'short', day: 'numeric', month: 'short' }),
   wdDay: dtf({ weekday: 'short', day: 'numeric' }),
@@ -671,4 +671,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Arranca cuando todos los scripts (gym.js, diet.js…) ya están cargados.
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', init); else init();

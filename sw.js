@@ -1,8 +1,7 @@
 /* Tracking · service worker: guarda la app para usarla sin conexión.
    Al publicar cambios, sube VERSION para que los móviles se actualicen. */
-const VERSION = 'tracking-3.15.0';
+const VERSION = 'tracking-3.16.0';
 const ASSETS = [
-  './',
   './index.html',
   './styles.css',
   './styles-extra.css',
@@ -80,6 +79,7 @@ const ASSETS = [
   './gym-motivation.js',
   './workout-view.js',
   './workout-view-ui.js',
+  './track-pack.js',
   './tracks-store.js',
   './app-update.js',
   './changelog.js',
@@ -108,6 +108,7 @@ const ASSETS = [
   './storage-size.js',
   './storage-ui.js',
   './backup-summary.js',
+  './paint.js',
   './app.js',
   './file-export.js',
   './backup.js',
@@ -186,40 +187,70 @@ const ASSETS = [
 // Fotos de ejercicios (exercise-images.js): caché aparte que no se borra al actualizar la app,
 // así solo se descargan las que falten. Si cambian las fotos, sube IMG_CACHE.
 const IMG_CACHE = 'trk-ex-img-1';
-importScripts('./exercise-images.js', './exercise-bank.js');
+// v3.16.0: las dos listas de fotos solo se cargan al instalar y al activar, no cada vez que se abre la app.
+const loadPhotoLists = () => { if (!self.ExerciseBank) importScripts('./exercise-images.js', './exercise-bank.js'); };
+// Sin pasar por la otra caché del navegador: antes quedaba todo guardado dos veces (unos 12 MB de más).
+const direct = url => new Request(url, { cache: 'no-store' });
 async function cacheFiles(files) {
-  const c = await caches.open(IMG_CACHE);
-  const missing = [];
-  for (const f of files) if (!(await c.match('./' + f))) missing.push('./' + f);
+  const c = await caches.open(IMG_CACHE), have = new Set((await c.keys()).map(r => r.url));
+  const missing = files.filter(f => !have.has(new URL(f, location.href).href)).map(direct);
   // De 40 en 40: si el móvil corta a medias, lo ya bajado se queda y la próxima vez sigue por donde iba.
   for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40));
 }
 const cacheExerciseImages = () => cacheFiles(self.ExerciseImages.files());
 // Banco de fotos (img/bank/, ~6 MB): se baja después de instalar, sin retrasar la actualización.
-const cacheBankImages = () => cacheFiles(self.ExerciseBank.files()).catch(error => console.warn('Banco de fotos:', error));
-
-// v3.14.0: para abrir antes, se guarda una copia de la página con todos los scripts ya dentro: una lectura en vez de ~170
-// (medido con el procesador frenado 4 veces: de 417 a 229 ms hasta que la app está lista). Cada archivo sigue en su propio <script>, así que si uno falla no
-// arrastra a los demás. Si no se puede preparar, se usa index.html con los archivos sueltos, como siempre.
-const PAGE = './index-junto.html';
-async function joinScripts(html, read) {
-  const parts = await Promise.all(html.split(/(<script src="[^"]+"><\/script>)/).map(async part => {
-    const m = /^<script src="([^"]+)">/.exec(part), code = m && await read(`./${m[1]}`);
-    return code ? `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>` : part;
-  }));
-  return parts.join('');
+async function cacheBankImages() {
+  try { loadPhotoLists(); await cacheFiles(self.ExerciseBank.files()); }
+  catch (error) { console.warn('Banco de fotos:', error); }
 }
-async function savePage(c) {
-  const read = async url => { const r = await c.match(url); return r ? r.text() : ''; };
-  try { await c.put(PAGE, new Response(await joinScripts(await read('./index.html'), read), { headers: { 'content-type': 'text/html; charset=utf-8' } })); }
-  catch (error) { console.warn('Página con los scripts dentro:', error); }
+
+/* v3.16.0 · Un solo archivo con todos los scripts de index.html (app-junto.js): abre antes que ~170 y se guarda una vez.
+   - Si hace falta un script suelto, se corta de ahí (cutScript).
+   - Si el archivo junto fallase al abrir, la página se vuelve a cargar con los scripts sueltos (?sueltos): un fallo en uno
+     no deja la app sin abrir. */
+const PAGE = './index-junto.html', JOINED = './app-junto.js', TAG = /<script src="([^"]+)"><\/script>\s*/g;
+const mark = name => `\n;/*@@ ${name} @@*/\n`;
+const scriptNames = html => [...html.matchAll(TAG)].map(m => m[1]);
+const joinScripts = (names, codes) => `'use strict';${names.map((name, i) => mark(name) + codes[i]).join('')}\n;/*@@ fin @@*/\nwindow.APP_JUNTA = true;\n`;
+function cutScript(joined, name) {
+  const start = joined.indexOf(mark(name)) + mark(name).length;
+  return start < mark(name).length ? null : joined.slice(start, joined.indexOf('\n;/*@@ ', start));
+}
+const FALLBACK = `<script>addEventListener('error', function (e) {
+  if (window.APP_JUNTA || (e.target !== window && !/app-junto/.test(e.target.src))) return;
+  location.replace(location.pathname + (location.search ? location.search + '&' : '?') + 'sueltos');
+}, true);</script>`;
+function pageWithJoined(html) {
+  let first = true;
+  return html.replace(TAG, () => { const out = first ? `${FALLBACK}\n<script defer src="${JOINED.slice(2)}"></script>\n` : ''; first = false; return out; });
+}
+
+// Lo que pesa y se usa poco (alimentos del USDA y mapas) se guarda comprimido y se descomprime al pedirlo.
+const PACKED = ['./foods-usda.js', './vendor/leaflet/leaflet.js'];
+const typed = (body, type, extra) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, ...extra } });
+const pack = res => (self.CompressionStream ? typed(res.body.pipeThrough(new CompressionStream('gzip')), 'text/javascript', { 'x-comprimido': 'gzip' }) : res);
+const unpack = res => (res.headers.get('x-comprimido') ? typed(res.body.pipeThrough(new DecompressionStream('gzip')), 'text/javascript') : res);
+
+async function download(url) {
+  const res = await fetch(direct(url));
+  if (!res.ok) throw new Error(`No se pudo bajar ${url} (${res.status})`);
+  return res;
+}
+async function saveApp() {
+  const html = await (await download('./index.html')).text(), names = scriptNames(html);
+  const rest = ASSETS.filter(url => url !== './index.html' && !names.includes(url.slice(2)));
+  const [codes, files] = await Promise.all([Promise.all(names.map(async n => (await download(`./${n}`)).text())), Promise.all(rest.map(download))]);
+  const c = await caches.open(VERSION);
+  await Promise.all([
+    c.put('./index.html', typed(html, 'text/html')), c.put(PAGE, typed(pageWithJoined(html), 'text/html')),
+    c.put(JOINED, typed(joinScripts(names, codes), 'text/javascript')),
+    ...files.map((res, i) => c.put(rest[i], PACKED.includes(rest[i]) ? pack(res) : res)),
+  ]);
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(Promise.all([
-    caches.open(VERSION).then(async c => { await c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))); await savePage(c); }),
-    cacheExerciseImages(),
-  ]));
+  loadPhotoLists();
+  e.waitUntil(Promise.all([saveApp(), cacheExerciseImages()]));
 });
 
 self.addEventListener('activate', e => {
@@ -228,6 +259,7 @@ self.addEventListener('activate', e => {
     await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && k !== IMG_CACHE)).map(k => caches.delete(k)));
     await self.clients.claim();
     cacheBankImages();
+    if (keys.includes(TILE_CACHE)) await trimTiles(await caches.open(TILE_CACHE));
   })());
 });
 
@@ -236,18 +268,22 @@ self.addEventListener('message', e => {
 });
 
 // Teselas del mapa de OpenStreetMap (D1): las ya vistas se guardan para verlas otra vez sin conexión.
-// Solo las que el usuario mira (nada de descargas masivas, como pide su política de uso); máximo 2000.
-const TILE_CACHE = 'trk-tiles', TILE_MAX = 2000;
+// Solo las que el usuario mira (nada de descargas masivas, como pide su política de uso); máximo 800 (v3.16.0; antes 2000,
+// que podían ocupar 40 MB). Al pasarse se quitan las más antiguas de 100 en 100, para no contarlas con cada una.
+const TILE_CACHE = 'trk-tiles', TILE_MAX = 800;
+let tileCount = null;
+async function trimTiles(c) {
+  if (tileCount != null && ++tileCount <= TILE_MAX) return;
+  const keys = await c.keys(), extra = keys.length > TILE_MAX ? keys.length - TILE_MAX + 100 : 0;
+  tileCount = keys.length - extra;
+  await Promise.all(keys.slice(0, extra).map(k => c.delete(k)));
+}
 async function tile(req) {
   const c = await caches.open(TILE_CACHE);
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) {
-    await c.put(req, res.clone());
-    const keys = await c.keys();
-    if (keys.length > TILE_MAX) await Promise.all(keys.slice(0, keys.length - TILE_MAX).map(k => c.delete(k)));
-  }
+  if (res.ok) { await c.put(req, res.clone()); await trimTiles(c); }
   return res;
 }
 
@@ -255,19 +291,26 @@ async function tile(req) {
 let appCacheP = null;
 const appCache = () => (appCacheP ||= caches.open(VERSION));
 
+async function openPage(req) {
+  const cache = await appCache(), loose = new URL(req.url).searchParams.has('sueltos');
+  return (!loose && await cache.match(PAGE)) || (await cache.match('./index.html')) || fetch(req);
+}
+async function looseScript(cache, req) {
+  const name = new URL(req.url).pathname.slice(new URL('./', location.href).pathname.length), joined = name.endsWith('.js') && await cache.match(JOINED);
+  const code = joined && cutScript(await joined.text(), name);
+  return code ? typed(code, 'text/javascript') : null;
+}
+async function openFile(req) {
+  const cache = await appCache();
+  const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE })) || (await looseScript(cache, req));
+  if (hit) return unpack(hit);
+  const res = await fetch(req);
+  if (res.ok && new URL(req.url).pathname.includes('/img/bank/')) (await caches.open(IMG_CACHE)).put(req, res.clone());
+  return res;
+}
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method === 'GET' && new URL(req.url).hostname === 'tile.openstreetmap.org') { e.respondWith(tile(req)); return; }
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith((async () => {
-    const cache = await appCache();
-    if (req.mode === 'navigate') {
-      return (await cache.match(PAGE)) || (await cache.match('./index.html')) || fetch(req);
-    }
-    const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE }));
-    if (hit) return hit;
-    const res = await fetch(req);
-    if (res.ok && new URL(req.url).pathname.includes('/img/bank/')) (await caches.open(IMG_CACHE)).put(req, res.clone());
-    return res;
-  })());
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET') return;
+  if (url.hostname === 'tile.openstreetmap.org') e.respondWith(tile(req));
+  else if (url.origin === location.origin) e.respondWith(req.mode === 'navigate' ? openPage(req) : openFile(req));
 });

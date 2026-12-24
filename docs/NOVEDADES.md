@@ -3,6 +3,9 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.16.0 · 2026-12-24
+- La app abre más rápido y gasta menos: ahora solo prepara la pantalla que estás mirando.
+
 ## 3.15.0 · 2026-12-24
 - Hevy gratis, sin Hevy Pro: en Hevy abre el entreno, toca Compartir → «Copiar texto» y en Tracking toca «Pegar». Lo ves antes de guardarlo y entra con sus series, kilos y repeticiones.
 - «Pegar» está en Ajustes → Vinculaciones → Hevy y, si ya usas Hevy, también en Entreno. Tracking solo mira lo que has copiado cuando tocas el botón.

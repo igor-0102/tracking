@@ -22,3 +22,11 @@ test('versión 1.x (solo pesos) y 2.x (sin pasos ni medidas)', () => {
   assert.match(B.text(v2, dmy), /^Esta copia tiene 0 pesos, 1 entreno y 1 rutina\./);
   assert.equal(B.count(null).weights, 0);
 });
+
+test('huella: igual si no cambia nada y distinta con cualquier cambio', () => {
+  const data = { app: 'tracking', exported: '', entries: [{ date: '2026-01-01', kg: 80 }] }, mark = B.fingerprint(JSON.stringify(data));
+  assert.equal(B.fingerprint(JSON.stringify(data)), mark);
+  assert.notEqual(B.fingerprint(JSON.stringify({ ...data, entries: [{ date: '2026-01-01', kg: 81 }] })), mark);
+  assert.notEqual(B.fingerprint(''), B.fingerprint(' '));
+  assert.match(mark, /^\d+-[0-9a-z]+$/);
+});

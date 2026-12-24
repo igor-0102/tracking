@@ -131,5 +131,5 @@ window.RunUI = (() => {
 
   window.addEventListener('load', () => setTimeout(() => window.RunRecord?.offerRecovery(), 1500));
 
-  return { render, saveActivity, importFile, activities, typeOf, dist, fmtPace, workoutOf };
+  return { render, saveActivity, importFile, activities, typeOf, dist, fmtPace, workoutOf };   // render: paint.js lo cambia
 })();

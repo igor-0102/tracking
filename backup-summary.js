@@ -36,5 +36,12 @@
     return `${when} ${list}${c.active ? ', además de un entreno en curso' : ''}. Se suman a lo que ya tienes (no se borra nada).`;
   }
 
-  return { count, text };
+  /* v3.16.0 · Huella corta de un texto: la copia automática no se escribe otra vez si no ha cambiado nada. */
+  function fingerprint(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return `${s.length}-${(h >>> 0).toString(36)}`;
+  }
+
+  return { count, text, fingerprint };
 });
