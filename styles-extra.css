@@ -70,7 +70,6 @@
 /* Entreno → Ejercicios: el grupo muscular debajo del nombre y «26 veces» en una línea. */
 #ex-list .hist-date { min-width: 0; overflow-wrap: anywhere; }
 #ex-list .hist-date small { display: block; margin-left: 0; }
-#ex-list .hist-row > .sub { white-space: nowrap; flex: none; }
 /* Entreno → Correr: los tipos de actividad caben en 360 px («Senderismo» se cortaba). */
 #run-type { display: flex; }
 #run-type button { flex: 1 1 auto; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; }
@@ -103,8 +102,6 @@
 .mg-zone { background: color-mix(in srgb, var(--fg) 12%, transparent); }
 
 /* C74 · Semana de descarga. */
-.deload-card { margin-top: 14px; }
-.deload-card .sub { margin: 0 0 10px; }
 
 /* C76–C77 · Grasa corporal estimada y cintura ÷ estatura (Peso → Medidas). */
 .bf-card { margin-top: 12px; }
@@ -265,3 +262,29 @@
 .photos-save { display: block; margin: 0 auto; }
 /* Selectores pequeños: cada botón mide lo que su texto («Semanas» y «Temporizador» tocaban los bordes). */
 .seg-small button { flex: 1 1 auto; }
+
+/* Entreno → Rutinas: una línea por rutina, con «Empezar» a la derecha. */
+.list-head { margin: 4px 4px 8px; }
+.routine { min-height: 66px; padding: 10px 16px; cursor: default; }
+.routine:active { background: transparent; }
+.routine-open { flex: 1; min-width: 0; align-self: stretch; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.routine-open b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.routine-open small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.routine .btn { flex: none; }
+.deload-card { padding: 0; }
+.deload-card > :not(summary) { margin: 0 16px 14px; }
+.muscle-entry { margin-bottom: 12px; }
+
+/* Entreno → Historial. */
+.hist-hc { min-height: 44px; font-size: 14px; }
+#gym-hist-list > * + * { margin-top: 14px; }
+#gym-hist-list .month-head { margin-top: 4px; }
+
+/* Entreno → Correr. */
+.run-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.run-totals { margin: 8px 0 0; }
+[data-run-open] .hist-date { min-width: 0; overflow-wrap: anywhere; }
+[data-run-open] .hist-date small { display: block; margin-left: 0; }
+.shoe-row { padding: 12px 16px; }
+.shoe-row .progress { height: 6px; margin: 8px 0 2px; }
+.pr-row .chev { flex: none; }

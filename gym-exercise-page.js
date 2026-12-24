@@ -19,15 +19,26 @@ function exStatsHTML(id, ss) {
       <div class="card stat"><div class="label">Máx. reps</div><div class="val">${b.reps}</div><div class="sub">${maxReps ? esc(fmtSet(maxReps)) : ''}</div></div>
     </div>`;
 }
-function exHistoryHTML(id, ss) {
+// Pocas sesiones a la vista (eran 40 de golpe, una pantalla larguísima); «Ver más» añade de 20 en 20.
+const EX_FIRST = 5, EX_MORE = 20;
+function exSessionHTML({ w, ex }) {
   const u = GymUnits.unitFor('weight');
-  const setHTML = (e, s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span><small class="sub">${s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${u}` : ''}</small></div>`;
-  return `<h3 class="section-title">Historial</h3>
-    ${ss.slice(0, 40).map(({ w, ex: e }) => `<div class="card ex-detail">
-      <div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>
-      ${e.sets.map((s, i) => setHTML(e, s, i)).join('')}
-    </div>`).join('')}
-    ${ss.length > 40 ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="40">Ver más sesiones (${ss.length - 40})</button>` : ''}`;
+  return `<div class="card ex-detail"><div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>
+    ${ex.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(ex, i)}</span><span>${esc(fmtSet(s))}</span><small class="sub">${
+      s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${u}` : ''}</small></div>`).join('')}</div>`;
+}
+function exHistoryHTML(id, ss) {
+  return `<h3 class="section-title">Historial</h3>${ss.slice(0, EX_FIRST).map(exSessionHTML).join('')}
+    ${ss.length > EX_FIRST ? `<button class="btn btn-ghost btn-block" data-ex-more="${esc(id)}" data-shown="${EX_FIRST}">Ver más sesiones (${ss.length - EX_FIRST})</button>` : ''}`;
+}
+function exShowMore(button) {
+  const all = exHist.get(button.dataset.exMore) || [], shown = Number(button.dataset.shown) || 0, next = shown + EX_MORE;
+  button.insertAdjacentHTML('beforebegin', all.slice(shown, next).map(exSessionHTML).join(''));
+  // Las sesiones nuevas van en la misma pestaña de la ficha que el botón (exercise-tabs.js).
+  if (button.dataset.exSec) for (let el = button.previousElementSibling; el && !el.dataset.exSec; el = el.previousElementSibling) el.dataset.exSec = button.dataset.exSec;
+  if (next >= all.length) { button.remove(); return; }
+  button.dataset.shown = String(next);
+  button.textContent = `Ver más sesiones (${all.length - next})`;
 }
 // C41 · si el grupo muscular sale del banco de fotos, ofrecer guardarlo (o elegir otro).
 function muscleGuessHTML(ex) {
@@ -109,6 +120,8 @@ function openExercise(id) {
   };
   draw();
   pg.el.addEventListener('click', async e => {
+    const more = e.target.closest('[data-ex-more]');
+    if (more) { exShowMore(more); return; }
     const m = e.target.closest('[data-m]'), xr = e.target.closest('[data-xr]');
     if (m || xr) { if (m) metric = m.dataset.m; else range = xr.dataset.xr; draw(); return; }
     const b = e.target.closest('[data-x]');

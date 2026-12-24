@@ -1,5 +1,5 @@
 /* Página de una rutina: al tocarla en Entreno → Rutinas se ve la última vez que la hiciste
-   (resumen, comparación y series por ejercicio) y se puede empezar desde ahí.
+   (resumen, comparación y series por ejercicio) y se puede empezar desde ahí. Menú ⋯: gym-routines.js.
    Sustituye a la pestaña «Último entreno» (C4 de Codex); reutiliza su análisis del ejercicio. */
 'use strict';
 
@@ -55,7 +55,7 @@
     const sets = routine.exercises.reduce((n, e) => n + e.sets.length, 0);
     return `<div class="page-bar"><button class="icon-btn" data-rp="back" aria-label="Volver">${backIcon}</button>
         <div class="page-bar-title"><b>${esc(routine.name)}</b><small>${nOf(routine.exercises.length, 'ejercicio')} · ${nOf(sets, 'serie')}</small></div>
-        <button class="btn btn-small btn-ghost" data-rp="edit">Editar</button></div>
+        <button class="btn btn-small btn-ghost" data-rp="edit">Editar</button><button class="icon-btn icon-btn-sm" data-rp="menu">${dotsIcon}</button></div>
       <div class="page-body">${lastTimeCard(last)}<div data-rp-comparison></div>
         <h3 class="section-title">${last ? 'Lo que hiciste la última vez' : 'Ejercicios'}</h3>
         ${routine.exercises.map(e => exerciseCard(e, last, prSet)).join('') || '<p class="fine center">La rutina no tiene ejercicios. Toca «Editar» para añadirlos.</p>'}</div>
@@ -72,25 +72,18 @@
     pg.el.innerHTML = pageHTML(routine, last);
     const comparison = last && window.GymSummaryComparison?.comparisonCard(window.GymSummaryComparison.comparison(last, G.workouts));
     if (comparison) pg.el.querySelector('[data-rp-comparison]').append(comparison);
-    pg.el.addEventListener('click', e => {
+    pg.el.addEventListener('click', async e => {
       const b = e.target.closest('[data-rp]');
       if (!b) return;
       const action = b.dataset.rp;
       if (action === 'back') popLayer();
       else if (action === 'session' && last) openWorkoutDetail(last.id);
       else if (action === 'ex') openExerciseWithAnalysis(b.dataset.ex);
+      else if (action === 'menu') { if (await RoutineList.menu(routine.id)) popLayer(); }
       else if (action === 'edit') { popLayer(); setTimeout(() => editRoutine(routine), 260); }
       else if (action === 'start') { popLayer(); setTimeout(() => startWorkout({ routine }), 260); }
     });
   }
-
-  // Tocar la tarjeta de una rutina (fuera de sus botones) abre su página.
-  document.querySelector('#gym-rutinas')?.addEventListener('click', e => {
-    if (e.target.closest('[data-g]')) return;
-    const card = e.target.closest('.routine[data-rid]');
-    const routine = card && G.routines.find(r => r.id === card.dataset.rid);
-    if (routine) openRoutinePage(routine);
-  });
 
   window.GymRoutinePage = Object.freeze({ openRoutinePage, exerciseAnalysisCard, exerciseAnalysisHTML });
 })();

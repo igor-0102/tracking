@@ -1,5 +1,4 @@
-/* Historial de entrenos: buscador por nombre del entreno o de sus ejercicios, «Ver más sesiones»
-   en la página de un ejercicio y exportar todos los entrenos a CSV. No cambia los datos guardados. */
+/* Historial de entrenos (gym-history-ui.js): buscador por nombre del entreno o de sus ejercicios. No cambia los datos. */
 'use strict';
 
 (() => {
@@ -31,12 +30,8 @@
       row.hidden = !words.every(word => text.includes(word)) || (healthOnly && !(w && w.source === 'health'));
       if (!row.hidden) visible++;
     });
-    list.querySelectorAll('.month-head').forEach(head => {
-      let next = head.nextElementSibling, any = false;
-      while (next && !next.matches('.month-head')) { if (next.matches('[data-wid]') && !next.hidden) any = true; next = next.nextElementSibling; }
-      head.hidden = !any;
-    });
-    [...list.children].forEach(el => { if (!el.matches('[data-wid], .month-head')) el.hidden = !!filtering; });
+    list.querySelectorAll('.wk-month').forEach(month => { month.hidden = !month.querySelector('[data-wid]:not([hidden])'); });
+    [...list.children].forEach(el => { if (!el.matches('.wk-month')) el.hidden = !!filtering; });
     empty.hidden = !(filtering && !visible);
   }
 
@@ -52,25 +47,5 @@
   });
   new MutationObserver(() => { if (query.trim() || healthOnly) filterRows(); else syncChip(); }).observe(list, { childList: true });
 
-  function sessionHTML({ w, ex }) {
-    const unit = GymUnits.unitFor('weight');
-    const sets = ex.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(ex, i)}</span><span>${esc(fmtSet(s))}</span><small class="sub">${s.type !== 'warmup' && s.kg && s.reps ? `1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${unit}` : ''}</small></div>`).join('');
-    return `<div class="card ex-detail"><div class="wk-item-head"><b>${esc(w.title)}</b><small>${fmtWDate(w.start)}</small></div>${sets}</div>`;
-  }
-
-  function showMoreSessions(button) {
-    const all = exHist.get(button.dataset.exMore) || [];
-    const shown = Number(button.dataset.shown) || 0;
-    button.insertAdjacentHTML('beforebegin', all.slice(shown, shown + 40).map(sessionHTML).join(''));
-    const next = shown + 40;
-    if (next >= all.length) { button.remove(); return; }
-    button.dataset.shown = String(next);
-    button.textContent = `Ver más sesiones (${all.length - next})`;
-  }
-
-  document.addEventListener('click', event => {
-    const more = event.target.closest('[data-ex-more]');
-    if (more) { showMoreSessions(more); return; }
-  });
   window.GymHistorySearch = Object.freeze({ filter: filterRows });
 })();

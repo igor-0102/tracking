@@ -1,4 +1,4 @@
-/* Tracking · C74 · tarjeta «Semana de descarga» arriba en Entreno → Rutinas. Cálculo en deload.js; los ejercicios
+/* Tracking · C74 · «¿Una semana más suave?» debajo de las rutinas, plegada (3.17.0). Cálculo en deload.js; los ejercicios
    estancados son los que ya avisan en su ficha (ExerciseInsights.status, que respeta el interruptor de avisos). */
 'use strict';
 
@@ -19,9 +19,9 @@ window.DeloadUI = (() => {
     if (weeks < Deload.MIN_WEEKS || !enabled) return '';
     const stalled = stalledCount();
     if (!Deload.show({ weeks, stalled, hideUntil: S.deloadHideUntil, today: todayISO(), enabled })) return '';
-    return `<div class="card deload-card"><div class="card-head"><h2>🧘 ¿Una semana más suave?</h2></div>
+    return `<details class="card more-box deload-card"><summary>🧘 ¿Una semana más suave?</summary>
       <p class="sub">${Deload.text(weeks, stalled)}</p>
-      <button class="btn btn-small" data-deload-hide>Ahora no</button></div>`;
+      <button class="btn btn-small" data-deload-hide>Ahora no</button></details>`;
   }
 
   document.addEventListener('click', async e => {

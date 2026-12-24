@@ -1,4 +1,4 @@
-/* Tracking · Entreno → Correr → «Mis rutas» (C21): crear rutas tocando el mapa, guardarlas con nombre, importar y
+/* Tracking · Entreno → Correr → ⋯ → «Mis rutas» (C21): crear rutas tocando el mapa, guardarlas con nombre, importar y
    exportar GPX y «Correr esta ruta». Las rutas se guardan en TracksStore con kind: 'route' (van en la copia).
    Sin conexión se pueden ver y correr (la línea sin fondo), pero no crear una nueva. Lógica en route-plan.js. */
 'use strict';
@@ -18,7 +18,6 @@ window.RunRoutes = (() => {
   function infoText(s) {
     return [RunUI.dist(s.km), s.gainM != null ? `↑ ${s.gainM} m` : 'desnivel: sin datos', s.estSec ? `≈ ${RunStats.fmtTime(s.estSec * 1000)} a tu ritmo` : ''].filter(Boolean).join(' · ');
   }
-  const buttonHTML = () => '<button class="btn btn-ghost btn-block btn-small" data-routes>🗺 Mis rutas</button>';
 
   /* ---------- Lista ---------- */
   function openList() {
@@ -173,6 +172,5 @@ window.RunRoutes = (() => {
     st.offRoute = off;
   }
 
-  document.addEventListener('click', e => { if (e.target.closest('[data-routes]')) openList(); });
-  return { buttonHTML, openList, liveHTML, check, routes };
+  return { openList, liveHTML, check, routes };
 })();

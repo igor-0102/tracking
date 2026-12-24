@@ -1,5 +1,5 @@
 /* Tracking · v3.17.0 · ir a cualquier sitio de la app, y piezas de pantalla que se repiten.
-   Nav.go('peso/medidas'), Nav.go('ajustes:hevy') o Nav.go('ajustes:training#ex-photos-btn'): cierra lo que haya abierto
+   Nav.go('peso/medidas'), Nav.go('ajustes:hevy') o Nav.go('ajustes:training#set-ex-missing'): cierra lo que haya abierto
    encima, enseña la pestaña (con su vista o su bloque de Ajustes) y marca un momento lo pedido.
    Es lo que usan los botones con data-goto y la lupa (find-ui.js). */
 'use strict';

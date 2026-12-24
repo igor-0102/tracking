@@ -1,4 +1,4 @@
-/* Tracking · Entreno → Rutinas → «Ver rutinas de ejemplo» (C34). Datos en routine-templates.js. */
+/* Tracking · Entreno → Rutinas → «＋ Nueva» → «Elegir una de ejemplo» (C34). Datos en routine-templates.js. */
 'use strict';
 
 window.RoutineTemplatesUI = (() => {
@@ -6,8 +6,6 @@ window.RoutineTemplatesUI = (() => {
   const item = id => catalog().find(c => c.id === id);
   const regions = groups => [...new Set(groups.flatMap(m => BodyMap.regionsFor(m)))];
   const bar = title => `<div class="page-bar"><button class="icon-btn" data-tp="back" aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>${esc(title)}</b></div><span></span></div>`;
-
-  const buttonHTML = () => '<button class="btn btn-ghost btn-block btn-small" data-tpl="open">Ver rutinas de ejemplo</button>';
 
   function listHTML() {
     return `${bar('Rutinas de ejemplo')}<div class="page-body"><p class="fine">Plantillas pensadas para empezar. Elige una y se añade a tus rutinas; luego puedes cambiar lo que quieras.</p>
@@ -57,5 +55,5 @@ window.RoutineTemplatesUI = (() => {
   }
 
   document.querySelector('#gym-rutinas')?.addEventListener('click', e => { if (e.target.closest('[data-tpl="open"]')) open(); });
-  return { buttonHTML, open };
+  return { open };
 })();

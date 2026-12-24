@@ -18,6 +18,7 @@
 
   const OPTS = [['weight', 'Pesos', 'De la báscula o de otras apps'], ['steps', 'Pasos', 'Los ves en Inicio'], ['sessions', 'Actividades', 'Correr, andar, bici… con mapa, pulso y ritmo']];
   const connected = () => !!(status && status.available && status.granted && status.granted.length);
+  const canLink = () => available() && !connected() && !cfg().last;      // se puede vincular y aún no se ha hecho
   const day = ms => (localISO(ms) === todayISO() ? 'hoy' : fmtD(F.dayMonYear, localISO(ms)));
   const row = (act, title, sub) => `<button class="row-btn" data-health="${act}"><span>${title}</span><small>${sub}</small></button>`;
   const GUIDE = '<button class="row-btn" data-links-guide><span>¿Cómo lo activo en mi app?</span><small>Samsung Health, Garmin, Fitbit, Google Fit, Mi Fitness…</small></button>';
@@ -230,5 +231,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);
-  window.HealthUI = { available, refresh, sync, steps, connect, hours, pushWidget, call, status: () => status };
+  window.HealthUI = { available, canLink, refresh, sync, steps, connect, hours, pushWidget, call, status: () => status };
 })();

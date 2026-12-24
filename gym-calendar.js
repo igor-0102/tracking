@@ -59,7 +59,7 @@
       <button class="icon-btn icon-btn-sm" data-cal-month-nav="1" aria-label="Mes siguiente">›</button>
       <button class="icon-btn icon-btn-sm" data-cal-full aria-label="Ver el calendario por años en grande">⤢</button>
     </div><div class="cal-grid">${weekdays.map(day => `<span class="cal-h">${day}</span>`).join('')}${monthCells(year, month, info)}</div>
-    ${legendHTML(info, prefix)}<p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'} seguidas</p>
+    ${legendHTML(info, prefix)}<p class="fine center">${count} ${count === 1 ? 'entreno' : 'entrenos'} este mes · Racha: <b>${streak}</b> ${streak === 1 ? 'semana' : 'semanas'}</p>
     ${count ? `<button class="btn btn-small btn-ghost btn-block" data-gym-month="${prefix}">📊 Resumen de ${fmtD(F.monYear, `${prefix}-01`).split(' ')[0]}</button>` : ''}</div>`;
   }
   function yearMonths(year, big) {
