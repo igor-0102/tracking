@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 444/444 en verde; `npm run smoke` → 113 comprobaciones en ~25 s.
+Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 447/447 en verde; `npm run smoke` → 114 comprobaciones en ~25 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -180,7 +180,7 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   las series raras (calentamiento, tiempo, distancia) está deducido: lo que no se entiende se avisa y queda en las notas.
 - 3.16.0 (pedido del usuario: «que me optimices la app, que consuma menos recursos, que sea más rápida, que ocupe menos
   espacio»). Medido con 3 años de datos inventados y el procesador frenado 4 veces: abrir 941 → 429 ms, memoria 26 → 5 MB,
-  guardar un peso 106 → 21 ms, disco 40,7 → 18,9 MB, copia automática 8,7 → 2,0 MB.
+  guardar un peso 106 → 21 ms, disco 40,7 → 15,2 MB, copia automática 8,7 → 2,0 MB.
   `paint.js` pinta solo la pantalla visible (lo escondido queda apuntado y se pinta al enseñarlo). `track-pack.js`: puntos y
   series de las carreras en texto (diferencias en base 64); `TracksStore` convierte las antiguas de 10 en 10. `sw.js`:
   `app-junto.js` con todos los scripts (los sueltos se cortan de ahí; si falla, la página vuelve con `?sueltos`), descargas sin
@@ -198,7 +198,8 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   llegaban a la parte nativa: Health Connect leía siempre 30 días (también con «todo el historial»), el aviso del entreno no
   llevaba su hora ni la cuenta atrás y el GPS devolvía todos los puntos. Ahora `nativeCall` las manda con decimales
   (`Num.forAndroid`, vale con los APK anteriores) y lo nativo lee con `Numbers.asLong`. `HealthImport.redo` repite una vez lo
-  que se quedó a medias (`S.health.dates`). Nunca usar `call.getDouble` ni `getLong` para una fecha.
+  que se quedó a medias (`S.health.dates`), sin traer lo que ya entró y borraste (`S.health.seen`). Si Android corta por pedir mucho
+  seguido, la lectura siguiente empieza donde se cortó (`S.health.from`). Nunca usar `call.getDouble` ni `getLong` para una fecha.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

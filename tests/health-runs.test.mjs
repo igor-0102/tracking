@@ -79,10 +79,7 @@ test('note, naming, brief y pendingOf', () => {
   assert.deepEqual(H.pendingOf({ type: 'ride', name: 'Bici', hc: { id: 'x' } }, { start: 1, end: 2 }), { id: 'x', type: 8, start: 1, end: 2, title: 'Bici', app: '', onlyFill: true });
 });
 
-test('needConsent e isLimit', () => {
+test('needConsent', () => {
   const t = (id, start, route) => ({ id, start, hc: { route } });
   assert.deepEqual(H.needConsent([t('a', 1, 'consent'), t('b', 2, 'ok'), t('c', 3, 'consent'), {}]).map(x => x.id), ['c', 'a']);
-  assert.equal(H.isLimit(new Error('API call quota exceeded')), true);
-  assert.equal(H.isLimit('Rate limited'), true);
-  assert.equal(H.isLimit(new Error('sin permiso')), false);
 });

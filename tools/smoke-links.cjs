@@ -35,13 +35,24 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const id = k => r.t.find(t => t[1] === k)[0];
     // Quien trajo «todo el historial» antes de la 3.16.0 solo recibió 30 días: se repite una vez, y luego vuelve lo normal.
     const redo = await page.evaluate(async () => {
-      window.__reads = []; delete S.health.dates; Object.assign(S.health, { fullDone: 1, richDone: 1 });
+      window.__reads = []; delete S.health.dates; Object.assign(S.health, { fullDone: Date.now() - 864e5, richDone: 1 });
       const n = G.workouts.length;
       await HealthUI.sync({ quiet: true }); const first = window.__reads[0]; window.__reads = [];
       await HealthUI.sync({ quiet: true });
       return { first, then: Math.round((Date.now() - window.__reads[0]) / 864e5), more: G.workouts.length - n };
     });
     expect(redo.first === Date.UTC(2010, 0, 1) && redo.then === 2 && redo.more === 0, 'Health Connect: el historial a medias se vuelve a traer una vez, sin repetir nada', `Health Connect, repetir el historial: ${JSON.stringify(redo)}`);
+    // Android corta si se le pide mucho seguido: lo que se quedó a medias entra entero en la lectura siguiente.
+    const cut = await page.evaluate(async () => {
+      const start = Date.parse('2026-08-01T18:00:00Z'), swim = { id: 'smoke-n', type: 74, start, end: start + 18e5, title: '', app: 'x' }, mock = window.__healthMock, { read } = mock, n = G.workouts.length, asked = [];
+      const answer = async extra => { mock.read = ({ since }) => { asked.push(since); return { sessions: [{ ...swim, ...extra }] }; }; await HealthUI.sync({ quiet: true }); };
+      await answer({ aggError: 'API call quota exceeded' }); const half = G.workouts.length - n;
+      await answer({ distanceM: 1000 }); const w = G.workouts.find(x => x.start === start);
+      mock.read = read;
+      if (w) { await DB.del('workouts', w.id); G.workouts = G.workouts.filter(x => x !== w); gymDerive(); }
+      return { half, again: asked[1] === start - 1000, km: w && w.exercises[0].sets[0].km, from: S.health.from };
+    });
+    expect(cut.half === 0 && cut.again && cut.km === 1 && cut.from === null, 'Health Connect: si Android corta la lectura, sigue por donde iba', `Health Connect, lectura cortada: ${JSON.stringify(cut)}`);
     await page.evaluate(x => RunActivity.open(x), id('smoke-a'));
     await page.waitForSelector('.page.open #ra-charts');
     const seen = await page.evaluate(() => ({ charts: document.querySelectorAll('#ra-charts .rc-svg').length, zones: document.querySelectorAll('.run-zones b').length, laps: document.querySelectorAll('.run-laps .rl-bar').length }));

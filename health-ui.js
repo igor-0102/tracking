@@ -1,7 +1,8 @@
 /* Tracking · Ajustes → Vinculaciones → Health Connect (C22) y pasos en Inicio. Solo en la app Android. Leer aquí;
    mandar pesos y entrenos en health-write-ui.js (v3.13.0).
    Configuración en S.health = { weight, steps, sessions, last, lastSummary, stepsToday: {date, count}, fullDone, dates, … }
-   (dates: 1 desde que Android entiende la fecha de lectura, v3.16.0).
+   (dates: 1 desde que Android entiende la fecha de lectura; from: por dónde seguir si Android cortó la lectura; seen: periodo
+   que ya se leyó, para no traer lo que borraste; v3.16.0).
    (pending, gone y richDone son de health-runs-ui.js).
    Pasos de cada día en S.stepsLog (v3.6.0). «Traer todo el historial» pide el permiso de historial y lee desde 2010. */
 (function () {
@@ -96,14 +97,15 @@
     busy = true; refresh();
     if (full) toast('Trayendo todo el historial: puede tardar un poco');
     const c = cfg(), counts = {};
-    full = full || HealthImport.redo(c, status && status.history).full;
-    const since = HealthImport.readSince({ last: c.last, full });
+    const again = !full && HealthImport.redo(c, status && status.history).full, seen = full ? null : again ? HealthImport.seenSpan(c) : c.seen || null;
+    full = full || again;
+    const since = HealthImport.readSince({ last: c.last, full, from: c.from });
     try {
-      const r = await call('read', { since, types: { weight: c.weight, steps: c.steps, sessions: c.sessions } }) || {};
+      const all = await call('read', { since, types: { weight: c.weight, steps: c.steps, sessions: c.sessions } }) || {}, r = HealthImport.unseen(all, seen);
       await addAll(c, r, counts, full);
       await window.HevyTextUI?.fromHealth(r.sessions);   // v3.15.0: Hevy manda aquí la hora y la duración, no las series
       const today = todayISO();
-      const patch = { last: Date.now(), dates: 1, lastSummary: HealthImport.summary(counts), ...(full ? { fullDone: Date.now() } : {}) };
+      const patch = { last: Date.now(), dates: 1, seen, from: HealthImport.cutAt(all.sessions), lastSummary: HealthImport.summary(counts), ...(full ? { fullDone: Date.now() } : {}) };
       if (c.steps && r.steps) patch.stepsToday = { date: today, count: HealthImport.stepsOn(r.steps, today) };
       setCfg(patch);
       renderAll();

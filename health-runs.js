@@ -78,8 +78,6 @@
 
   /* Actividades a las que Android aún no deja leer el recorrido (de la más nueva a la más antigua). */
   const needConsent = tracks => (tracks || []).filter(t => t && t.hc && t.hc.route === 'consent').sort((a, b) => (b.start || 0) - (a.start || 0));
-  // Health Connect corta si se piden muchos datos seguidos: se para y se sigue la próxima vez.
-  const isLimit = error => /quota|rate.?limit/i.test(String((error && error.message) || error));
 
-  return { KINDS, isRich, supported, decide, plan, fillSince, pendingOf, brief, toActivity, naming, note, needConsent, isLimit };
+  return { KINDS, isRich, supported, decide, plan, fillSince, pendingOf, brief, toActivity, naming, note, needConsent };
 });

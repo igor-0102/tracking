@@ -250,7 +250,7 @@ async function openPhoto(req, name) {
   try {
     const hit = await savedPhoto(name) || await caches.match(req, { cacheName: IMG_LOOSE });
     if (hit) return hit;
-  } catch (error) { photoIndexP = null; console.warn('Foto guardada:', error); }
+  } catch (error) { photoCacheP = photoIndexP = null; console.warn('Foto guardada:', error); }
   return fetch(req);
 }
 
