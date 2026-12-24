@@ -79,6 +79,12 @@ jobs:
           name: Tracking-apk
           path: Tracking.apk
 
+      - name: TEMPORAL · qué lleva el APK
+        run: |
+          M=android/app/build/outputs/mapping/release
+          unzip -lv Tracking.apk | sort -k3 -n -r | head -25
+          grep -n -B1 -A5 -iE "health|GeneratedMessageLite" $M/configuration.txt | head -90
+          grep -nE "^androidx.health.platform.client.permission|^androidx.health.platform.client.service.*Service |^io.github.igor0102" $M/mapping.txt | head -60
       # Qué se ha quitado al reducir el código, por si algo falla en el móvil.
       - uses: actions/upload-artifact@v4
         if: steps.clave.outputs.ok == 'true'
@@ -93,6 +99,8 @@ jobs:
     if: needs.apk.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      IMAGEN: system-images;android-35;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,24 +123,37 @@ jobs:
           git worktree add "$RUNNER_TEMP/publicada" "$TAG"
           echo "PUBLICADA=$TAG" >> "$GITHUB_ENV"
 
+      - name: Bajar el móvil virtual
+        timeout-minutes: 8
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          df -h / | tail -1
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGEN" | tr '\r' '\n' | grep -vE '^\[|^ *$' || true
+          "$ANDROID_HOME/emulator/emulator" -version | head -2
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
+
       - name: Encender el móvil virtual
-        env:
-          IMAGEN: system-images;android-35;google_apis;x86_64
+        timeout-minutes: 6
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGEN" > /dev/null
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -cores 4 -memory 4096 > emulador.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 300 "$ANDROID_HOME/platform-tools/adb" shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 1; done'
+          if ! timeout 300 bash -c 'adb wait-for-device && until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'; then
+            cat emulador.log
+            exit 1
+          fi
 
       - name: Probar el APK
         run: node tools/prueba-apk.cjs Tracking.apk publicado.apk "$RUNNER_TEMP/publicada"
 
+      - name: TEMPORAL · capturas en el registro
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          cd prueba-apk && montage *.png -resize 300x -geometry +8+8 -tile 6x -background gray todo.jpg && convert todo.jpg -quality 62 todo.jpg && ls -la
+          echo "=== capturas"; base64 -w 3000 todo.jpg; echo "=== fin capturas"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

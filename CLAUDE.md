@@ -23,7 +23,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto»
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
-- `sw.js` service worker (al instalarse guarda `index.html` con todos los scripts dentro para abrir antes) · `android/`, `native/`, `capacitor.config.json` parte nativa
+- `paint.js` pinta solo la pantalla que se ve (pantalla nueva → añádela a `VIEWS`) · `track-pack.js` carreras en texto compacto (se leen con `Gpx.unpack` y `TrackPack.series`, nunca a mano)
+- `sw.js` service worker (al instalarse junta todos los scripts en `app-junto.js` para abrir antes; por eso no puede haber dos nombres iguales en el primer nivel de dos scripts) · `android/`, `native/`, `capacitor.config.json` parte nativa
 
 ## Convenciones
 - Al publicar: sube `VERSION` en `sw.js`, `APP_VERSION` en `app.js` y `version` de `package.json` (mismo número).
@@ -52,7 +53,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   parte del trabajo de Codex).
 - Cada PR pasa sola las **Comprobaciones** (`.github/workflows/checks.yml`): sintaxis de los `.js`, `npm test`,
   normas de este archivo (`npm run check` → `tools/check-pr.mjs`) y prueba de la app en un navegador de móvil
-  (`npm run smoke` → `tools/smoke.cjs`: que abra, no se cuelgue, importe, recorra las pestañas y quepa en la pantalla).
+  (`npm run smoke` → `tools/smoke.cjs`: que abra, no se cuelgue, importe, recorra las pestañas y quepa en la pantalla;
+  va por grupos a la vez y se puede pasar uno solo: `node tools/smoke.cjs . peso`).
 - La descripción de la PR sigue la plantilla `.github/pull_request_template.md` (Tarea · Cambios · Pruebas · Dudas y riesgos).
 - **Quién integra:** Claude, con las comprobaciones en verde y el OK del usuario. Si el usuario pidió el cambio
   («haz…», «publica…»), ese pedido ya es el OK. Método: «Squash and merge» o «Merge» desde GitHub; luego se borra la rama.

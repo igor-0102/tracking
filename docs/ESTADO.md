@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.15.0** (`sw.js`, `app.js` y `package.json`). **Necesita el APK 3.14.0** para las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» (`ApkVersion.MIN_NATIVE` = 3.14.0, la app avisa en Inicio); con un APK anterior todo lo demás sigue igual. Tests: `npm test` → 403/403 en verde; `npm run smoke` prueba también carreras de Health Connect, Hevy (simulados) y el CSV de Strong.
+Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 436/436 en verde; `npm run smoke` → 111 comprobaciones en ~25 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -178,6 +178,18 @@ Versión actual: **3.15.0** (`sw.js`, `app.js` y `package.json`). **Necesita el 
   conservando duración y pulso. Nativo (APK 3.15.0, opcional: `MIN_NATIVE` sigue en 3.14.0): `readClipboard` y `openHevy`
   en `TrackingNativePlugin.java`; con un APK anterior se pega a mano en un cuadro. El formato en español es el real; el de
   las series raras (calentamiento, tiempo, distancia) está deducido: lo que no se entiende se avisa y queda en las notas.
+- 3.16.0 (pedido del usuario: «que me optimices la app, que consuma menos recursos, que sea más rápida, que ocupe menos
+  espacio»). Medido con 3 años de datos inventados y el procesador frenado 4 veces: abrir 941 → 429 ms, memoria 26 → 5 MB,
+  guardar un peso 106 → 21 ms, disco 40,7 → 18,9 MB, copia automática 8,7 → 2,0 MB.
+  `paint.js` pinta solo la pantalla visible (lo escondido queda apuntado y se pinta al enseñarlo). `track-pack.js`: puntos y
+  series de las carreras en texto (diferencias en base 64); `TracksStore` convierte las antiguas de 10 en 10. `sw.js`:
+  `app-junto.js` con todos los scripts (los sueltos se cortan de ahí; si falla, la página vuelve con `?sueltos`), descargas sin
+  pasar por la caché del navegador, USDA y Leaflet en gzip, 800 teselas. Relojes: `GymRest.nextTick` dice cuándo toca el
+  siguiente repaso (antes, 4 por segundo siempre). Copia automática al salir o cada 3 min y solo si cambia su huella.
+  **APK 3.16.0:** de 14,3 a 1,05 MB: `www/` solo lleva `offline.html`, código reducido (`minifyEnabled`) y pantalla de carga
+  dibujada; `copia_datos.xml` manda a Google solo `tracking-auto.json`; `MainActivity.clearOldCache` vacía una vez la caché
+  repetida. `tools/prueba-apk.cjs` prueba cada APK en un Android virtual antes de publicarlo.
+  La prueba de la app (`tools/smoke*.cjs`) va por grupos en paralelo.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

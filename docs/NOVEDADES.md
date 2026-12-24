@@ -4,7 +4,17 @@ Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
 ## 3.16.0 · 2026-12-24
-- La app abre más rápido y gasta menos: ahora solo prepara la pantalla que estás mirando.
+- La app abre en la mitad de tiempo y gasta mucha menos memoria: ahora solo prepara la pantalla que estás mirando.
+- Guardar un peso o marcar una serie responde antes, también con años de datos.
+- Ocupa menos de la mitad: la app y las fotos de ejercicios se guardaban dos veces en el móvil.
+- Tus carreras ocupan unas 5 veces menos, con los mismos datos. Las que ya tenías se convierten solas.
+- Gasta menos batería: los relojes y las animaciones se paran cuando no hay nada que contar.
+- La copia automática se hace al salir de la app y solo si algo ha cambiado, no después de cada serie.
+- Los mapas que ves se guardan con un límite, para que no llenen el móvil.
+- La app de Android pasa de 14 MB a 1 MB.
+- Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba demasiado. Ahora guarda solo tus datos y cabe de sobra.
+- Arreglado: algunos botones («Calendario», «Logros», «Proteger mis datos»…) salían en gris y parecían apagados.
+- Para liberar el espacio repetido y arreglar la copia de Google, instala la app de Android 3.16.0 (Ajustes → «Buscar actualizaciones» → «Instalar»). Lo demás llega solo.
 
 ## 3.15.0 · 2026-12-24
 - Hevy gratis, sin Hevy Pro: en Hevy abre el entreno, toca Compartir → «Copiar texto» y en Tracking toca «Pegar». Lo ves antes de guardarlo y entra con sus series, kilos y repeticiones.

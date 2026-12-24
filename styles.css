@@ -102,7 +102,7 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 50px; padding: 0 20px;
-  border: 0; border-radius: 16px;
+  border: 0; border-radius: 16px; background: var(--surface-2); color: var(--fg);
   font-weight: 700; font-size: 16px;
   transition: transform .12s ease, opacity .12s ease, background .2s;
 }

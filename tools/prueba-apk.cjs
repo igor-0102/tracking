@@ -21,7 +21,7 @@ const appReady = app => until(app, "typeof dbReady !== 'undefined' && dbReady &&
 const install = apk => adb('install', '-r', '-g', apk);
 
 /* ---------- Se ejecuta dentro de la página ---------- */
-/* Datos inventados: 200 pesos, 60 entrenos y 8 carreras con pulso y recorrido. */
+/* Datos inventados: 200 pesos, 60 entrenos, 8 carreras con pulso y recorrido y una foto de progreso. */
 async function seed() {
   const DAY = 864e5, now = Date.now(), at = days => now - days * DAY;
   await DB.putEntries(Array.from({ length: 200 }, (_, i) => ({ date: localISO(at(i)), kg: 80 + (i % 9) / 10 })));
@@ -37,11 +37,18 @@ async function seed() {
     await DB.put('workouts', { id: `run${i}`, title: 'Carrera', routineId: null, start, end: session.end, notes: '', source: 'health', exercises: [{ exId: run.id, notes: '', sets: [{ type: 'normal', kg: 0, reps: 0, km: s.km, sec: s.movingSec }] }] });
     await TracksStore.put({ id: `run${i}`, date: localISO(start), type: act.type, name: 'Carrera', start, end: session.end, points: Gpx.pack(act.points), series: act.series, summary: s, hc: act.hc });
   }
+  await PhotosStore.put({ id: '2026-01-02-frente', date: '2026-01-02', posture: 'frente', blob: new Blob([new Uint8Array(150000).fill(7)], { type: 'image/jpeg' }), thumb: null, createdAt: 1 });
   Object.assign(S, { goal: 74, height: 178, notifAsked: true, seenVersion: APP_VERSION, stepsLog: { [localISO(now)]: 6543 } });
   await saveSettings();
   return true;
 }
 
+/* 30 MB en una foto: con ella la app no cabe en la copia de Google. */
+async function hugePhoto() {
+  const parts = Array.from({ length: 480 }, () => crypto.getRandomValues(new Uint8Array(65536)));
+  await PhotosStore.put({ id: '2026-01-03-frente', date: '2026-01-03', posture: 'frente', blob: new Blob(parts), thumb: null, createdAt: 1 });
+  S.goal = 71; await saveSettings();
+}
 /* Resumen de todo lo guardado: cuántas cosas hay en cada sitio y su huella. Las carreras se comparan sin compactar. */
 async function contents() {
   const hash = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -54,7 +61,7 @@ async function contents() {
     for (const store of db.objectStoreNames) {
       if (store === 'settings') continue;
       const all = await done(db.transaction(store).objectStore(store).getAll());
-      out[`${name}/${store}`] = `${all.length} · ${await hash(JSON.stringify(store === 'tracks' ? all.map(track) : all))}`;
+      out[`${name}/${store}`] = `${all.length} · ${await hash(JSON.stringify(store === 'tracks' ? all.map(track) : all, (key, v) => (v instanceof Blob ? v.size : v)))}`;
     }
     db.close();
   }
@@ -203,25 +210,29 @@ async function withoutInternet(web, before) {
   web.online = true;
 }
 
-/* Copia de Google con el almacén de pruebas de Android: se guarda, se borra la app y se instala de nuevo. */
-async function googleBackup(apk) {
+/* Copia de Google con el almacén de pruebas de Android: se hace la copia, se borra la app y se instala de nuevo. */
+async function backupAndNewPhone(apk, prepare) {
+  let app = await open(); await appReady(app); await app.run(prepare); await wait(500);
+  shell('input keyevent 3'); await wait(4000); app.close();                       // al salir se escribe la copia automática
+  const auto = kilobytes(`/data/data/${PKG}/files/tracking-auto.json`), result = shell(`bmgr backupnow ${PKG}`);
+  expect(/with result: Success/.test(result) && auto > 0, `copia de Google hecha (copia automática: ${auto} KB)`, `copia de Google: ${auto} KB · ${result.replace(/\s+/g, ' ')}`);
+  adb('uninstall', PKG); await wait(1000); install(apk); await wait(4000);
+  app = await open(); await appReady(app); await wait(3000);
+  return app;
+}
+async function googleBackup(apk, before) {
   shell('bmgr enable true'); shell('bmgr transport com.android.localtransport/.LocalTransport');
   shell("settings put secure backup_local_transport_parameters 'is_encrypted=true'");
-  const app = await open(); await appReady(app);
-  await app.run('S.goal = 73; saveSettings()'); await wait(500);
-  shell('input keyevent 3'); await wait(4000); app.close();                       // sale a la pantalla de inicio: se hace la copia automática
-  const kb = kilobytes(`/data/data/${PKG}/files/tracking-auto.json`), result = shell(`bmgr backupnow ${PKG}`);
-  expect(/with result: Success/.test(result) && kb > 0, `copia de Google hecha (${kb} KB)`, `copia de Google: ${kb} KB · ${result.replace(/\s+/g, ' ')}`);
-  adb('uninstall', PKG); await wait(1000); install(apk); await wait(4000);
-  const fresh = await open();
-  const text = await until(fresh, "(q => q && q.offsetParent !== null && document.querySelector('#dialog').textContent.replace(/\\s+/g, ' ').trim())(document.querySelector('#dialog-ok'))", 'móvil nuevo: no ofrece recuperar la copia').catch(error => { fail(error.message); return ''; });
-  photo('9-movil-nuevo');
-  if (text) {
-    await fresh.run("document.querySelector('#dialog-ok').click()"); await wait(4000);
-    const got = await fresh.run('({ pesos: entries.length, entrenos: G.workouts.length, carreras: TracksStore.all().length, objetivo: S.goal })');
-    expect(got.pesos === 200 && got.entrenos === 68 && got.carreras === 8 && got.objetivo === 73, `móvil nuevo: recupera ${JSON.stringify(got)}`, `móvil nuevo: ${JSON.stringify(got)} «${text.slice(0, 200)}»`);
-  }
-  fresh.close();
+  const all = await backupAndNewPhone(apk, 'S.goal = 73; saveSettings()'), diff = changed({ ...before.data, objetivo: 73 }, await all.run(contents));
+  photo('9-movil-nuevo'); all.close();
+  expect(!diff.length, 'móvil nuevo: vuelve todo, también la foto de progreso', `móvil nuevo: ${diff.join(' · ')}`);
+  const some = await backupAndNewPhone(apk, hugePhoto);
+  photo('10-movil-nuevo-sin-sitio');
+  expect(await some.run("document.querySelector('#dialog-ok').offsetParent !== null"), 'si no cabe todo: el móvil nuevo ofrece recuperar los datos');
+  await some.run("document.querySelector('#dialog-ok').click()"); await wait(4000);
+  const got = await some.run('({ pesos: entries.length, entrenos: G.workouts.length, carreras: TracksStore.all().length, objetivo: S.goal })');
+  some.close();
+  expect(got.pesos === 200 && got.entrenos === 68 && got.carreras === 8 && got.objetivo === 71, `si no cabe todo: recupera ${JSON.stringify(got)}`);
 }
 
 /* Ningún cierre inesperado ni piezas que falten en el APK reducido. */
@@ -250,7 +261,7 @@ async function main() {
   const app = await open(); await appReady(app);
   await plugins(app); await pluginsWithScreen(app); await installer(app, process.env.PUBLICADA); app.close();
   await withoutInternet(web, before);
-  await googleBackup(apk);
+  await googleBackup(apk, before);
   crashes(); stop(); web.close(); table(before, after);
 }
 
