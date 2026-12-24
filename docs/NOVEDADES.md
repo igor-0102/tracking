@@ -3,6 +3,20 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.19.0 · 2026-12-24
+- «Tus músculos», nuevo: el cuerpo pintado con lo que has entrenado esta semana o en 30 días, y cuántos días hace que no tocas cada músculo. Sin metas: solo lo que has hecho. Está en Inicio y en Entreno → Historial.
+- Tu nivel de fuerza, con medallas: Bronce, Plata, Oro, Platino y Diamante en cada músculo y en cada ejercicio, según tu peso y tu sexo. Dice cuánto te falta para la siguiente y no baja si dejas un ejercicio. Es orientativo.
+- Inicio: el botón ya dice la rutina que toca («Empezar Tirón»), que es la que lleva más días sin hacerse. Al lado está «Otro». Toca un día con ✓ para ver lo que hiciste.
+- La página de cada entreno es nueva: los músculos que has trabajado, cuántos kilos y minutos más o menos que la vez anterior, los récords juntos y cada ejercicio en una línea con ▲ o ▼. También sale al terminar.
+- Compartir como imagen: un entreno, una carrera o tu año. Se hace en tu móvil, sin internet, y no lleva tus notas. También puedes seguir compartiéndolo en texto.
+- Mientras entrenas: el descanso ocupa una sola línea, «Última vez» se lee mejor y el récord sale en su serie, sin tapar nada.
+- Correr: cada actividad de la lista enseña su recorrido (o su pulso, si no hay mapa), el tiempo y el ritmo, sin abrirla.
+- Carreras sin mapa: lo primero son los datos. Añadir el mapa con el archivo GPX está al final de la página.
+- «Tu 2026», nuevo: días entrenando, kilos, kilómetros, peso, pasos y lo que más has subido. Está en Entreno → Historial y, del 15 de diciembre al 15 de enero, Inicio te avisa una vez.
+- Lupa: encuentra también «músculos», «fuerza», «tu año» y «compartir».
+- Arreglado: en Peso, el botón «＋ Añadir» tapaba tu objetivo; las fotos de los ejercicios salían con franjas blancas; y algunos números se partían en dos líneas.
+- No hace falta instalar nada: llega sola al abrir la app.
+
 ## 3.18.0 · 2026-12-24
 - Hevy, gratis y sin tocar «Pegar»: en Hevy, Compartir → «Copiar texto», abre Tracking y el entreno entra solo. Sale un aviso con «Ver» y «Deshacer». En la app de Android.
 - Si trae un ejercicio que no conozco o algo que no entiendo, te lo enseño antes de guardarlo. Lo demás que copies en el móvil ni se guarda ni se enseña. Se apaga en Ajustes → Hevy.

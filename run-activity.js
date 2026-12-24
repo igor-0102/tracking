@@ -33,7 +33,7 @@ window.RunActivity = (() => {
       <div class="page-body run-page">${RunMapUI.html(t, pts)}${RunParts.summaryHTML(t, w)}
       ${RunCharts.html(chart, t.type, t.summary)}${RunParts.zonesHTML(t)}
       ${window.RunIntervals?.tableHTML(t, pts) || ''}${RunParts.lapsHTML(t, nodes)}${RunParts.splitsHTML(nodes)}${RunParts.effortsHTML(t)}
-      <button class="btn btn-secondary btn-block" data-ra="share">Compartir resumen</button></div>`;
+      ${RunMapUI.addHTML(t, pts)}<button class="btn btn-secondary btn-block" data-ra="share">Compartir</button></div>`;
   }
 
   function shareText(t, w) {
@@ -94,7 +94,7 @@ window.RunActivity = (() => {
       if (!b || !t) return;
       const a = b.dataset.ra;
       if (a === 'back') popLayer();
-      else if (a === 'share') share(t, w);
+      else if (a === 'share') ShareImage.run(t, w, () => share(t, w));
       else if (a === 'menu') menu(t, w, page);
       else if (a === 'maxhr') { if (await RunParts.askMaxHr()) page.draw(); }
       else if (a === 'addgpx') RunMapUI.choose(t, page.draw);

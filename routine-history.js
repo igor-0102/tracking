@@ -19,10 +19,26 @@
       .sort((a, b) => b.start - a.start);
   }
 
+  // Días de calendario entre dos momentos (de ayer por la noche a hoy por la mañana: 1).
+  function daysBetween(thenMs, nowMs) {
+    const startOf = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+    return Math.round((startOf(nowMs) - startOf(thenMs)) / DAY);
+  }
+
+  // La rutina que toca: de las que haces (alguna vez en los últimos 30 días), la que lleva más tiempo sin hacerse.
+  // Si no hay ninguna reciente, la primera de tu lista.
+  function next(routines, workouts, nowMs = Date.now()) {
+    let pick = null;
+    for (const routine of routines || []) {
+      const last = routineWorkouts(routine, workouts)[0];
+      if (last && daysBetween(last.start, nowMs) <= 30 && (!pick || last.start < pick.start)) pick = { routine, start: last.start };
+    }
+    return pick ? pick.routine : (routines || [])[0] || null;
+  }
+
   // «hoy», «ayer», «hace 3 días», «hace 2 semanas», «hace 4 meses», «hace más de un año».
   function daysAgoText(thenMs, nowMs = Date.now()) {
-    const startOf = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
-    const days = Math.round((startOf(nowMs) - startOf(thenMs)) / DAY);
+    const days = daysBetween(thenMs, nowMs);
     if (days <= 0) return 'hoy';
     if (days === 1) return 'ayer';
     if (days < 14) return `hace ${days} días`;
@@ -36,5 +52,5 @@
     return (workout?.exercises || []).find(ex => ex.exId === exId) || null;
   }
 
-  return Object.freeze({ routineWorkouts, daysAgoText, exerciseInWorkout });
+  return Object.freeze({ routineWorkouts, daysBetween, daysAgoText, next, exerciseInWorkout });
 });

@@ -1,6 +1,6 @@
 /* Tracking · C10e/f · qué se ve en la pantalla del entreno. Lógica pura con tests.
    - Notas (C10e): ocultar una nota ya no borra su texto; solo se esconde (ex.showNotes = false).
-   - Pantalla (C10f): columna «Última vez», sugerencias «Hoy prueba» y notas; encendidas por defecto. */
+   - Pantalla (C10f): columna «Última vez», sugerencias («Prueba 50 × 11») y notas; encendidas por defecto. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.WorkoutView = factory();

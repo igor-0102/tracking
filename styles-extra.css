@@ -96,9 +96,6 @@
 /* C70 · Resumen de la semana de dieta. */
 .diet-week { margin: 8px 0 0; }
 
-/* C73 · Zona orientativa de 10–20 series: gris neutro (sin colores de «bien/mal»). */
-.mg-zone { background: color-mix(in srgb, var(--fg) 12%, transparent); }
-
 /* C74 · Semana de descarga. */
 
 /* C76–C77 · Grasa corporal estimada y cintura ÷ estatura (Peso → Medidas). */
@@ -172,7 +169,6 @@
 .run-map-live { position: absolute; inset: 0; z-index: 0; }
 .run-map-note { margin: 6px 0 0; font-size: 12px; }
 .run-nomap .btn { margin-top: 10px; }
-.run-nomap .link-btn { display: block; margin: 4px auto 0; }
 .run-steps { padding-left: 20px; display: grid; gap: 8px; }
 .run-main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 0 4px; text-align: center; }
 .run-main .label { display: block; }

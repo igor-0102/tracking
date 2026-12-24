@@ -27,7 +27,7 @@ const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, lo
    nombre, no: uno taparía al otro y dejaría de probarse. */
 function flows(report) {
   const all = { ...report, ...require('./smoke-base.cjs')(report) };
-  for (const name of ['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install', 'simple', 'hevy']) {
+  for (const name of ['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install', 'simple', 'hevy', 'progress']) {
     const more = require(`./smoke-${name}.cjs`)(all), twice = Object.keys(more).filter(k => k in all);
     if (twice.length) throw new Error(`smoke-${name}.cjs repite ${twice.join(', ')}`);
     Object.assign(all, more);
@@ -54,6 +54,10 @@ const GROUPS = {
   ],
   inicio: (f, files) => [
     ['importar Hevy', p => f.importHevy(p, files.csv)], ['Inicio y pasos', f.homeFlow], ['un aviso a la vez', f.noticesFlow], ['fotos de ejercicios', f.exercisePhotosFlow], ['lupa', f.findFlow],
+  ],
+  progreso: (f, files) => [
+    ['importar Hevy', p => f.importHevy(p, files.csv)], ['mientras entrenas', f.trainingScreenFlow], ['página de un entreno', f.workoutPageFlow], ['tus músculos', f.musclesFlow], ['un día en Inicio', f.homeDayFlow],
+    ['carrera de prueba', p => f.photosAndRunFlow(p, files.gpx)], ['lista de Correr', f.runRowsFlow], ['tu año', f.yearFlow],
   ],
   instalada: f => [['instalada y sin conexión', f.installFlow]],
   android: f => [['pegar de Hevy en Android', f.nativePasteFlow], ['barras del móvil', f.barsFlow], ['copia automática', f.autoBackupFlow], ['copiar y abrir', f.copyOpenFlow]],

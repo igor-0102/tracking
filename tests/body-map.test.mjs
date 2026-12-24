@@ -26,6 +26,15 @@ test('pinta principal en rojo (on) y secundario en naranja (sec), en las dos mit
   assert.doesNotMatch(svg, /class="mu sec"[^>]*data-region="pecho"/);
 });
 
+test('pinta cuánto se ha trabajado cada zona (levels) sin tapar lo principal ni lo secundario', () => {
+  const svg = BodyMap.svg('front', { levels: { pecho: 3, abdomen: 1, deltoides: 0, trapecio: 2 }, primary: ['trapecio'] });
+  assert.equal(svg.match(/class="mu n3"[^>]*data-region="pecho"/g).length, 2);
+  assert.match(svg, /class="mu n1"[^>]*data-region="abdomen"/);
+  assert.doesNotMatch(svg, /class="mu n\d"[^>]*data-region="(deltoides|trapecio)"/);
+  assert.match(svg, /class="mu on"[^>]*data-region="trapecio"/);
+  assert.doesNotMatch(BodyMap.svg('back'), / n\d"/);
+});
+
 test('las zonas tocables son accesibles y la etiqueta no deja pasar HTML', () => {
   const svg = BodyMap.svg('back', { tappable: true, label: '<img onerror=x>' });
   assert.match(svg, /role="button" tabindex="0" aria-label="Glúteos"/);

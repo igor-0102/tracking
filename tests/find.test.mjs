@@ -24,7 +24,7 @@ test('cada cosa se encuentra por su nombre o por otra palabra', () => {
   const cases = { peso: 'Apuntar tu peso', pasos: 'Pasos', zapatillas: 'Mis zapatillas', zapatos: 'Mis zapatillas', excel: 'Sacar datos a Excel o CSV', exportar: 'Guardar una copia',
     copia: 'Guardar una copia', restaurar: 'Recuperar una copia', altura: 'Edad, altura y actividad', edad: 'Edad, altura y actividad', cintura: 'Medidas del cuerpo', fotos: 'Fotos de progreso',
     oscuro: 'Tema claro u oscuro', descanso: 'Descanso entre series', libras: 'Kilos o libras', compra: 'Lista de la compra', calorias: 'Objetivo de calorías', agua: 'Agua', imc: 'Más datos de tu peso',
-    pecho: 'Buscar por músculo', maraton: 'Mejores marcas y ritmos', actualizar: 'Buscar actualizaciones', rutina: 'Rutinas', recordatorio: 'Recordatorio para pesarte' };
+    pecho: 'Buscar por músculo', diamante: 'Tu nivel de fuerza', fuerza: 'Tu nivel de fuerza', año: 'El resumen de tu año', imagen: 'Compartir un entreno', maraton: 'Mejores marcas y ritmos', actualizar: 'Buscar actualizaciones', rutina: 'Rutinas', recordatorio: 'Recordatorio para pesarte' };
   for (const [text, want] of Object.entries(cases)) assert.ok(names(text).slice(0, 2).includes(want), `«${text}» → ${names(text).slice(0, 3).join(' / ')} (esperaba ${want})`);
 });
 
@@ -32,7 +32,8 @@ test('acentos, mayúsculas, plurales y palabras de relleno dan igual', () => {
   assert.equal(first('CÓMO VINCULAR HEVY'), 'Vincular Hevy');
   assert.equal(first('¿dónde están las zapatillas?'), 'Mis zapatillas');
   assert.equal(first('zapatilla'), 'Mis zapatillas');
-  assert.equal(first('musculos'), 'Buscar por músculo');
+  assert.equal(first('musculos'), 'Tus músculos');
+  assert.ok(names('músculo').slice(0, 2).includes('Buscar por músculo'));
   assert.deepEqual(Find.words('Quiero ver mis pasos'), ['pasos']);
   assert.deepEqual(Find.words('de la'), ['de', 'la'], 'si todo es relleno, se busca tal cual');
 });

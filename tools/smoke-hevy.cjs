@@ -102,7 +102,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     await page.click('.page.open [data-ht-min]');
     await page.fill('#pt-in', '47');
     await page.click('#pt-ok');
-    await page.waitForFunction(() => /47 min/.test(document.querySelector('.page.open .stats').textContent), null, { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => /47 min/.test(document.querySelector('.page.open .ws-nums').textContent), null, { timeout: 4000 }).catch(() => {});
     const set = await page.evaluate(x => { const w = G.workouts.find(y => y.id === x); return [(w.end - w.start) / 60000, 'hevyEst' in w, HevyClash.own(w), document.querySelectorAll('.page.open [data-ht-min]').length]; }, id);
     expect(set.join() === '47,false,false,0', 'duración aproximada: se pone en la página del entreno', set);
     await closeAll(page);

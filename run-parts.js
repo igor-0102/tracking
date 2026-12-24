@@ -80,5 +80,5 @@ window.RunParts = (() => {
       `<div class="pr-row"><span>${news.includes(e.label) ? '🏆 ' : ''}${esc(e.label)}</span><b>${RunStats.fmtTime(e.ms)}</b><small>${news.includes(e.label) ? 'Tu mejor marca' : ''}</small></div>`).join('')}</div></section>`;
   }
 
-  return { summaryHTML, zonesHTML, askMaxHr, splitsHTML, lapsHTML, effortsHTML };
+  return { rate, summaryHTML, zonesHTML, askMaxHr, splitsHTML, lapsHTML, effortsHTML };
 })();

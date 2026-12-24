@@ -1,5 +1,6 @@
 /* Tracking · v3.17.0 · Entreno → Historial: el calendario y tus entrenos por meses, en una línea cada uno.
-   Las estadísticas (últimas 12 semanas y series por músculo) tienen su página. El buscador: gym-history-search.js. */
+   Tus músculos (muscle-map-ui.js), las estadísticas (últimas 12 semanas) y tu año (year-review-ui.js) tienen su página.
+   El buscador: gym-history-search.js. */
 'use strict';
 
 let histLimit = 30;                                        // entrenos a la vista: lo suben «Ver más» y el buscador
@@ -37,7 +38,7 @@ window.GymHistory = (() => {
       <p class="fine center">Esta semana: <b>${now.count}</b> ${now.count === 1 ? 'entreno' : 'entrenos'} · ${GymUnits.formatVolume(now.vol)} ${GymUnits.unitFor('weight')}</p></div>`;
   }
   function openStats() {
-    const pg = Nav.page({ title: 'Estadísticas de entreno', body: () => chartHTML() + muscleHTML() });
+    const pg = Nav.page({ title: 'Estadísticas de entreno', body: () => chartHTML() + MusclesUI.statsCard() });
     pg.el.addEventListener('click', e => {
       const b = e.target.closest('[data-st]');
       if (b) { S.gymStat = b.dataset.st; saveSettings(); pg.draw(); }
@@ -67,7 +68,7 @@ window.GymHistory = (() => {
   function html() {
     if (!G.workouts.length) return `<p class="fine center">Aún no hay entrenos. ¡Empieza el primero!</p>
       <div class="card list-wrap">${Nav.row('data-goto="ajustes:apps"', '¿Vienes de otra app?', 'Trae tu historial de Hevy, Strong o FitNotes')}</div>`;
-    return `${calendarHTML()}<div class="card list-wrap">${Nav.row('data-gym-stats', 'Estadísticas', '12 semanas y series por músculo')}</div>${listHTML()}`;
+    return `${calendarHTML()}<div class="card list-wrap">${Nav.row('data-muscles="week"', 'Tus músculos', 'Qué has trabajado y tu nivel de fuerza')}${Nav.row('data-gym-stats', 'Estadísticas', 'Tus últimas 12 semanas')}${Nav.row(`data-yr="${YearReviewUI.year()}"`, `Tu ${YearReviewUI.year()}`, 'El resumen del año')}</div>${listHTML()}`;
   }
 
   document.getElementById('gym-historial').addEventListener('click', e => {
