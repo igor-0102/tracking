@@ -477,14 +477,14 @@ function promptText(title, value = '', keys = 'text') {
 async function mergeExercises(fromId, toId) {
   const touched = [];
   for (const w of G.workouts) {
-    let ch = HevyClash.moveExercise(w, fromId, toId);
+    const sign = HevyClash.signer(w); let ch = HevyClash.moveExercise(w, fromId, toId);
     const out = [];
     for (const e of w.exercises) {
       if (e.exId === fromId) { e.exId = toId; ch = true; }
       const prevSame = out.find(o => o.exId === e.exId);
       if (prevSame && e.exId === toId) { prevSame.sets.push(...e.sets); ch = true; } else out.push(e);
     }
-    if (ch) { w.exercises = out; touched.push(w); }
+    if (ch) { w.exercises = out; touched.push(sign(w)); }
   }
   for (const r of G.routines) r.exercises.forEach(e => { if (e.exId === fromId) e.exId = toId; });
   if (G.active) G.active.exercises.forEach(e => { if (e.exId === fromId) e.exId = toId; });

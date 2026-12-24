@@ -49,6 +49,9 @@ test('plan: si coincide con uno tuyo, no se repite: lo decide el ajuste', () => 
   assert.equal(H.plan([s], [{ ...mine, hevyId: 'otro' }]).add.length, 1);
   const twin = { ...s, hid: 'bb-2', start: s.start + 60000 * 5 }, p = H.plan([s, twin], [mine]);
   assert.deepEqual([p.clash.length, p.add.length], [1, 1]);
+  // Uno empieza en ese mismo minuto y otro es de ese rato: van los dos, para que no quede ninguno repetido.
+  const second = { ...mine, id: 'otro mío' }, both = H.plan([s], [second, { ...csv, exercises: done }]);
+  assert.deepEqual(both.clash.map(c => c.mine.map(w => w.id)), [['hevy-abc', 'otro mío']]);
 });
 
 test('linked: enlaza el que ya tenías igual, y solo cuenta como «tal como vino» si el título y las notas también lo son', () => {

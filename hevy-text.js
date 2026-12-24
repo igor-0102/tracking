@@ -224,7 +224,7 @@
       const guess = workouts.find(w => w.hevyEst && sameStart(w, h.start));
       if (guess) {
         const { hevyEst, ...w } = guess, next = { ...w, end: h.end, notes: [w.notes, /ppm/.test(w.notes || '') ? '' : pulseNote(h)].filter(Boolean).join('\n') };
-        out.set(w.id, Clash.own(guess) ? next : { ...next, hevySig: Clash.sig(next) });   // la duración no la has cambiado tú
+        out.set(w.id, Clash.signer(guess)(next));                      // la duración no la has cambiado tú
         continue;
       }
       const stub = HevyApi.stubOf(h, workouts);

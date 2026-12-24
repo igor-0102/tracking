@@ -105,7 +105,7 @@ window.HevyTextUI = (() => {
   }
   const SAID = { new: 'Entreno de Hevy guardado', update: 'Entreno de Hevy actualizado', hevy: 'El de Hevy sustituye al tuyo', join: 'El de Hevy y el tuyo, juntos en uno', mine: 'Coincide con uno tuyo: se queda el tuyo', stay: 'Coincide con uno de Hevy: se queda el tuyo' };
   function announce({ w, before, how }) {
-    const back = async () => { await HealthUI.alone(() => HevyClashUI.undo(w.id, before)); toast('Deshecho'); };
+    const back = async () => { await HealthUI.alone(() => HevyClashUI.undo([w.id], before)); toast('Deshecho'); };
     toast(SAID[how], { ms: NOTICE, action: 'Ver', onAction: () => openWorkoutDetail(w.id), ...(how === 'mine' ? {} : { second: 'Deshacer', onSecond: back }) });
     // Por si Health Connect ya sabe la duración. Cuando se vaya el aviso, para no taparlo con otro.
     if (w.hevyEst && HealthUI.steps().connected) setTimeout(() => HealthUI.sync({ quiet: true }), NOTICE);
@@ -132,7 +132,7 @@ window.HevyTextUI = (() => {
     if (text == null) return null;
     const minutes = minutesOf(text), { hevyEst, ...rest } = w, next = { ...rest, end: w.start + minutes * MIN };
     if (!minutes) return toast('Pon la duración en minutos');
-    await patch([HevyClash.own(w) ? next : { ...next, hevySig: HevyClash.sig(next) }]);      // sigue siendo el de Hevy, tal como vino
+    await patch([HevyClash.signer(w)(next)]);                          // sigue siendo el de Hevy, tal como vino
     return renderDetail(id);
   }
 

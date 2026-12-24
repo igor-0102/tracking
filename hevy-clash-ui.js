@@ -43,12 +43,12 @@ window.HevyClashUI = (() => {
   }
 
   /* ---------- Deshacer y volver ---------- */
-  /* Quita el entreno que entró y devuelve los que había. */
-  async function undo(id, before) {
-    if (!before.some(w => w.id === id)) await DB.del('workouts', id);
+  /* Quita los que entraron (ids) y devuelve los que había. */
+  async function undo(ids, before) {
+    const back = new Set(before.map(w => w.id));
+    for (const id of ids) if (!back.has(id)) await DB.del('workouts', id);
     await DB.putMany('workouts', before);
-    const out = new Set([id, ...before.map(w => w.id)]);
-    G.workouts = G.workouts.filter(w => !out.has(w.id)).concat(before);
+    G.workouts = G.workouts.filter(w => !back.has(w.id) && !ids.includes(w.id)).concat(before);
     gymDerive(); gymRenderAll();
   }
   /* En la página del entreno: poner la duración, si es aproximada, y volver al tuyo, si este lo sustituyó. */
@@ -63,20 +63,18 @@ window.HevyClashUI = (() => {
     if (!save.length) return;
     const names = save.map(b => `«${b.title}» (${nOf(b.exercises.length, 'ejercicio')})`).join(' y ');
     if (!(await ask({ title: '¿Volver al tuyo?', message: `Se quita este y ${save.length > 1 ? 'vuelven' : 'vuelve'} ${names}, como ${save.length > 1 ? 'estaban' : 'estaba'}.`, ok: 'Volver', cancel: 'Cancelar' }))) return;
-    await undo(id, save);
+    await undo([id], save);
     renderDetail(save[0].id);
     toast('Vuelve a estar el tuyo', { action: 'Deshacer', ms: 6000, onAction: () => putBack(w, save) });
   }
   async function putBack(w, gone) {
-    for (const b of gone) if (b.id !== w.id) await DB.del('workouts', b.id);
-    G.workouts = G.workouts.filter(x => !gone.some(b => b.id === x.id));
-    await undo(w.id, [w]);
+    await undo(gone.map(b => b.id), [w]);
     renderDetail(w.id);
   }
 
   /* Acabas de terminar w aquí y ya había entrado el de Hevy de ese rato: se decide igual, según el ajuste. */
   async function finished(w) {
-    const [h] = HevyClash.clashes(w, workouts().filter(x => x.id !== w.id && HevyClash.fromHevy(x) && !HevyClash.own(x)));
+    const [h] = HevyClash.clashes(w, workouts().filter(x => x.id !== w.id && HevyClash.fromHevy(x) && HevyClash.untouched(x)));
     if (!h) return;
     const wanted = HevyClash.pick(mode(), [w]), how = wanted === 'ask' ? await choose(h, [w]) : wanted;
     const { save } = HevyClash.settle(how, h, [w]);

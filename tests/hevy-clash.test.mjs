@@ -100,9 +100,25 @@ test('settle · si el de antes ya sustituyó a uno tuyo, ese no se pierde', () =
   const second = C.settle('hevy', hevy(5, 65, [ex('sentadilla', 95)]), [first]).save;
   assert.deepEqual(second.hevyBefore, [mine]);
   const edited = { ...second, notes: 'cambiado aquí' }, third = C.settle('hevy', hevy(5, 65, [ex('sentadilla', 100)]), [edited]).save;
-  assert.equal(third.hevyBefore.length, 1);
-  assert.equal(third.hevyBefore[0].notes, 'cambiado aquí');
-  assert.equal('hevyBefore' in third.hevyBefore[0], false, 'no se guardan copias dentro de copias');
+  assert.deepEqual(third.hevyBefore, [edited]);
+  assert.deepEqual(third.hevyBefore[0].hevyBefore, [mine], 'el primero sigue dentro del segundo');
+  // Y se vuelve de uno en uno: primero al que cambiaste y, desde él, al primero.
+  const [back] = C.restore(third).save;
+  assert.deepEqual([back.notes, C.restore(back).save.map(x => x.title)], ['cambiado aquí', ['mío']]);
+});
+
+test('settle · el que desaparece se guarda con los que él ya había sustituido', () => {
+  const old = w('antiguo', 0, 40), other = { ...C.settle('hevy', hevy(0, 45), [old]).save, id: 'otro' }, mine = w('mío', 0, 60);
+  const { save, drop } = C.settle('hevy', hevy(0, 90, [ex('remo', 60)]), [mine, other]);
+  assert.deepEqual([save.hevyBefore, drop], [[mine, other], [other]]);
+  assert.deepEqual(save.hevyBefore[1].hevyBefore, [old]);
+});
+
+test('signer · si lo cambia la app y no tú, sigue contando como antes', () => {
+  const h = signed(hevy()), mine = w('mío', 0, 60), joined = C.settle('join', hevy(5, 75, [ex('sentadilla', 90)]), [mine]).save, notes = 'otra';
+  const by = x => { const next = C.signer(x)({ ...x, notes }); return [C.own(next), C.pick('hevy', [next])]; };
+  assert.deepEqual([by(h), by(joined), by(mine), by({ ...h, title: 'cambiado por ti' })], [[false, 'hevy'], [true, 'join'], [true, 'hevy'], [true, 'hevy']]);
+  assert.equal('hevySig' in C.signer(mine)({ ...mine }), false);
 });
 
 test('settle · si es igual que el que ya tienes, solo se apunta de dónde vino', () => {
@@ -117,10 +133,20 @@ test('settle · juntarlos: tus series ganan, se añaden los ejercicios que falte
   assert.deepEqual(save.exercises.map(e => [e.exId, e.sets[0].kg]), [['press', 70], ['curl', 15], ['sentadilla', 90]]);
   assert.deepEqual([save.title, save.start, save.end, save.notes, save.id, save.hevyLink], ['mío', T, T + 75 * MIN, 'Buen día\nFuerte', 'mío', 'AbC']);
   assert.deepEqual([C.own(save), save.hevyBefore, drop], [true, [mine], []]);
-  // Juntarlo otra vez no cambia nada.
+  // Juntarlo otra vez no cambia nada. Si Hevy cambia el suyo, se vuelve a juntar con lo nuevo, elijas lo que elijas para los demás.
   const again = C.settle('join', h, [save]).save;
   assert.equal(C.sig(again), C.sig(save));
   assert.deepEqual(again.hevyBefore, [mine]);
+  assert.deepEqual([C.MODES.map(m => C.pick(m, [save])), C.undecided([save])], [['join', 'join', 'join', 'join'], false]);
+  const later = C.settle('join', hevy(5, 75, [ex('sentadilla', 100)]), [{ ...save, routineId: 'r1' }]).save;
+  assert.deepEqual([later.exercises.map(e => [e.exId, e.sets[0].kg]), later.hevyBefore, later.routineId], [[['press', 70], ['curl', 15], ['sentadilla', 100]], [mine], 'r1']);
+  assert.deepEqual(C.settle('hevy', h, [save]).save.hevyBefore, [mine], 'si al final eliges el de Hevy, se guarda el tuyo de verdad');
+  // Si el que se ve tenía otro id, se queda con el suyo aunque lo de Hevy ya no añada nada.
+  const seen = { ...save, id: 'visto' }, less = C.settle('join', hevy(5, 20, [ex('press', 70)], { title: 'mío', notes: '' }), [seen]);
+  assert.deepEqual([less.save.id, C.sig(less.save), less.drop], ['visto', C.sig(mine), []]);
+  // Si lo has cambiado después de juntarlo, ya es tuyo sin más.
+  const edited = { ...save, notes: 'cambiado' };
+  assert.deepEqual([C.pick('hevy', [edited]), C.settle('hevy', h, [edited]).save.hevyBefore[0].notes], ['hevy', 'cambiado']);
 });
 
 test('settle · juntarlos con la duración aproximada: vale la tuya; y no quedan superseries de un solo ejercicio', () => {
@@ -137,6 +163,15 @@ test('settle · juntarlos: lo que se cambie después no toca la copia del tuyo',
   save.exercises[0].sets[0].kg = 1;
   save.exercises[0].sets.push(set(2, 2));
   assert.deepEqual(save.hevyBefore[0].exercises[0].sets, [set(70, 5)]);
+});
+
+test('settle · juntar con uno tuyo que ya lo tenía todo: sigue siendo tuyo y no se pierde al juntarlo otra vez', () => {
+  const old = w('antiguo', 0, 40), mine = { ...w('mío', 0, 90, [ex('press', 70), ex('sentadilla', 90)], { notes: 'mis notas' }), hevyBefore: [old] };
+  const { save } = C.settle('join', hevy(0, 60, [ex('sentadilla', 90)], { notes: '' }), [mine]);
+  assert.deepEqual([C.sig(save) === C.sig(mine), C.own(save), C.untouched(save), save.hevyBefore, save.hevyLink], [true, true, false, [old], 'AbC']);
+  const later = C.settle('join', hevy(0, 60, [ex('remo', 50)], { notes: '' }), [save]).save;
+  assert.deepEqual([later.exercises.map(e => e.exId), later.notes], [['press', 'sentadilla', 'remo'], 'mis notas']);
+  assert.deepEqual(later.hevyBefore[0].hevyBefore, [old]);
 });
 
 test('settle · se queda el tuyo: solo se enlaza con el de Hevy', () => {
@@ -178,7 +213,10 @@ test('settle · juntarlos: la versión vieja de Hevy no tapa a la nueva', () => 
 test('settle · terminas uno aquí y el de Hevy ya había entrado: nada se pierde', () => {
   const older = w('otro', 0, 30), inside = C.settle('hevy', hevy(), [older]).save, mine = w('mío', 3, 62);
   assert.deepEqual(C.settle('hevy', inside, [mine]).save.hevyBefore, [older, mine]);
-  assert.deepEqual(C.settle('mine', inside, [mine]).save, { ...mine, hevyLink: 'AbC' });
+  assert.deepEqual(C.settle('mine', inside, [mine]).save, { ...mine, hevyLink: 'AbC', hevyBefore: [older] });
+  // Ni aunque el tuyo ya tenga todo lo del de Hevy.
+  const full = { ...inside, id: 'completo', hevySig: undefined, hevyLink: undefined, hevyBefore: undefined };
+  assert.deepEqual(['hevy', 'join'].map(m => C.settle(m, inside, [full]).save.hevyBefore), [[older], [older]]);
 });
 
 test('undecided: solo hay que elegir si coincide con uno tuyo del que no has dicho nada', () => {
@@ -192,4 +230,6 @@ test('moveExercise: al unir dos ejercicios, también cambia en los que se guarda
   assert.deepEqual(save.hevyBefore[0].exercises.map(e => e.exId), ['nuevo', 'curl']);
   assert.equal(C.moveExercise(save, 'viejo', 'nuevo'), false);
   assert.equal(C.moveExercise(w('sin nada dentro', 0, 60), 'press', 'nuevo'), false);
+  const deep = { exercises: [], hevyBefore: [{ exercises: [], hevyBefore: [w('del fondo', 0, 60, [ex('viejo', 60)])] }] };
+  assert.deepEqual([C.moveExercise(deep, 'viejo', 'nuevo'), deep.hevyBefore[0].hevyBefore[0].exercises[0].exId], [true, 'nuevo']);
 });

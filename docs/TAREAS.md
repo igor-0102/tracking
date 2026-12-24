@@ -632,7 +632,8 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 - [x] La rutina que falta: `workout-routine.js` y `workout-routine-ui.js`. El CSV ya no propone una rutina que ya tienes.
 - [x] La duración aproximada se pone en la página del entreno. Al unir dos ejercicios, Hevy también se entera.
 - [x] Fallo: el CSV no quitaba el entreno sin series que trajo Health Connect del mismo rato (`gym-hevy.js`).
-- [x] Pruebas: `tests/hevy-clash.test.mjs`, `tests/workout-routine.test.mjs` y `tools/smoke-hevy.cjs`; la de «sin conexión» fallaba a
+- [x] Pruebas: `tests/hevy-clash.test.mjs`, `tests/hevy-clash-random.test.mjs` (miles de historias al azar),
+  `tests/workout-routine.test.mjs` y `tools/smoke-hevy.cjs`; la de «sin conexión» fallaba a
   ratos porque contaba lo que mira el navegador para ver si hay versión nueva.
 
 ## Hecho en v3.17.0 (pedido del usuario, 2026-12-24)

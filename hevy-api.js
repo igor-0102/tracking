@@ -64,7 +64,7 @@
         const mine = take(s), stub = stubOf(s, workouts);
         if (mine.length) out.clash.push({ s, stub, mine }); else out.add.push({ s, stub });
       } else if (!w.hevyId && Clash.sameSets(w, s)) out.link.push({ s, w });
-      else if (!w.hevyId || s.at > (w.hevyAt || 0)) { if (Clash.own(w)) out.clash.push({ s, stub: null, mine: [w] }); else out.change.push({ s, w }); }
+      else if (!w.hevyId || s.at > (w.hevyAt || 0)) { if (Clash.own(w)) out.clash.push({ s, stub: null, mine: [w, ...take(s)] }); else out.change.push({ s, w }); }
     }
     return out;
   }

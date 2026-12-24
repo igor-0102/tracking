@@ -27,6 +27,12 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     return G.workouts.filter(w => localISO(w.start) === day).map(w => [w.title, HevyClash.own(w), w.exercises.length, w.exercises[0].sets[0].kg, (w.hevyBefore || []).length]);
   }, days);
 
+  // Lo guardado es lo mismo que se ve: ni sobra ni falta ninguno.
+  async function sameInDb(page, name) {
+    const [seen, kept] = await page.evaluate(async () => [G.workouts, await DB.all('workouts')].map(list => list.map(w => `${w.id} ${w.title} ${HevyClash.sig(w)}`).sort().join('|')));
+    expect(seen === kept, `${name}: lo guardado es lo mismo que se ve`, [seen.length, kept.length]);
+  }
+
   /* Pegado como texto: se avisa de que coincide, manda Hevy, se puede volver al tuyo y entonces ya no lo cambia solo. */
   async function clashFlow(page) {
     await closeAll(page);
@@ -44,9 +50,12 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     const list = await dayList(page, 3);
     expect(min === '50' && list.join('|') === 'Coincide,false,2,80,1', 'Hevy coincide con uno tuyo: queda uno, con tu duración', [min, list]);
     await page.click('#toast-action');
-    await page.click('.page.open [data-hc="back"]');
-    await page.click('#dialog-ok');
+    const goBack = async () => { await page.click('.page.open [data-hc="back"]'); await page.click('#dialog-ok'); await page.waitForTimeout(400); };
+    await goBack();
+    await page.click('#toast-action');                                  // «Deshacer»
     await page.waitForTimeout(400);
+    expect((await dayList(page, 3)).join('|') === 'Coincide,false,2,80,1', 'volver al tuyo: se puede deshacer', await dayList(page, 3));
+    await goBack();
     expect((await dayList(page, 3)).join('|') === 'Mío a,true,2,50,0', 'volver al tuyo: queda como estaba', await dayList(page, 3));
     await closeAll(page);
     await page.evaluate(t => HevyTextUI.open({ text: t }), text);
@@ -58,6 +67,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     await page.click('#toast-second');
     await page.waitForTimeout(400);
     expect((await dayList(page, 3)).join('|') === 'Mío a,true,2,50,0', 'deshacer: vuelve lo que había', await dayList(page, 3));
+    await sameInDb(page, 'repetidos');
   }
 
   /* Un entreno de Hevy sin rutina: Inicio propone crearla, y no se repite. */
@@ -105,6 +115,8 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     await page.evaluate(() => mergeExercises(G.exercises.find(e => e.name === 'Remo de Hevy').id, G.exercises.find(e => e.name === 'Sentadilla con barra').id));
     const next = await keep(hevyText('Tras unir', 9, [['Remo de Hevy', 42]], 'Dura2')), again = await page.evaluate(() => G.exercises.some(e => e.name === 'Remo de Hevy'));
     expect(next.ex.join() === 'Sentadilla con barra' && !again, 'ejercicio unido a otro: lo de Hevy va al bueno y no se crea otra vez', [next.ex, again]);
+    expect((await dayList(page, 8)).join('|') === 'Con duración,false,1,80,1', 'ejercicio unido a otro: el entreno de Hevy no cuenta como cambiado por ti', await dayList(page, 8));
+    await sameInDb(page, 'unir ejercicios');
   }
 
   /* Terminas un entreno aquí y el de Hevy de ese rato ya había entrado: queda uno. */
@@ -124,6 +136,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons, leave }) => {
     await page.waitForTimeout(400);
     const both = await near();
     expect(one.join('|') === 'terminado,En los dos,90' && both.length === 2, 'terminar uno que ya había entrado de Hevy: queda uno, y se puede deshacer', [one, both]);
+    await sameInDb(page, 'terminar y deshacer');
     await page.evaluate(async () => { for (const w of G.workouts.filter(x => Date.now() - x.start < 45 * 60000)) await DB.del('workouts', w.id); G.workouts = G.workouts.filter(x => Date.now() - x.start >= 45 * 60000); gymDerive(); gymRenderAll(); });
   }
 

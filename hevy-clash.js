@@ -4,8 +4,9 @@
    Quién manda (S.hevy.clash): 'hevy' (de serie), el de Hevy sustituye al tuyo · 'join', uno con los ejercicios de los dos ·
    'mine', se queda el tuyo · 'ask', se pregunta cada vez.
    Marcas que puede llevar un entreno guardado:
-     hevySig     cómo llegó de Hevy: si ya no coincide es que lo has cambiado aquí, y entonces cuenta como tuyo
-     hevyBefore  [los tuyos a los que sustituyó], para poder volver a ellos desde su página
+     hevySig     cómo llegó de Hevy: si ya no coincide es que lo has cambiado aquí, y entonces cuenta como tuyo. Con un «+»
+                 delante, cómo quedó al juntarlo con el tuyo
+     hevyBefore  [los tuyos a los que sustituyó, cada uno con los suyos], para poder volver a ellos desde su página
      hevyKeep    true: dijiste que te quedas con el tuyo, y Hevy ya no lo cambia solo */
 (function (root, factory) {
   const api = factory();
@@ -26,6 +27,15 @@
   }
   /* ¿Es tuyo? Si no vino de Hevy o lo has cambiado aquí. Los que llegaron antes de la 3.18.0 no llevan huella: cuentan como tuyos. */
   const own = w => !w.hevySig || w.hevySig !== sig(w);
+  /* ¿Se juntó con el de Hevy y sigue igual? Entonces vale por los que lo formaron: se vuelve a juntar con lo nuevo de Hevy. */
+  const joinedSig = w => `+${sig(w)}`, joined = w => !!w.hevyBefore && w.hevySig === joinedSig(w);
+  // ¿Está tal como lo dejó la app al traerlo o al juntarlo?
+  const untouched = w => !own(w) || joined(w);
+  /* Lo va a cambiar la app y no tú (la duración real, unir dos ejercicios): signer(w)(cambiado) → sigue contando como antes. */
+  function signer(w) {
+    const make = !own(w) ? sig : joined(w) ? joinedSig : null;
+    return next => { if (make) next.hevySig = make(next); return next; };
+  }
   // ¿Vino de Hevy, por cualquiera de los tres caminos?
   const fromHevy = w => w.source === 'hevy' || !!w.hevyLink || !!w.hevyId || String(w.id).startsWith('hevy-');
 
@@ -50,10 +60,12 @@
   }
 
   /* ---------- Quién se queda ---------- */
+  // El primero es el que más se parece al de Hevy (o el que ya estaba enlazado): si se juntaron, siguen juntos.
+  const together = ([first]) => !!first && joined(first);
   /* Lo que llegó de Hevy y no has tocado se pone al día siempre; lo que dijiste que se queda, se queda; lo demás, según el ajuste. */
-  const pick = (mode, mine) => (mine.some(w => w.hevyKeep) ? 'mine' : mine.some(own) ? modeOf(mode) : 'hevy');
-  // ¿Hay algo que elegir? Coincide con uno tuyo del que aún no has dicho que se queda.
-  const undecided = mine => mine.some(own) && !mine.some(w => w.hevyKeep);
+  const pick = (mode, mine) => (mine.some(w => w.hevyKeep) ? 'mine' : together(mine) ? 'join' : mine.some(own) ? modeOf(mode) : 'hevy');
+  // ¿Hay algo que elegir? Coincide con uno tuyo del que aún no se ha decidido nada.
+  const undecided = mine => mine.some(own) && !mine.some(w => w.hevyKeep) && !together(mine);
 
   const marksOf = w => Object.fromEntries(['hevyLink', 'hevyId', 'hevyAt'].filter(k => w[k] != null).map(k => [k, w[k]]));
   const PULSE = /^Health Connect · .*ppm/;
@@ -79,26 +91,33 @@
       notes: all.map(w => (w.notes || '').trim()).reduce(addNote, ''), exercises: regroup(exercises) };
   }
 
-  /* mode: 'hevy', 'join' o 'mine'. h: el de Hevy, listo para guardar. mine: los de aquí que coinciden (el primero da el id y la rutina).
+  // Lo que ya llevaban dentro los dos: el de Hevy también puede haber sustituido a otro antes (si terminas uno aquí después).
+  const insideOf = (w, h) => { const all = [...(w.hevyBefore || []), ...(h.hevyBefore || [])]; return all.length ? { hevyBefore: all } : {}; };
+  /* mode: 'hevy', 'join' o 'mine'. h: el de Hevy, listo para guardar. list: los de aquí que coinciden (el primero da el id y la rutina).
      → { save: lo que hay que guardar, drop: [los que desaparecen] } */
-  function settle(mode, h, mine) {
-    const [first, ...drop] = mine;
-    if (!first) return { save: h, drop: [] };
-    if (mode === 'mine') return { save: { ...first, ...marksOf(h) }, drop: [] };
+  function settle(mode, h, list) {
+    if (!list.length) return { save: h, drop: [] };
+    if (mode === 'mine') return { save: { ...list[0], ...marksOf(h), ...insideOf(list[0], h) }, drop: [] };
+    const [top, ...drop] = list, mine = [...(together(list) ? top.hevyBefore : [top]), ...drop], [first] = mine;
     const { hevySig, hevyBefore, hevyEst, hevyWait, hevyKeep, ...kept } = first;
-    // Se guardan los tuyos y todo el que desaparezca. El primero, si llegó de Hevy y no lo has tocado, solo se pone al día: sigue
-    // guardando los que ya sustituyó.
-    const gone = mine.filter((w, i) => i || own(w)).map(({ hevyBefore: older, ...w }) => w), before = [...(own(first) ? [] : hevyBefore || []), ...(h.hevyBefore || []), ...gone];
-    const save = { ...kept, ...(mode === 'join' ? join(h, mine) : { ...h, notes: notesOf(h, mine) }), id: first.id, routineId: first.routineId || h.routineId || null };
-    const signed = mode === 'join' ? {} : { hevySig: sig(save) };
-    if (!drop.length && sig(save) === sig(first)) return { save: { ...first, ...marksOf(h), ...signed }, drop };       // ya era igual
-    return { save: { ...save, ...signed, ...(before.length ? { hevyBefore: before } : {}) }, drop };
+    // Se guardan los tuyos y todo el que desaparezca, cada uno con los que él ya sustituyó. El primero, si llegó de Hevy y no lo
+    // has tocado, solo se pone al día: sigue guardando los suyos.
+    const gone = mine.filter((w, i) => i || own(w)), before = [...(own(first) ? [] : hevyBefore || []), ...(h.hevyBefore || []), ...gone];
+    const fixed = { id: top.id, routineId: top.routineId || h.routineId || null };
+    const save = { ...kept, ...marksOf(top), ...(mode === 'join' ? join(h, mine) : { ...h, notes: notesOf(h, mine) }), ...fixed };
+    // Ya era igual: solo se enlaza. Si es porque el tuyo ya lo tenía todo, sigue siendo tuyo (no lleva dentro con qué volver a juntarlo).
+    if (mine.length === 1 && sig(save) === sig(first)) return { save: { ...first, ...marksOf(h), ...(mode === 'join' ? {} : { hevySig: sig(save) }), ...fixed, ...insideOf(first, h) }, drop };
+    return { save: { ...save, hevySig: mode === 'join' ? joinedSig(save) : sig(save), ...(before.length ? { hevyBefore: before } : {}) }, drop };
   }
   /* Al unir dos ejercicios tuyos, también en los que se guardan dentro. → true si ha cambiado algo. */
   function moveExercise(w, from, to) {
-    const list = (w.hevyBefore || []).flatMap(b => b.exercises || []).filter(e => e.exId === from);
-    list.forEach(e => { e.exId = to; });
-    return list.length > 0;
+    let moved = false;
+    for (const b of w.hevyBefore || []) {
+      const list = (b.exercises || []).filter(e => e.exId === from);
+      list.forEach(e => { e.exId = to; });
+      moved = moveExercise(b, from, to) || list.length > 0 || moved;
+    }
+    return moved;
   }
   /* Volver a los tuyos → { save, drop }. Quedan enlazados con el de Hevy y marcados para que ya no los cambie solo. */
   function restore(w) {
@@ -106,5 +125,5 @@
     return { save, drop: save.some(b => b.id === w.id) ? [] : [w] };
   }
 
-  return { MODES, modeOf, sig, own, fromHevy, sameSets, hasSeries, clashes, taker, pick, undecided, settle, restore, moveExercise };
+  return { MODES, modeOf, sig, own, untouched, signer, fromHevy, sameSets, hasSeries, clashes, taker, pick, undecided, settle, restore, moveExercise };
 });

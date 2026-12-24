@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 493/493 en verde; `npm run smoke` → 162 comprobaciones en ~35 s.
+Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 497/497 en verde; `npm run smoke` → 167 comprobaciones en ~35 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -215,7 +215,9 @@ Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   y si no, se enseña. `S.hevy.clip` es la huella del último visto. Con el APK 3.18.0 no se lee lo privado ni lo que no es texto.
   **Repetidos** (`hevy-clash.js`): `clashes` (mismo rato: más de la mitad del más corto) → `pick` (quién manda, `S.hevy.clash`) →
   `settle` (qué se guarda y qué se quita). Marcas del entreno: `hevySig` (tal como vino; si no coincide, lo has cambiado tú),
-  `hevyBefore` (los tuyos a los que sustituyó) y `hevyKeep` (se queda el tuyo). Health Connect y Hevy guardan de uno en uno
+  `hevyBefore` (los tuyos a los que sustituyó, cada uno con los suyos dentro) y `hevyKeep` (se queda el tuyo). Lo juntado lleva la
+  huella con un «+»: mientras no lo cambies, se vuelve a juntar solo. `tests/hevy-clash-random.test.mjs` prueba miles de historias
+  al azar (`ROUNDS=60000` para más): nada tuyo se pierde y no quedan repetidos. Health Connect y Hevy guardan de uno en uno
   (`HealthUI.alone`). **Rutinas** (`workout-routine.js`): una por nombre o por los mismos ejercicios. `S.hevy.map` (qué ejercicio
   tuyo es cada uno de Hevy) vale ahora también para los CSV y al unir ejercicios. `MIN_NATIVE` sigue en 3.14.0: el APK nuevo
   es recomendable, no obligatorio.
