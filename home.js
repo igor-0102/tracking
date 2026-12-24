@@ -1,5 +1,5 @@
 /* Tracking · pestaña Inicio (v3.6.0). Desde la v3.17.0, de arriba abajo: tu peso con «Añadir peso», un solo aviso
-   (los demás, al tocar «N avisos más»), el velocímetro de pasos y el entreno de la semana con «Empezar entreno».
+   (los demás, al tocar «N avisos más»), el velocímetro de pasos y el entreno de la semana, con tus músculos (v3.19.0).
    Los cálculos de pasos están en steps.js; los pasos llegan de Health Connect (health-ui.js). */
 'use strict';
 
@@ -103,21 +103,25 @@ window.Home = (() => {
   }
 
   /* ---------- Entreno ---------- */
-  function weekDotsHTML() {
-    const ws = weekStartMs(Date.now()), days = new Set(G.workouts.filter(w => w.start >= ws).map(w => localISO(w.start)));
-    const today = todayISO();
+  // La semana; un día con ✓ abre lo que hiciste ese día.
+  function weekDotsHTML(week, ws) {
+    const days = new Set(week.map(w => localISO(w.start))), today = todayISO();
     return `<div class="week-dots">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l, i) => {
-      const date = localISO(ws + i * 86400000 + 3600000 * 12);
-      return `<span class="wd${days.has(date) ? ' on' : ''}${date === today ? ' today' : ''}"><i>${days.has(date) ? '✓' : ''}</i>${l}</span>`;
+      const date = localISO(ws + i * 86400000 + 3600000 * 12), cls = `wd${date === today ? ' today' : ''}`;
+      return days.has(date) ? `<button class="${cls} on" data-home-day="${date}" aria-label="Ver el entreno del ${esc(fmtD(F.longDate, date))}"><i>✓</i>${l}</button>` : `<span class="${cls}"><i></i>${l}</span>`;
     }).join('')}</div>`;
   }
+  // «Empezar Tirón» (la rutina que hace más que no haces) y, al lado, las demás.
+  function startHTML() {
+    const next = !G.active && RoutineHistory.next(G.routines, G.workouts);
+    if (!next) return `<button class="btn btn-gym btn-block" data-action="start-workout">${G.active ? 'Seguir con el entreno' : 'Empezar entreno'}</button>`;
+    return `<div class="start-row"><button class="btn btn-gym" data-home-start="${esc(next.id)}">Empezar ${esc(next.name)}</button><button class="btn btn-ghost" data-action="start-workout">Otro</button></div>`;
+  }
   function gymHTML() {
-    const ws = weekStartMs(Date.now()), week = G.workouts.filter(w => w.start >= ws), w = G.workouts[0];
-    const last = !w ? '' : `<button class="hc-last" data-quick-w="${esc(w.id)}"><span><small class="label">Último</small><b>${esc(w.title)}</b><small class="sub">${fmtWDate(w.start)} · ${fmtDur(w.end - w.start)}</small></span>${chevIcon}</button>`;
+    const ws = weekStartMs(Date.now()), week = G.workouts.filter(w => w.start >= ws);
     return `<div class="card home-card">
       <div class="hc-head"><span class="label">Entreno · esta semana</span><b>${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</b></div>
-      ${weekDotsHTML()}${last}
-      <button class="btn btn-gym btn-block" data-action="start-workout">${G.active ? 'Seguir con el entreno' : 'Empezar entreno'}</button></div>`;
+      ${weekDotsHTML(week, ws)}${MusclesUI.homeRow()}${startHTML()}</div>`;
   }
   // La llama gym.js al empezar, acabar o esconder un entreno.
   function renderGym() {
@@ -128,7 +132,7 @@ window.Home = (() => {
   /* ---------- Avisos: uno a la vez; los demás salen al tocar «N avisos más» ---------- */
   let allNotices = false;
   function notices() {
-    const list = [window.HevyTextUI?.homeHTML(), window.WorkoutRoutineUI?.homeHTML(), window.BackupNudgeUI?.html(), window.WeekSummaryUI?.html()].filter(Boolean);
+    const list = [window.HevyTextUI?.homeHTML(), window.WorkoutRoutineUI?.homeHTML(), window.YearReviewUI?.homeHTML(), window.BackupNudgeUI?.html(), window.WeekSummaryUI?.html()].filter(Boolean);
     const apk = window.ApkNotice?.current();
     if (apk) list[apk.required ? 'unshift' : 'push'](apk.html);
     return list;
@@ -151,8 +155,9 @@ window.Home = (() => {
   }
 
   document.addEventListener('click', e => {
-    const w = e.target.closest('#home-quick [data-quick-w]');
-    if (w) return openWorkoutDetail(w.dataset.quickW);
+    const day = e.target.closest('[data-home-day]'), start = e.target.closest('[data-home-start]');
+    if (day) return WorkoutPage.openDay(day.dataset.homeDay);
+    if (start) return startWorkout({ routine: G.routines.find(r => r.id === start.dataset.homeStart) });
     if (e.target.closest('[data-home-steps]')) return window.StepsPage?.open();
     if (e.target.closest('[data-home-edit]')) return openEdit(todayISO());
     if (e.target.closest('[data-home-notices]')) { allNotices = !allNotices; renderNotices(); }

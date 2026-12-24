@@ -1,5 +1,5 @@
 /* Tracking · extras del entreno: descanso (temporizador o cronómetro), marcar series y saltar a la
-   siguiente, superseries, sugerencia de progresión, gráfico de ejercicio, calendario y grupos musculares.
+   siguiente, superseries, sugerencia de progresión, gráfico de ejercicio y calendario.
    Los cálculos están en gymcalc.js. */
 'use strict';
 
@@ -44,11 +44,8 @@ function showRestBar(text, frac, stopwatch, paused = false) {
   bar.classList.toggle('paused', paused);
   document.body.classList.add('resting');
   $('#rest-time').textContent = text;
-  $('#rest-label').textContent = paused ? 'Pausado' : stopwatch ? 'Descansando' : 'Descanso';
   $('#rest-bar [data-rest="skip"]').textContent = stopwatch ? 'Parar' : 'Saltar';
-  const toggle = $('#rest-bar [data-rest="toggle"]');
-  toggle.textContent = paused ? 'Reanudar' : 'Pausar';
-  toggle.setAttribute('aria-label', paused ? 'Reanudar descanso' : 'Pausar descanso');
+  $('#rest-bar [data-rest="toggle"]').setAttribute('aria-label', paused ? 'Seguir con el descanso' : 'Pausar descanso');
   $('#rest-fill').style.width = `${frac * 100}%`;
 }
 function restEnded(late) {
@@ -135,6 +132,7 @@ function checkSet(ex, ei, si, row, fromKeyboard) {
   if (next) focusSet(next, fromKeyboard);
   if (typeof nativeWorkoutSync === 'function') nativeWorkoutSync();
 }
+// Récord de esta serie: 'kg' (el peso más alto) o 'e1' (el mejor 1RM estimado). Se ve en la propia serie (prHTML).
 function livePR(ex, si, s) {
   if (s.type === 'warmup' || !s.kg || !s.reps) return;
   const b = bests(ex.exId, Infinity, wkData.id);
@@ -144,13 +142,13 @@ function livePR(ex, si, s) {
     if (k !== si && o.done && o.type !== 'warmup') { cur.kg = Math.max(cur.kg, o.kg || 0); cur.e1 = Math.max(cur.e1, e1rm(o.kg, o.reps)); }
   });
   const e1 = e1rm(s.kg, s.reps);
-  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) {
-    s.pr = true;
-    if (window.GymMotivation?.enabled() !== false) toast(`🏆 ¡Récord! Peso máximo en ${exName(ex.exId)}: ${GymUnits.formatWeight(s.kg)} ${GymUnits.unitFor('weight')}`, { ms: 3500 });
-  } else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) {
-    s.pr = true;
-    if (window.GymMotivation?.enabled() !== false) toast(`🏆 ¡Récord! 1RM estimado: ${GymUnits.formatWeight(Math.round(e1 * 10) / 10)} ${GymUnits.unitFor('weight')}`, { ms: 3500 });
-  }
+  if (s.kg > Math.max(b.kg, cur.kg) && b.kg > 0) s.pr = 'kg';
+  else if (e1 > Math.max(b.e1, cur.e1) + 0.01 && b.e1 > 0) s.pr = 'e1';
+}
+function prHTML(s) {
+  if (!s.pr || !s.done || !GymMotivation.enabled()) return '';
+  const what = s.pr === 'kg' ? 'El peso más alto hasta hoy' : s.pr === 'e1' ? `1RM estimado: ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps) * 10) / 10)} ${GymUnits.unitFor('weight')}` : '';
+  return `<span class="set-pr">🏆 ¡Récord! ${what}</span>`;
 }
 function focusSet([ei, si], withKeyboard) {
   const row = wkPage && wkPage.el.querySelector(`.set-row[data-ex="${ei}"][data-set="${si}"]`);
@@ -197,11 +195,11 @@ const supAttr = ex => (ex.sup ? ` style="--sup:${supColor(ex.sup)}"` : '');
 function exExtrasHTML(ex) {
   const badge = ex.sup ? '<div class="sup-badge">Superserie</div>' : '';
   if (wkMode !== 'active') return badge;
-  const rest = isStopwatch() ? '<span class="ex-rest">⏱ Descanso: cronómetro</span>'
-    : `<button class="ex-rest" data-act="ex-rest">⏱ Descanso: ${fmtRest(ex.rest ?? S.rest)}</button>`;
-  const sug = GymCalc.suggestProgression(prevSetsFor(ex.exId, wkData.id));
-  const chips = sug.map(s => `<button class="chip chip-s" data-act="sug" data-kg="${GymUnits.suggestionKg(s.kg)}" data-reps="${s.reps}">${s.kg ? `${GymUnits.formatSuggestion(s.kg)} ${GymUnits.unitFor('weight')} × ${s.reps}` : `${s.reps} reps`}</button>`);
-  return badge + rest + (chips.length ? `<div class="sug"><span>💡 Hoy prueba</span>${chips.join('<em>o</em>')}</div>` : '');
+  // Descanso y sugerencia, en una línea.
+  const rest = isStopwatch() ? '' : `<button class="ex-rest" data-act="ex-rest" aria-label="Descanso: ${fmtRest(ex.rest ?? S.rest)}. Cambiar">⏱ ${fmtRest(ex.rest ?? S.rest)}</button>`;
+  const sug = GymCalc.suggestProgression(prevSetsFor(ex.exId, wkData.id)), unit = GymUnits.unitFor('weight');
+  const chips = sug.map(s => `<button class="chip chip-s" data-act="sug" data-kg="${GymUnits.suggestionKg(s.kg)}" data-reps="${s.reps}"${s.kg ? ` aria-label="Poner ${GymUnits.formatSuggestion(s.kg)} ${unit} por ${s.reps}">${GymUnits.formatSuggestion(s.kg)} × ${s.reps}` : `>${s.reps} reps`}</button>`);
+  return `${badge}<div class="ex-line">${rest}${chips.length ? `<div class="sug"><span>💡 Prueba</span>${chips.join('<em>o</em>')}</div>` : ''}</div>`;
 }
 function applySug(ex, b) {
   const t = ex.sets.find(s => !s.done && s.type !== 'warmup');
@@ -274,25 +272,10 @@ function openChartFs({ title, pts, opt, view }) {
   });
 }
 
-/* ================= Calendario y grupos musculares ================= */
+/* ================= Calendario ================= */
 const calendarHTML = () => window.GymCalendar?.renderHTML() || '';
-function muscleHTML() {
-  const r = MuscleWeek.split(G.workouts, weekStartMs(Date.now()), id => (exById.get(id) || {}).muscle), c = r.cur, p = r.avg;
-  const muscles = MUSCLES.filter(mu => c[mu] || p[mu]);
-  if (!muscles.length) return '';
-  const max = Math.max(22, ...muscles.map(mu => Math.max(c[mu] || 0, p[mu] || 0)));
-  const pct = v => `${Math.min(100, v / max * 100).toFixed(1)}%`, lo = MuscleWeek.LOW, hi = MuscleWeek.HIGH;
-  const rows = muscles.map(mu => `<div class="mg-row"><span>${mu}</span><div class="mg-track"><div class="mg-zone" style="left:${pct(lo)};width:${pct(hi - lo)}"></div><div class="mg-bar" style="width:${pct(c[mu] || 0)}"></div><i style="left:${pct(p[mu] || 0)}"></i></div><b>${c[mu] || 0}</b></div>`).join('');
-  return `<div class="card"><div class="card-head"><h2>Series por grupo muscular</h2><span class="sub">de lunes a hoy</span></div>${rows}
-    <p class="fine">Barra: series de esta semana (sin calentamiento). Raya: media de las 4 semanas anteriores. Zona sombreada: ${lo}–${hi} series.
-    Orientativo: entre ${lo} y ${hi} series por semana suele bastar para progresar.</p></div>`;
-}
-$('#gym-historial').addEventListener('click', async e => {
+$('#gym-historial').addEventListener('click', e => {
   if (window.GymCalendar?.handleClick(e)) return;
   const day = e.target.closest('[data-cal]');
-  if (!day) return;
-  const ws = window.GymCalendar?.workoutsByDay().get(day.dataset.cal) || [];
-  if (ws.length === 1) return openWorkoutDetail(ws[0].id);
-  const id = await actionSheet(cap(fmtD(F.wdDayMon, day.dataset.cal)), ws.map(w => ({ label: w.title, sub: `${fmtDur(w.end - w.start)} · ${GymUnits.formatVolume(wVolume(w))} ${GymUnits.unitFor('weight')}`, value: w.id })));
-  if (id) openWorkoutDetail(id);
+  if (day) WorkoutPage.openDay(day.dataset.cal);
 });

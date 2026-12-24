@@ -90,5 +90,5 @@
     const workout = G.workouts.find(item => item.id === button.dataset.gymShare);
     if (workout) openPreview(workout);
   });
-  window.GymPortability = Object.freeze({ makeWorkoutCsv, makeShareSummary, duration, exportWorkouts, buttonHTML });
+  window.GymPortability = Object.freeze({ makeWorkoutCsv, makeShareSummary, duration, exportWorkouts, openPreview, buttonHTML });
 })();

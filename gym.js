@@ -377,64 +377,7 @@ function editRoutine(r) {
 
 /* --- Historial: gym-history-ui.js --- */
 
-/* --- Detalle de un entreno --- */
-let curDetail = null;
-function openWorkoutDetail(id) {
-  const pg = openPage();
-  curDetail = pg;
-  pg.onClose = () => { curDetail = null; };
-  renderDetail(id);
-  pg.el.addEventListener('click', async e => {
-    const b = e.target.closest('[data-d]');
-    if (!b) return;
-    const w = G.workouts.find(x => x.id === pg.wid);
-    if (!w) return;
-    const a = b.dataset.d;
-    if (a === 'back') popLayer();
-    else if (a === 'ex') openExercise(b.dataset.ex);
-    else if (a === 'repeat') { popLayer(); setTimeout(() => startWorkout({ from: w }), 260); }
-    else if (a === 'edit') {
-      const copy = JSON.parse(JSON.stringify(w));
-      copy.exercises = copy.exercises.map(e => ({ uid: uid(), exId: e.exId, notes: e.notes, rest: null, sup: e.sup || null, sets: e.sets.map(s => ({ ...s, done: true, ph: {} })) }));
-      openWorkoutEditor(copy, 'edit');
-    } else if (a === 'del') {
-      const ok = await ask({ title: '¿Borrar este entreno?', message: `${w.title} · ${fmtWDate(w.start)}`, ok: 'Borrar', cancel: 'Cancelar', danger: true });
-      if (!ok) return;
-      HealthUI.forgetSession(w); await DB.del('workouts', w.id);
-      G.workouts = G.workouts.filter(x => x !== w); gymDerive(); gymRenderAll(); popLayer();
-      toast('Entreno borrado', { action: 'Deshacer', ms: 6000, onAction: async () => { await DB.put('workouts', w); G.workouts.push(w); gymDerive(); gymRenderAll(); toast('Entreno restaurado'); } });
-    }
-  });
-}
-function renderDetail(id) {
-  const pg = curDetail;
-  const w = G.workouts.find(x => x.id === id);
-  if (!pg || !w) return;
-  pg.wid = id;
-  const prs = workoutPRs(w);
-  const prSet = new Set(prs.map(p => p.exId));
-  pg.el.innerHTML = `
-    <div class="page-bar">
-      <button class="icon-btn" data-d="back">${backIcon}</button>
-      <div class="page-bar-title"><b>${esc(w.title)}</b><small>${cap(fmtD(F.dayMonYear, localISO(w.start)))} · ${new Date(w.start).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</small></div>
-      <button class="btn btn-small btn-ghost" data-d="edit">Editar</button>
-    </div>
-    <div class="page-body">
-      <div class="stats">
-        <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatVolume(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
-        <div class="card stat"><div class="label">Récords</div><div class="val">${prs.length ? '🏆 ' + prs.length : '—'}</div></div>
-      </div>${window.HealthNote?.detailHTML(w) || ''}${HevyClashUI.detailHTML(w)}
-      ${w.exercises.map(e => `<div class="card ex-detail">
-        <button class="ex-name" data-d="ex" data-ex="${e.exId}">${esc(exName(e.exId))}${prSet.has(e.exId) ? ' 🏆' : ''}</button>
-        ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
-        ${e.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span>${s.type !== 'warmup' && s.kg && s.reps ? `<small class="sub">1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${GymUnits.unitFor('weight')}</small>` : '<small></small>'}</div>`).join('')}
-      </div>`).join('')}
-      ${WorkoutRoutineUI.buttonHTML(w)}${window.GymPortability?.buttonHTML(w.id) || ''}<button class="btn btn-secondary btn-block" data-d="repeat">Repetir este entreno</button>
-      <button class="btn btn-danger-ghost btn-block" data-d="del">Borrar entreno</button>
-      <div style="height:40px"></div>
-    </div>`;
-}
+/* --- Página de un entreno: workout-page.js --- */
 
 /* --- Ejercicios --- */
 function renderExList() {

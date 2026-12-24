@@ -33,11 +33,12 @@ function exCardHTML(ex, idx) {
   const prev = prevSetsFor(ex.exId, wkMode === 'edit' ? wkData.id : null) || [];
   const rows = ex.sets.map((s, i) => {
     const p = prev[i];
-    return `<div class="set-row${s.done ? ' done' : ''}${s.pr ? ' pr' : ''}" data-ex="${idx}" data-set="${i}">
+    const record = prHTML(s);
+    return `<div class="set-row${s.done ? ' done' : ''}${s.pr && !record ? ' pr' : ''}" data-ex="${idx}" data-set="${i}">
       <button class="set-lbl t-${s.type}" data-act="set-menu">${setLabel(ex, i)}</button>
       <button class="set-prev" data-act="use-prev">${p ? esc(fmtSet(p)) : '—'}</button>
       ${GymUnits.setInputs(ex, s, p)}
-      <button class="set-chk" data-act="check" aria-label="Serie hecha">${checkIcon}</button>
+      <button class="set-chk" data-act="check" aria-label="Serie hecha">${checkIcon}</button>${record}
     </div>`;
   }).join('');
   return `<div class="card ex-card${ex.sup ? ' sup' : ''}" data-ex="${idx}"${supAttr(ex)}>
@@ -236,24 +237,10 @@ async function finishWorkout() {
 
 async function showSummary(w, prs, restByEx) {
   const pg = openPage();
-  pg.el.innerHTML = `
-    <div class="page-bar"><span></span><div class="page-bar-title center"><b>¡Entreno completado!</b></div><button class="btn btn-small btn-primary" data-x>Hecho</button></div>
-    <div class="page-body">
-      <div class="summary-hero">
-        <div class="trophy">${prs.length ? '🏆' : '💪'}</div>
-        <h2>${esc(w.title)}</h2>
-        <p class="sub">${fmtWDate(w.start)}</p>
-      </div>
-      <div class="stats">
-        <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
-        <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatVolume(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
-        <div class="card stat"><div class="label">Series</div><div class="val">${wSetCount(w)}</div></div>
-      </div>${window.GymPortability?.buttonHTML(w.id) || ''}
-      ${prs.length ? `<h3 class="section-title">Récords nuevos</h3><div class="card list-wrap">${prs.map(p => `<div class="pr-row"><span>🏆 ${esc(exName(p.exId))}<small>${p.label}</small></span><b>${p.value}</b></div>`).join('')}</div>` : ''}
-      <h3 class="section-title">Ejercicios</h3>
-      <div class="card list-wrap">${w.exercises.map(e => `<div class="pr-row"><span>${esc(exName(e.exId))}<small>${nOf(workSets(e.sets).length, 'serie')} · mejor ${esc(fmtSet(bestSet(e.sets)))}</small></span></div>`).join('')}</div>
-    </div>`;
+  pg.el.innerHTML = `<div class="page-bar"><span></span><div class="page-bar-title center"><b>¡Entreno completado!</b><small>${esc(w.title)}</small></div><button class="btn btn-small btn-primary" data-x>Hecho</button></div>
+    <div class="page-body">${WorkoutPage.bodyHTML(w, prs)}<button class="btn btn-secondary btn-block" data-d="share">Compartir</button></div>`;
   pg.el.querySelector('[data-x]').onclick = () => popLayer();
+  pg.el.addEventListener('click', e => WorkoutPage.act(e, w));
   // ¿Actualizar la rutina?
   const r = w.routineId && G.routines.find(x => x.id === w.routineId);
   if (r) {
@@ -269,11 +256,7 @@ async function showSummary(w, prs, restByEx) {
     }
   }
 }
-function bestSet(sets) {
-  let b = sets[0];
-  for (const s of workSets(sets)) if (e1rm(s.kg, s.reps) > e1rm(b.kg, b.reps) || (b.type === 'warmup')) b = s;
-  return b || { kg: 0, reps: 0 };
-}
+const bestSet = sets => WorkoutCompare.best(sets);
 
 async function saveEditedWorkout() {
   const d = wkData, before = G.workouts.find(x => x.id === d.id) || {};

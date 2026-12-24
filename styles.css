@@ -468,7 +468,6 @@ textarea:focus { border-color: var(--accent); }
 .ex-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ex-name { border: 0; background: none; padding: 4px 2px; font-size: 17px; font-weight: 800; color: var(--accent); text-align: left; }
 .ex-notes { width: 100%; margin: 6px 0 0; padding: 8px 10px; font-family: inherit; font-size: 15px; border-radius: 12px; resize: none; min-height: 40px; }
-.ex-rest { border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 2px; }
 .set-head, .set-row { display: grid; grid-template-columns: 40px minmax(64px, 1fr) 70px 58px 46px; gap: 6px; align-items: center; }
 .set-head { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .04em; padding: 6px 2px 4px; text-align: center; }
 .set-head span:nth-child(2) { text-align: left; white-space: nowrap; font-size: 10px; letter-spacing: 0; }
@@ -516,15 +515,6 @@ body.has-active main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 180px
 body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76px); }
 .rest-progress { height: 4px; background: var(--surface-2); }
 .rest-progress div { height: 100%; background: var(--accent); }
-.rest-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
-.rest-controls { display: flex; gap: 8px; padding: 0 10px 10px; }
-.rest-controls .rest-btn { flex: 1; min-width: 0; height: 36px; font-size: 14px; font-weight: 700; background: transparent; color: var(--muted); }
-.rest-controls .rest-skip { color: var(--accent); }
-.rest-time { flex: 1; text-align: center; display: flex; flex-direction: column; }
-.rest-time small { font-size: 12px; color: var(--muted); font-weight: 700; }
-.rest-time b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.rest-btn { min-width: 54px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-2); font-weight: 800; }
-.rest-skip { color: var(--accent); }
 .page-open .page-body { padding-bottom: calc(110px + var(--safe-b)); }
 
 /* Menús y selectores */
@@ -605,9 +595,6 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .pr-row:last-child { border-bottom: 0; }
 .pr-row span { display: flex; flex-direction: column; font-weight: 700; }
 .pr-row small { font-weight: 500; color: var(--muted); font-size: 13px; }
-.summary-hero { text-align: center; padding: 10px 0; }
-.summary-hero h2 { margin: 6px 0 2px; font-size: 24px; }
-.trophy { font-size: 52px; }
 .stats-2 { grid-template-columns: repeat(2, 1fr); }
 .ex-chart { height: 220px; margin-top: 10px; cursor: default; }
 .check-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
@@ -759,12 +746,10 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .theory-line b { color: var(--fg); }
 
 /* ===================== v2.4: entreno y medidas ===================== */
-.rest-bar.sw [data-rest="-15"], .rest-bar.sw [data-rest="15"] { visibility: hidden; }
 .rest-bar.sw .rest-progress div { background: var(--good); }
 .set-row.next { box-shadow: inset 0 0 0 2px var(--accent); }
 .ex-card.sup { border-left: 4px solid var(--sup, var(--goal)); }
 .sup-badge { display: inline-block; margin: 2px 0 4px; padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #111; background: var(--sup, var(--goal)); }
-.sug { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .sug em { font-style: normal; }
 .chip-s { min-height: 34px; min-width: 0; padding: 0 10px; font-size: 14px; background: var(--accent-soft); color: var(--accent); }
 .ex-range { margin-top: 8px; }
@@ -795,12 +780,6 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .cal-year-big .cal-year-month-title { font-size: 14px; }
 .cal-year-big .cal-year-month-grid { gap: 2px; margin-top: 5px; }
 .cal-year-big .cal-year-day { font-size: clamp(10px, 2.5vw, 14px); }
-.mg-row { display: grid; grid-template-columns: 76px 1fr 30px; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; font-weight: 600; }
-.mg-row b { text-align: right; font-variant-numeric: tabular-nums; }
-.mg-track { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.mg-zone { position: absolute; top: 0; bottom: 0; background: rgba(63, 209, 142, .18); }
-.mg-bar { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 5px; background: var(--accent); }
-.mg-track i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fg); opacity: .7; }
 .gkg { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); font-weight: 600; }
 .gkg b { color: var(--fg); font-variant-numeric: tabular-nums; }
 #fs-range button { min-width: 0; padding: 0 10px; }
@@ -938,7 +917,7 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
 .run-route { aspect-ratio: 320 / 220; }
 button.pr-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--fg); font: inherit; text-align: left; }
 button.pr-row:last-child { border-bottom: 0; }
-.pr-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pr-row b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #gym-correr .hist-date { min-width: 0; overflow-wrap: anywhere; }
 #gym-correr .hist-date small { display: block; margin-left: 0; }
 .rec-cell b small { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -1000,12 +979,12 @@ button.pr-row:last-child { border-bottom: 0; }
 .hist-row .ex-thumb { margin-right: 10px; }
 .muscle-exercise-row.has-thumb { flex-direction: row; align-items: center; gap: 12px; }
 .muscle-exercise-row.has-thumb > span:last-child { display: flex; flex-direction: column; gap: 3px; }
-.ex-anim { position: relative; display: block; width: 100%; aspect-ratio: 1; background: #fff; border-radius: 16px; overflow: hidden; }
+.ex-anim { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; background: var(--surface-2); border-radius: 16px; overflow: hidden; }   /* las fotos son apaisadas */
 .ex-anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ex-anim .ex-anim-b { animation: ex-swap 2s steps(1) infinite; }
 @keyframes ex-swap { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ex-anim .ex-anim-b { animation: none; opacity: 0; } }
-.ex-img.has-cat { width: 200px; height: 200px; background: #fff; }
+.ex-img.has-cat { width: min(100%, 300px); height: auto; aspect-ratio: 3 / 2; background: none; }
 .ex-big { max-width: 412px; margin: 0 auto; }
 #sheet-gen .ex-anim { max-width: 240px; margin: 8px auto; }
 /* Mapa y rutas (D1, C21) */
@@ -1075,10 +1054,6 @@ button.pr-row:last-child { border-bottom: 0; }
 .wd.on i { background: #27c08a; color: #062418; }
 .wd.today { color: var(--fg); }
 .wd.today i { box-shadow: 0 0 0 2px var(--accent); }
-.hc-last { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--surface-2); font: inherit; color: inherit; text-align: left; min-height: 44px; }
-.hc-last > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.hc-last b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hc-last svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
 /* Página de pasos */
 .st-chart { display: block; width: 100%; height: auto; margin-top: 8px; }
 .st-bar { fill: var(--accent); }
@@ -1087,8 +1062,8 @@ button.pr-row:last-child { border-bottom: 0; }
 .st-axis { fill: var(--muted); font-size: 10px; text-anchor: middle; }
 .stats.stats-2 { grid-template-columns: 1fr 1fr; }
 /* Con la barra del descanso a la vista, el botón ＋ sube por encima de ella (antes la barra lo tapaba). */
-body.resting:not(.page-open) .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 76px + 124px); }
-body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 300px); }
+body.resting:not(.page-open) .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 76px + 74px); }
+body.resting:not(.page-open) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 250px); }
 
 /* ----- Ajustes → Vinculaciones ----- */
 .links-title { margin: 14px 4px 2px; font-size: 13px; font-weight: 750; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }

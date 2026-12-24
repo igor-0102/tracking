@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 497/497 en verde; `npm run smoke` → 167 comprobaciones en ~35 s.
+Versión actual: **3.19.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); los APK 3.16.0 (libera espacio y arregla la copia de Google) y 3.18.0 (no mira lo copiado que es privado) son opcionales pero recomendables. Tests: `npm test` → 542/542 en verde; `npm run smoke` → 205 comprobaciones en ~36 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -221,6 +221,18 @@ Versión actual: **3.18.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   (`HealthUI.alone`). **Rutinas** (`workout-routine.js`): una por nombre o por los mismos ejercicios. `S.hevy.map` (qué ejercicio
   tuyo es cada uno de Hevy) vale ahora también para los CSV y al unir ejercicios. `MIN_NATIVE` sigue en 3.14.0: el APK nuevo
   es recomendable, no obligatorio.
+- 3.19.0 (pedido del usuario: «mejoras de interfaz… basate en las opiniones de la gente», D19; siete láminas aprobadas antes de
+  programar). Salió de leer 8.697 reseñas de la App Store: Hevy gusta por limpia y por ver el progreso; Symmetry, por los
+  rangos; en Strava y Hevy enfada que cambien de sitio las cosas, así que **los botones conocidos no se han movido**.
+  **Tus músculos** (`muscle-map.js`): 1 serie = 1 al músculo principal y ½ a los que ayudan; un grupo no suma dos veces la misma
+  serie. Colores por series: `STEPS` (semana, mes, un entreno). El dibujo sigue siendo solo `body-map.js` (`levels` → clases
+  `n1`–`n5`). **Fuerza** (`strength-levels.js`): 1RM estimado frente a tu peso^0,67 y tu sexo; solo banca, sentadilla y peso muerto
+  se apoyan en datos publicados, lo demás son partes nuestras de esos tres (se dice en la pantalla). Nunca baja: cuenta la mejor
+  marca con el peso de aquel día. **Página del entreno** (`workout-page.js`, sale de `gym.js`): la misma al terminar y en el
+  Historial. **Imagen** (`share-image.js`): SVG → PNG de 1080 × 1350 dentro del móvil; `kit` vale para hacer otras.
+  **Tu año** (`year-review.js`): `S.yearSeen` guarda el año del que ya no hay que avisar en Inicio. `muscle-week.js` cuenta ahora
+  con la función que le pasen (la de «Tus músculos»). Solo web: `MIN_NATIVE` sigue en 3.14.0. Pruebas nuevas: cinco archivos en
+  `tests/` y `tools/smoke-progress.cjs` (grupo `progreso`).
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

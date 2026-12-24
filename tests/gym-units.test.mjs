@@ -46,6 +46,6 @@ test('los ejercicios de cardio usan distancia y duración en vez de peso y repet
   const html = GymUnits.setInputs({ exId: 'run' }, { km: 5, sec: 600, ph: {} });
   assert.match(html, /data-f="distance"/);
   assert.match(html, /data-f="duration"/);
-  assert.match(GymUnits.setHeadings('run'), /MI/);
+  assert.match(GymUnits.setHeadings('run'), /mi/);
   assert.equal(GymUnits.isDistanceExercise('press'), false);
 });

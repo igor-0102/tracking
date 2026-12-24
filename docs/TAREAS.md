@@ -7,6 +7,9 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.19.0: compartir un entreno, una carrera y «Tu 2026» como imagen por WhatsApp desde la app de Android.
+- [?] v3.19.0: «Tus músculos» → Fuerza: decir si alguna medalla no cuadra con lo que levantas (las de máquinas son aproximadas).
+- [?] v3.19.0: entrenar un día con el descanso en una línea y el récord dentro de la serie: que se vea y se toque bien.
 - [?] v3.18.0: en Hevy, un entreno → Compartir → «Copiar texto» y abrir Tracking antes de una hora: tiene que entrar solo, con
   el aviso «Ver» y «Deshacer». La primera vez puede enseñarlo antes, si trae ejercicios que Tracking no conoce.
 - [?] v3.18.0: Ajustes → Hevy → «Si coincide con otro tuyo», y «Volver al tuyo» en la página de un entreno sustituido.
@@ -590,6 +593,10 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 - Nada pendiente (2026-12-24).
 
 ## Decisiones del usuario
+- **D19 · Lo mejor de Strava, Hevy y Symmetry:** siete mejoras de interfaz sacadas de las opiniones de la gente, todas en una
+  versión y sin mover los botones que ya conoce. Niveles de fuerza con medallas (Bronce, Plata, Oro, Platino, Diamante). «Tus
+  músculos» **sin metas**: solo lo hecho y hace cuántos días, nunca «te faltan N series». En Inicio, el dibujo ocupa el sitio de
+  «Último», que se abre tocando su día (2026-12-24).
 - **D18 · Hevy automático y gratis:** «copiar y abrir»: lo copiado en Hevy entra solo al abrir Tracking, se guarda y se avisa; lo
   dudoso se enseña antes. Si coincide con otro suyo, de serie manda Hevy y se cambia en Ajustes. La rutina que falte se ofrece, no
   se crea sola (2026-12-24). Leer su perfil cada cierto tiempo o seguirle con un programa, descartado mientras Hevy no dé
@@ -625,6 +632,16 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.19.0 (pedido del usuario, 2026-12-24)
+- [x] «Tus músculos» (D19): `muscle-map.js` y `muscle-map-ui.js`; fila en Inicio, página con semana, 30 días y Fuerza, y cada grupo.
+- [x] Niveles de fuerza con medallas: `strength-levels.js` y `strength-ui.js`.
+- [x] Página de cada entreno y resumen al terminar: `workout-page.js` y `workout-compare.js` (salen de `gym.js`).
+- [x] Mientras entrenas: descanso en una línea, «Última vez» legible y el récord en su serie.
+- [x] Correr: miniatura con el recorrido o el pulso (`run-thumb.js`); sin mapa, primero los datos.
+- [x] Compartir como imagen (`share-image.js`) y «Tu año» (`year-review.js`, `year-review-ui.js`).
+- [x] Fallos: el objetivo de Peso debajo de «＋ Añadir», fotos de ejercicios con franjas blancas y valores partidos en dos líneas.
+- [x] Pruebas: `muscle-map`, `strength-levels`, `workout-compare`, `run-thumb` y `year-review` en `tests/`, y `tools/smoke-progress.cjs`.
 
 ## Hecho en v3.18.0 (pedido del usuario, 2026-12-24)
 - [x] Copiar y abrir (D18): `hevy-clip-ui.js`, y `readClipboard` con `auto` en Android (no lee lo privado; dice cuándo se copió).

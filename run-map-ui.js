@@ -1,5 +1,6 @@
 /* Tracking · v3.14.0 · el mapa de una actividad: OpenStreetMap si hay internet y, si no, el dibujo del recorrido.
-   Sin recorrido: pedir permiso a Android (Health Connect) o añadirlo con el GPX de la otra app, en la misma actividad. */
+   Sin recorrido: si solo falta el permiso de Android (Health Connect), se pide arriba; si no, primero van los datos y al
+   final de la página se puede añadir con el GPX de la otra app (v3.19.0). */
 'use strict';
 
 window.RunMapUI = (() => {
@@ -8,14 +9,16 @@ window.RunMapUI = (() => {
 
   function html(t, pts) {
     if (pts.length > 1) return `<div class="route-map small" id="ra-map">${RunActivity.routeSVG(pts)}</div>${MapView.online() ? `<p class="fine center run-map-note">${NOTICE}</p>` : ''}`;
-    if (t.indoor) return '';
-    const consent = t.hc && t.hc.route === 'consent';
-    const text = consent ? 'Android protege los recorridos: hay que darle permiso para ver el mapa. Si eliges «Permitir todos», no te lo vuelve a pedir.'
-      : t.hc && t.hc.app === SAMSUNG ? 'Samsung Health no ha pasado el recorrido de esta actividad. Puedes añadirlo tú con su archivo GPX.' : 'Esta actividad no tiene recorrido. Si tienes su archivo GPX o TCX, puedes añadirlo.';
-    return `<section class="card run-nomap"><h2>Sin mapa</h2><p class="fine">${text}</p>
-      ${consent ? '<button class="btn btn-primary btn-block" data-ra="route">Traer el recorrido</button>' : ''}
-      <button class="btn btn-secondary btn-block" data-ra="addgpx">Añadir el mapa (GPX)</button>
-      ${t.hc && t.hc.app === SAMSUNG ? '<button class="link-btn" data-ra="howgpx">¿De dónde saco el GPX?</button>' : ''}</section>`;
+    if (t.indoor || !(t.hc && t.hc.route === 'consent')) return '';
+    return `<section class="card run-nomap"><p class="fine">Android protege los recorridos: dale permiso para ver el mapa. Si eliges «Permitir todos», no te lo vuelve a pedir.</p>
+      <button class="btn btn-primary btn-block" data-ra="route">Traer el recorrido</button></section>`;
+  }
+  // Al final de una actividad sin mapa.
+  function addHTML(t, pts) {
+    if (pts.length > 1 || t.indoor) return '';
+    const samsung = t.hc && t.hc.app === SAMSUNG;
+    return `<div class="card list-wrap">${Nav.row('data-ra="addgpx"', 'Añadir el mapa', samsung ? 'Con el archivo GPX de Samsung Health' : 'Con su archivo GPX o TCX')}${
+      samsung ? Nav.row('data-ra="howgpx"', '¿De dónde saco el GPX?', 'Paso a paso, desde Samsung Health') : ''}</div>`;
   }
 
   /* Cambia el dibujo por el mapa. Devuelve { move(nodo), destroy() } para marcar el punto que se toca en los gráficos. */
@@ -80,5 +83,5 @@ window.RunMapUI = (() => {
     <ol class="run-steps"><li>Abre la carrera en <b>Samsung Health</b>.</li><li>Baja hasta el final (o toca ⋮) y elige exportar o compartir como <b>GPX</b>.</li><li>En la ventana de compartir, elige <b>Tracking</b>. Si no sale, guarda el archivo y tócalo desde «Añadir el mapa (GPX)».</li></ol>
     <p>El mapa se añade a la carrera que ya tienes, con su pulso y su ritmo: no se duplica.</p><p class="fine">Los menús pueden cambiar según la versión de Samsung Health. La opción solo sale en actividades con GPS.</p>`);
 
-  return { html, start, attach, choose, help };
+  return { html, addHTML, start, attach, choose, help };
 })();

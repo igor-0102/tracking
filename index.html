@@ -22,6 +22,7 @@
 </script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="styles-extra.css">
+<link rel="stylesheet" href="styles-gym.css">
 </head>
 <body>
 
@@ -272,12 +273,10 @@
   <div class="rest-progress"><div id="rest-fill"></div></div>
   <div class="rest-row">
     <button class="rest-btn" data-rest="-15" aria-label="Quitar 15 segundos">−15</button>
-    <div class="rest-time"><small id="rest-label">Descanso</small><b id="rest-time">1:30</b></div>
+    <button class="rest-btn" data-rest="reset" aria-label="Empezar el descanso otra vez"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <b id="rest-time" role="timer" aria-label="Descanso">1:30</b>
     <button class="rest-btn" data-rest="15" aria-label="Añadir 15 segundos">+15</button>
-  </div>
-  <div class="rest-controls">
-    <button class="rest-btn" data-rest="toggle" aria-label="Pausar descanso">Pausar</button>
-    <button class="rest-btn" data-rest="reset" aria-label="Reiniciar descanso">Reiniciar</button>
+    <button class="rest-btn" data-rest="toggle" aria-label="Pausar descanso"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
     <button class="rest-btn rest-skip" data-rest="skip">Saltar</button>
   </div>
 </div>
@@ -404,6 +403,7 @@
 <script src="weight-extras.js"></script>
 <script src="chart-ranges.js"></script>
 <script src="gymcalc.js"></script>
+<script src="workout-compare.js"></script>
 <script src="warmup.js"></script>
 <script src="warmup-ui.js"></script>
 <script src="exercise-records.js"></script>
@@ -413,6 +413,8 @@
 <script src="gym-hevy.js"></script>
 <script src="gym-exercise-page.js"></script>
 <script src="gym.js"></script>
+<script src="workout-page.js"></script>
+<script src="share-image.js"></script>
 <script src="gym-rest-state.js"></script>
 <script src="gym-active-backup.js"></script>
 <script src="gym-portability.js"></script>
@@ -447,12 +449,18 @@
 <script src="gpx.js"></script>
 <script src="run-series.js"></script>
 <script src="run-stats.js"></script>
+<script src="run-thumb.js"></script>
 <script src="intervals.js"></script>
 <script src="run-predict.js"></script>
 <script src="run-compare.js"></script>
 <script src="shoes.js"></script>
 <script src="route-plan.js"></script>
 <script src="routine-history.js"></script>
+<script src="muscle-map.js"></script>
+<script src="muscle-week.js"></script>
+<script src="muscle-map-ui.js"></script>
+<script src="strength-levels.js"></script>
+<script src="strength-ui.js"></script>
 <script src="gym-routine-page.js"></script>
 <script src="gym-routines.js"></script>
 <script src="routine-templates.js"></script>
@@ -469,6 +477,8 @@
 <script src="run-native-gps.js"></script>
 <script src="run-intervals-ui.js"></script>
 <script src="run-insights.js"></script>
+<script src="year-review.js"></script>
+<script src="year-review-ui.js"></script>
 <script src="run-shoes-ui.js"></script>
 <script src="map-view.js"></script>
 <script src="run-routes-ui.js"></script>
@@ -541,7 +551,6 @@
 <script src="diet-week-ui.js"></script>
 <script src="diet-export.js"></script>
 <script src="routine-duration.js"></script>
-<script src="muscle-week.js"></script>
 <script src="deload.js"></script>
 <script src="deload-ui.js"></script>
 <script src="gym-month.js"></script>

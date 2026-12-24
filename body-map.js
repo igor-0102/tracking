@@ -84,11 +84,12 @@
     return Object.prototype.hasOwnProperty.call(GROUPS, group) ? GROUPS[group] : [];
   }
 
-  // Dibuja una vista. primary / secondary: listas de regiones; tappable: añade botones accesibles.
-  function svg(view, { primary = [], secondary = [], tappable = false, label = '' } = {}) {
+  // Dibuja una vista. primary / secondary: listas de regiones; tappable: añade botones accesibles;
+  // levels: { pecho: 3 } → clase n3, para pintar cuánto se ha trabajado o el nivel de fuerza (muscle-map-ui.js).
+  function svg(view, { primary = [], secondary = [], levels = {}, tappable = false, label = '' } = {}) {
     const on = new Set(primary), sec = new Set(secondary.filter(r => !on.has(r)));
     const zones = SHAPES[view].map(([region, d]) => {
-      const state = on.has(region) ? ' on' : sec.has(region) ? ' sec' : '';
+      const state = on.has(region) ? ' on' : sec.has(region) ? ' sec' : levels[region] > 0 ? ` n${Math.round(levels[region])}` : '';
       const attrs = ` data-region="${region}"${tappable ? ` role="button" tabindex="0" aria-label="${REGIONS[region]}"` : ''}`;
       return both(`mu${state}`, d, attrs);
     }).join('');

@@ -89,10 +89,12 @@
     const item = catalog.exercises.find(exercise => exercise.id === event.target.closest('[data-catalog-id]')?.dataset.catalogId);
     if (item) showCatalog(item);
   }
-  function open() {
-    const pg = Nav.page({ title: 'Buscar por músculo', body: shellHTML });
+  // regions: zonas ya elegidas (desde «Tus músculos»).
+  function open(regions) {
+    const pg = Nav.page({ title: 'Buscar por músculo', body: shellHTML }), front = BodyMap.SHAPES.front.map(([region]) => region);
     selected.clear();
-    side = 'front';
+    for (const region of Array.isArray(regions) ? regions : []) selected.add(region);
+    side = selected.size && ![...selected].some(region => front.includes(region)) ? 'back' : 'front';
     root = pg.body;
     pg.onClose = () => { root = null; };
     root.addEventListener('input', event => { if (event.target.id === 'muscle-search-query') renderResults(); });

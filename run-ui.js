@@ -82,11 +82,14 @@ window.RunUI = (() => {
   }
   // Las actividades de un tipo, de la más nueva a la más antigua.
   const latest = type => activities().filter(a => a.type === type).sort((a, b) => workoutOf(b.id).start - workoutOf(a.id).start);
-  // Una línea por actividad; named: con su nombre delante (en «Ver todas»).
+  // Una línea por actividad: el recorrido (o el pulso), los km, el tiempo y el ritmo. named: con su nombre, si se lo has puesto.
+  // Los nombres que ponen solos la app y Health Connect («Carrera», «Caminata»…) no dicen nada en la lista.
+  const ownName = a => a.name && ![...Gpx.TYPES.map(t => t.label), ...Object.values(HealthImport.PLAIN).map(([title]) => title)].includes(a.name);
   function rowHTML(a, named = false) {
+    const t = TracksStore.get(a.id), own = named && ownName(a) ? ` · ${esc(a.name)}` : '';
     const day = `${cap(fmtD(F.wdDayMon, a.date))}${a.date.slice(0, 4) === todayISO().slice(0, 4) ? '' : ` ${a.date.slice(0, 4)}`}`;
-    return `<button class="hist-row" data-run-open="${esc(a.id)}"><span class="hist-date">${named ? `${esc(a.name || typeOf(a.type).label)}<small>${day}</small>` : day}</span>
-        <span class="hist-kg">${dist(a.km)}</span><span class="hist-diff sub">${RunStats.fmtTime(a.movingSec * 1000)}</span>${chevIcon}</button>`;
+    return `<button class="rn" data-run-open="${esc(a.id)}"><span class="rn-map">${RunThumb.html(t)}</span><span class="rn-km"><small>${day}${own}</small><b>${dist(a.km).replace(' ', ' <i>')}</i></b></span>
+        <span class="rn-time"><b>${RunStats.fmtTime(a.movingSec * 1000)}</b><small>${RunParts.rate(t)[1].replace('min/', '/')}</small></span>${chevIcon}</button>`;
   }
   const LAST = 5;
   function listHTML(list) {

@@ -18,6 +18,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 ## Estructura
 - `app.js` peso y ajustes (`backup.js` copias) · `gym.js` entrenos y rutinas (`gym-workout.js` entreno en curso,
   `gym-hevy.js` importar CSV de Hevy, Strong y FitNotes, `gym-exercise-page.js` ficha) · `home.js` Inicio (`steps.js` pasos, lógica pura; `steps-*.js` página, calendario, horas y Excel de pasos; widget en `StepsWidget.kt`)
+- Progreso: `muscle-map.js` / `muscle-map-ui.js` «Tus músculos» (sin metas, D19) · `strength-levels.js` / `strength-ui.js` medallas de fuerza · `workout-compare.js` / `workout-page.js`
+  la página de un entreno (también al terminar) · `share-image.js` compartir como imagen · `year-review.js` / `year-review-ui.js` «Tu año» · `run-thumb.js` miniaturas de Correr · sus estilos, en `styles-gym.css`
 - `diet.js` interfaz de dieta · `nutri.js` cálculos (macros, TMB, GET), lógica pura con tests
 - Correr: `run-series.js` (pulso, ritmo, parciales; lógica pura) · `run-activity.js` pantalla de la actividad · `health-runs*.js` carreras de Health Connect
 - `hevy-api.js` / `hevy-link-ui.js` conexión con Hevy (la clave solo en el móvil, nunca en copias ni en el código) · `hevy-text.js` / `hevy-text-ui.js` Hevy sin Pro: pegar el texto de «Compartir → Copiar texto» · `hevy-clip-ui.js` que entre solo al abrir la app

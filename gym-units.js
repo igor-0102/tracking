@@ -57,7 +57,7 @@
   };
   const setHeadings = id => {
     const cardio = isDistanceExercise(id);
-    return `<span>SERIE</span><span>ÚLTIMA VEZ</span><span>${(cardio ? unitFor('distance') : unitFor('weight')).toUpperCase()}</span><span>${cardio ? 'MIN' : 'REPS'}</span><span>✓</span>`;
+    return `<span>Serie</span><span>Última vez</span><span>${cardio ? unitFor('distance') : cap(unitFor('weight'))}</span><span>${cardio ? 'Min' : 'Reps'}</span><span>✓</span>`;
   };
   function updateSet(s, field, value) {
     if (field === 'kg') { const n = parseWeight(value); if (value.trim() === '' || Number.isFinite(n)) s.kg = value.trim() ? n : null; }
