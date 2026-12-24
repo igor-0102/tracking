@@ -120,7 +120,7 @@ window.HealthRunsUI = (() => {
     await bring(planFor(list), {}, BATCH_FULL);
   }
 
-  /* ---------- Vinculaciones ---------- */
+  /* ---------- Ajustes → Health Connect ---------- */
   function boxHTML(st) {
     if (!st || st.routes == null) return '<p class="fine">Para que las carreras lleguen con mapa, pulso, ritmo y parciales hace falta la app de Android 3.14.0: Ajustes → «Buscar actualizaciones».</p>';
     const n = waiting().length, p = (cfg().pending || []).length;

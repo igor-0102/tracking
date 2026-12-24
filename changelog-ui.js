@@ -1,4 +1,4 @@
-/* Tracking · pantalla de novedades (Ajustes → Acerca de) y aviso único tras actualizar. */
+/* Tracking · pantalla de novedades (Ajustes → Versión y novedades) y aviso único tras actualizar. */
 (function () {
   'use strict';
 

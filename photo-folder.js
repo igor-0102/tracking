@@ -55,11 +55,11 @@
   }
 
   function cardHTML() {
-    if (!available()) return '<p class="fine center">📁 En la app de Android puedes vincular una carpeta del móvil (por ejemplo, la de la cámara) y ver aquí sus fotos.</p>';
+    if (!available()) return '<p class="fine">En la app de Android puedes ver aquí también las fotos de una carpeta del móvil.</p>';
     if (!linked()) return '<button class="btn btn-secondary btn-block" data-folder="pick">📁 Vincular carpeta del móvil</button>';
     return `<div class="folder-row"><span>📁 <b>${esc(current.name || 'Carpeta')}</b></span><button class="btn btn-secondary" data-folder="pick">Cambiar</button><button class="btn btn-secondary" data-folder="unlink">Desvincular</button></div>`;
   }
-  // La misma tarjeta en Peso → Fotos y en Ajustes → Vinculaciones.
+  // La misma tarjeta en Peso → Fotos y en Ajustes → Otras apps y archivos.
   async function renderCard() {
     const els = document.querySelectorAll('#photos-folder, #links-folder');
     if (!els.length) return;
@@ -111,7 +111,7 @@
 
   document.addEventListener('click', event => {
     const b = event.target.closest('[data-folder]');
-    if (b && b.closest('#photos-section, #settings-links')) onCard(b.dataset.folder);
+    if (b && b.closest('#photos-section, #settings-apps')) onCard(b.dataset.folder);
   });
   window.PhotoFolderUI = { available, photos, renderCard, saveCopy, fullBlob, deleteChoice, hide: uri => saveMeta(uri, { hidden: true }), setPosture: (uri, posture) => saveMeta(uri, { posture }) };
 })();

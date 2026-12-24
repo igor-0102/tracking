@@ -9,7 +9,7 @@ function renderHistory() {
   if (!entries.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay registros.</p>'; return; }
   const perMonth = new Map();
   for (const e of entries) perMonth.set(e.date.slice(0, 7), (perMonth.get(e.date.slice(0, 7)) || 0) + 1);
-  let html = '', month = null, shown = 0, i = entries.length - 1;
+  let html = '<div class="hist-head"><span class="sub">Toca un peso para cambiarlo</span><button class="link" data-action="copy">Copiar todos</button></div>', month = null, shown = 0, i = entries.length - 1;
   for (; i >= 0; i--) {
     const e = entries[i], m = e.date.slice(0, 7);
     if (m !== month) {

@@ -49,7 +49,7 @@ window.PhotosCalendar = (() => {
     for (let d = 1; d <= data.dayCount; d++) cells += dayCell(`${prefix}-${pad2(d)}`, d, covers, false);
     return `<div class="card-head cal-month-head">
       <button class="icon-btn icon-btn-sm" data-ph-month="-1" aria-label="Mes anterior">‹</button>
-      <button class="cal-month-title" data-ph-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${prefix}-01`))}</button>
+      <button class="cal-month-title" data-ph-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${prefix}-01`)).replace(' de ', ' ')}</button>
       <button class="icon-btn icon-btn-sm" data-ph-month="1" aria-label="Mes siguiente">›</button>
       <button class="icon-btn icon-btn-sm" data-ph-full aria-label="Ver el calendario de fotos en grande">⤢</button>
     </div><div class="cal-grid">${WEEKDAYS.map(d => `<span class="cal-h">${d}</span>`).join('')}${cells}</div>

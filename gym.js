@@ -278,11 +278,7 @@ function renderActiveBar() {
   bar.hidden = !show;
   document.body.classList.toggle('has-active', show);
   if (G.active) $('#ab-title').textContent = G.active.title || 'Entreno';
-  const t = $('#ba-gym-title'), sub = $('#ba-gym-sub');
-  if (t) {
-    if (G.active) { t.textContent = 'Continuar entrenamiento'; sub.innerHTML = `${esc(G.active.title)} · <span data-clock></span>`; }
-    else { t.textContent = 'Empezar entrenamiento'; sub.textContent = G.routines.length ? 'Elige una rutina o empieza vacío' : 'Empieza vacío o crea una rutina'; }
-  }
+  window.Home?.renderGym();
   tick();
 }
 $('#active-bar').addEventListener('click', openActive);

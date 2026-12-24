@@ -15,7 +15,7 @@ window.BackupNudgeUI = (() => {
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-bn-hide]')) return;
     S.backupNudgeHide = BackupNudge.hideUntil(todayISO());
-    e.target.closest('.backup-nudge')?.remove();
+    Home.renderNotices();
     await saveSettings();
   });
 

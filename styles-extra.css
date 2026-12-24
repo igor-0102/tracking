@@ -113,7 +113,6 @@
 #measure-list > .card + .card, #measure-list > .bf-card + .card { margin-top: 12px; }
 
 /* C78–C79 · Peso → Resumen: tu semana de peso e hitos. */
-#pace > .card + .card { margin-top: 12px; }
 .wk-weight .card-head b { font-size: 15px; text-align: right; }
 .wk-badges .badge-list { margin: 4px 0 0; }
 
@@ -225,3 +224,44 @@
 .ht-new { padding: 1px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
 .ht-when { max-width: 205px; }
 .ht-manual summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
+
+/* ---------- 3.17.0 · pantallas más cortas ---------- */
+/* Inicio: tu peso, un solo aviso, los pasos y el entreno. */
+#home-notices { display: grid; gap: 10px; }
+.hc-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.hc-open .spark { margin-bottom: 0; }
+.hc-kg { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hc-kg small { color: var(--muted); font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.home-card > .btn { margin-top: 12px; }
+.home-empty { margin: 6px 0 0; }
+.hc-late { margin: 12px 0 0; color: var(--goal); font-size: 14px; font-weight: 600; }
+.hc-late + .btn { margin-top: 6px; }
+.btn-gym { background: #27c08a; color: #062418; }
+
+/* Filas que llevan a otra pantalla, «Ver más datos» y la marca de «aquí está» (nav.js). */
+.nav-row { min-height: 62px; padding-top: 11px; padding-bottom: 11px; }
+.nav-row small { display: block; margin: 2px 0 0; line-height: 1.35; }
+.nav-row .chev { flex: none; }
+.nav-more .fine { margin: 6px 0 0; }
+#pace > * + * { margin-top: 12px; }
+@keyframes nav-mark { 0%, 60% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.nav-mark { border-radius: 12px; animation: nav-mark 1.8s ease-out; }
+
+/* Peso → «Ver más datos»: promedios dentro de una tarjeta. */
+.avg-list { margin: 0 -16px; }
+#weight-averages .btn { margin-top: 10px; }
+.hist-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+
+/* Ajustes → vincular: cada interruptor con su explicación debajo, y lo que casi no se usa en «Más opciones». */
+.list-card .field { padding: 8px 16px; }
+.list-card .field small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.list-card > .btn-block { width: calc(100% - 32px); margin: 6px 16px 12px; }
+.list-card > .fine.center { padding: 0 16px; }
+.more-box > summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; font-weight: 700; list-style: none; cursor: pointer; }
+.more-box > summary::-webkit-details-marker { display: none; }
+.more-box > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.more-box[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.more-box .fine { padding: 4px 16px; margin: 0; }
+.photos-save { display: block; margin: 0 auto; }
+/* Selectores pequeños: cada botón mide lo que su texto («Semanas» y «Temporizador» tocaban los bordes). */
+.seg-small button { flex: 1 1 auto; }

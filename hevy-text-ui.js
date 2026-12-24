@@ -1,6 +1,6 @@
 /* Tracking · v3.15.0 · Hevy sin Hevy Pro: en Hevy, entreno → Compartir → «Copiar texto»; aquí, «Pegar», se revisa y se guarda.
    Cómo se lee el texto y qué marcas llevan los entrenos: hevy-text.js. Se entra desde Inicio (cuando Health Connect trae un
-   entreno de Hevy, que llega sin series), desde Entreno y desde Ajustes → Vinculaciones → Hevy.
+   entreno de Hevy, que llega sin series), desde Entreno y desde Ajustes → Hevy.
    Lo copiado solo se lee al tocar «Pegar», nunca al abrir la app; si no es un entreno, ni se enseña ni se guarda. */
 'use strict';
 

@@ -248,14 +248,18 @@ function showTab(name) {
   $$('.tab').forEach(s => { s.hidden = s.id !== 'tab-' + name; });
   $$('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $('#page-title').textContent = $('#tab-' + name).dataset.title;
-  $('#fab').hidden = name !== 'peso';
+  syncFab();
   window.scrollTo(0, 0);
 }
+const PESO_VIEWS = ['resumen', 'historial', 'medidas', 'fotos'];
 function showPesoView(v) {
-  S.pesoView = v;
-  $$('#peso-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  ['resumen', 'medias', 'historial', 'medidas', 'fotos'].forEach(k => { $('#peso-' + k).hidden = k !== v; });
+  S.pesoView = PESO_VIEWS.includes(v) ? v : 'resumen';         // «medias» (hasta la 3.16.0) está ahora en «Ver más datos»
+  $$('#peso-seg button').forEach(b => b.classList.toggle('on', b.dataset.view === S.pesoView));
+  PESO_VIEWS.forEach(k => { $('#peso-' + k).hidden = k !== S.pesoView; });
+  syncFab();
 }
+// «＋ Añadir» apunta un peso: en Medidas y en Fotos, que tienen su propio botón, no sale.
+function syncFab() { $('#fab').hidden = currentTab !== 'peso' || !['resumen', 'historial'].includes(S.pesoView); }
 $$('#peso-seg button').forEach(b => b.addEventListener('click', () => { showPesoView(b.dataset.view); saveSettings(); }));
 $$('#tabbar button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -269,7 +273,6 @@ function chartPoints() {
 function renderAll() {
   derive();
   renderHome();
-  renderAverages();
   renderHistory();
   renderSettings(); window.GymMotivation?.sync(); window.WorkoutViewUI?.sync(); window.HealthWriteUI?.later();
   if (typeof gymRenderAll === 'function') gymRenderAll();
@@ -278,126 +281,7 @@ function renderAll() {
   if (typeof nativeAfterRender === 'function') nativeAfterRender();
 }
 
-function renderHome() {
-  const has = entries.length > 0;
-  $('#welcome').hidden = has;
-  $('#home-content').hidden = !has;
-  if (!has) return;
-  const n = entries.length, lastT = D.trend[n - 1];
-  $('#summary').innerHTML = weightSummaryHTML(lastT);
-  renderHomeChart();
-  const p = pace();
-  $('#pace').innerHTML = `<div class="card pace">${paceHTML(p)}${goalHTML(p, lastT)}</div>${window.WeightCardsUI?.html() ?? ''}`;
-}
-
-// Tarjeta del último peso + Total, 30 días y Mínimo.
-function weightSummaryHTML(lastT) {
-  const n = entries.length, last = entries[n - 1], first = entries[0];
-  const total = lastT - first.kg, lastIdx = D.idx[n - 1];
-  let k = -1;
-  for (let i = n - 1; i >= 0; i--) if (D.idx[i] <= lastIdx - 30) { k = i; break; }
-  const d30 = k >= 0 ? lastT - D.trend[k] : null;
-  let mi = 0;
-  entries.forEach((e, i) => { if (e.kg < entries[mi].kg) mi = i; });
-  const b = bmi(last.kg);
-  const isToday = last.date === todayISO();
-  return `
-    <div class="card hero">
-      <div class="hero-main">
-        <div class="label">Último peso</div>
-        <div class="big">${fmtKg(last.kg)}<span class="unit">kg</span></div>
-        <div class="sub">${isToday ? 'Hoy' : cap(fmtD(F.wdDayMon, last.date))}</div>
-      </div>
-      <div class="hero-side">
-        <div><span class="label">Media 7 días</span><b>${fmt1(lastT)} kg</b></div>
-        <div><span class="label">IMC</span>${b ? `<b>${fmt1(b.v)}</b><span class="sub">${b.cat}</span>` : `<button class="link" style="padding:0" data-goto="ajustes:profile">Añadir estatura</button>`}</div>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="card stat"><div class="label">Total</div><div class="val ${tone(total)}">${fmtSigned(total)}</div><div class="sub">desde ${fmtD(F.dayMon, first.date)}</div></div>
-      <div class="card stat"><div class="label">30 días</div><div class="val ${d30 == null ? 'neutral' : tone(d30)}">${d30 == null ? '—' : fmtSigned(d30)}</div><div class="sub">${d30 == null ? 'pocos datos' : 'media 7 días'}</div></div>
-      <div class="card stat"><div class="label">Mínimo</div><div class="val good">${fmtKg(entries[mi].kg)}</div><div class="sub">${fmtD(F.dayMonYear, entries[mi].date)}</div></div>
-    </div>`;
-}
-
-function renderHomeChart() {
-  const pts = chartPoints();
-  chart.setData(pts, S.goal);
-  renderRanges();      // botones de periodo configurables (chart-ranges.js)
-  $('#legend').innerHTML = `<span><i class="lg-dot"></i>Peso diario</span><span><i class="lg-line"></i>Media 7 días</span>${S.goal != null ? '<span><i class="lg-dash"></i>Objetivo</span>' : ''}<span><i class="lg-min"></i>Mínimo</span>`;
-  if (!$('#fs').hidden) fsChart.setData(pts, S.goal);
-}
-
-function paceHTML(p) {
-  if (!p) return `<div class="label">Ritmo actual</div><div class="sub" style="margin-top:4px">Necesito al menos 4 registros en las últimas 4 semanas para calcularlo.</div>`;
-  const cls = Math.abs(p.perWeek) < 0.05 ? 'neutral' : tone(p.perWeek);
-  return `<div class="label">Ritmo actual</div>
-      <div class="pace-row"><div class="val ${cls}">${fmtSigned(p.perWeek, 2)} <span style="font-size:16px">kg/semana</span></div></div>
-      <div class="sub">Tendencia de las últimas 4 semanas</div>`;
-}
-
-// Cuándo se alcanzaría el objetivo al ritmo actual (cálculo en weight-trend.js; aquí solo el texto).
-function goalProjection(p, g, left, startGap) {
-  const r = WeightTrend.projection(p, g, left, startGap);
-  if (r.kind === 'date') return `Lo alcanzarías hacia el <b>${fmtDi(F.dayMonYear, r.idx)}</b>`;
-  return { reached: '🎉 ¡Objetivo alcanzado!', wait: 'Cuando haya más datos te diré cuándo lo alcanzarías.', far: 'Al ritmo actual tardarías más de 3 años.',
-    stable: 'Al ritmo actual estás estable: no te acercas al objetivo.', away: 'Al ritmo actual te estás alejando del objetivo.' }[r.kind];
-}
-
-function goalHTML(p, lastT) {
-  if (S.goal == null) return `<div class="goal-box"><button class="link" style="padding:0" data-goto="ajustes:weight">Define un peso objetivo</button><div class="sub">y te digo cuándo lo alcanzarías.</div></div>`;
-  const g = S.goal, left = lastT - g, startGap = entries[0].kg - g;
-  const prog = startGap !== 0 && Math.sign(startGap) === Math.sign(left || startGap) ? clamp(1 - left / startGap, 0, 1) : (Math.abs(left) < 0.1 ? 1 : 0);
-  return `<div class="goal-box">
-      <div class="pace-row"><span class="label">Objetivo ${fmtKg(g)} kg</span><span class="sub">${Math.abs(left) < 0.1 ? '' : `faltan ${fmt1(Math.abs(left))} kg`}</span></div>
-      <div class="progress"><div style="width:${(prog * 100).toFixed(1)}%"></div></div>
-      <p class="projection">${goalProjection(p, g, left, startGap)}</p>
-      ${typeof dietTheoryLine === 'function' ? dietTheoryLine(lastT, g) : ''}
-    </div>`;
-}
-
-
-function renderAverages() {
-  const box = $('#avg-list');
-  $$('#avg-seg button').forEach(b => b.classList.toggle('on', b.dataset.avg === S.avg));
-  if (!entries.length) { box.innerHTML = '<p class="fine center" style="margin-top:30px">Aún no hay registros.</p>'; return; }
-  const groups = new Map();
-  entries.forEach((e, i) => {
-    const idx = D.idx[i];
-    let key;
-    if (S.avg === 'week') key = idx - ((weekday(idx) + 6) % 7);           // lunes
-    else key = e.date.slice(0, 7);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(e.kg);
-  });
-  const rows = [...groups].map(([key, list]) => ({ key, avg: list.reduce((a, b) => a + b) / list.length, n: list.length }));
-  const lo = Math.min(...rows.map(r => r.avg)), hi = Math.max(...rows.map(r => r.avg));
-  const thisYear = todayISO().slice(0, 4);
-  let html = '<div class="card list-wrap">';
-  for (let i = rows.length - 1; i >= 0; i--) {
-    const r = rows[i], prev = rows[i - 1];
-    let name, sub;
-    if (S.avg === 'week') {
-      const a = r.key, b = r.key + 6;
-      const sameMonth = fmtDi(F.mon, a) === fmtDi(F.mon, b);
-      const yr = idxToISO(b).slice(0, 4);
-      name = sameMonth ? `${fmtDi(F.day, a)}–${fmtDi(F.dayMon, b)}` : `${fmtDi(F.dayMon, a)} – ${fmtDi(F.dayMon, b)}`;
-      if (yr !== thisYear) name += ` ${yr}`;
-      if (a <= isoToIdx(todayISO()) && isoToIdx(todayISO()) <= b) name = 'Esta semana · ' + name;
-    } else {
-      name = cap(fmtD(F.monYear, r.key + '-01'));
-    }
-    sub = `${r.n} ${r.n === 1 ? 'registro' : 'registros'}`;
-    const diff = prev ? r.avg - prev.avg : null;
-    const w = hi > lo ? 12 + (r.avg - lo) / (hi - lo) * 88 : 60;
-    html += `<div class="avg-row">
-      <div class="avg-name">${name}<small>${sub}</small></div>
-      <div class="avg-vals"><b>${fmt1(r.avg)} kg</b>${diff == null ? '<small class="sub">—</small>' : `<small class="${tone(diff)}">${fmtSigned(diff)} ${diff < -0.05 ? '↓' : diff > 0.05 ? '↑' : ''}</small>`}</div>
-      <div class="avg-bar"><div style="width:${w.toFixed(1)}%"></div></div>
-    </div>`;
-  }
-  box.innerHTML = html + '</div>';
-}
+/* ================= Resumen de peso y «Ver más datos»: weight-home.js ================= */
 
 /* ================= Historial de peso: weight-history.js ================= */
 
@@ -406,10 +290,10 @@ function renderSettings() {
   if (document.activeElement !== gi) gi.value = S.goal != null ? fmtKg(S.goal) : '';
 
   $$('#theme-seg button').forEach(b => b.classList.toggle('on', b.dataset.themeOpt === S.theme));
-  $('#last-backup').textContent = S.lastBackup ? `Última copia: ${fmtD(F.dayMonYear, S.lastBackup)}` : 'Aún no has hecho ninguna copia.';
-  $('#version').innerHTML = isNative()
-    ? `App Android.<br>Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.`
-    : `Tus datos se guardan solo en este dispositivo.`;
+  $('#last-backup').textContent = S.lastBackup ? `Última copia: ${fmtD(F.dayMonYear, S.lastBackup)}` : 'Aún no has guardado ninguna';
+  window.HevyLinkUI?.render();
+  $('#version').textContent = `${isNative() ? 'Tus datos se guardan en este móvil y entran en la copia de seguridad de Android (cuenta de Google), si la tienes activada.'
+    : 'Tus datos se guardan solo en este dispositivo.'} Solo el fondo de los mapas (OpenStreetMap) usa internet: tus recorridos no salen del móvil.`;
 }
 
 /* ================= Añadir / editar ================= */
@@ -549,11 +433,8 @@ document.addEventListener('click', e => {
     else if (act === 'import-file') fileInput.click();
     else if (act === 'import-text') openImport();
     else if (act === 'wipe') wipeAll();
-    return;
   }
-  const g = e.target.closest('[data-goto]');
-  if (g) { const [tab, block] = g.dataset.goto.split(':'); if (!block || !window.openSettingsBlock?.(block)) showTab(tab); }
-});
+});      // data-goto: nav.js
 
 
 /* ================= Ajustes ================= */
@@ -599,12 +480,6 @@ $$('#theme-seg button').forEach(b => b.addEventListener('click', async () => {
 }));
 
 /* ================= Gráfico: filtros y pantalla completa ================= */
-$$('#avg-seg button').forEach(b => b.addEventListener('click', async () => {
-  S.avg = b.dataset.avg;
-  renderAverages();
-  await saveSettings();
-}));
-
 function openFullscreen() {
   if (!entries.length) return;
   const fs = $('#fs');

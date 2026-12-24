@@ -52,7 +52,7 @@ window.StepsPage = (() => {
       <div class="stats stats-2">${statsHTML(st, log, g, box)}</div>
       <div id="st-weight"></div>
       <button class="row-btn" data-st-goal><span>Objetivo diario</span><small>${nf(g)} pasos</small></button>
-      <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Vinculaciones → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
+      <p class="fine">${st.days ? `Tienes ${nf(st.days)} días de pasos guardados.` : 'Aún no hay días guardados.'} Los pasos llegan de Health Connect (Ajustes → Health Connect → «Traer todo el historial» para los años anteriores).</p>`;
   }
 
   async function pickGoal() {
@@ -125,5 +125,5 @@ window.StepsPage = (() => {
   /* v3.9.0 · Repinta la página si está abierta (al llegar los pasos de hoy). */
   const refresh = () => { if (repaint) repaint(); };
 
-  return { open, openDay, pickGoal, refresh };
+  return { open, openDay, pickGoal, refresh, exportExcel };
 })();

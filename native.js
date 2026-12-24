@@ -120,11 +120,8 @@ function reminderHTML() {
     <div><div class="label">🔔 Recordatorio para pesarte</div><div class="quick-val">${r.on ? `Cada día a las ${esc(r.time)}` : 'Desactivado'}</div><small class="sub">Toca para activarlo o cambiar la hora</small></div>${chevIcon}
   </button>`;
 }
-// Está en Peso → Resumen y en Ajustes → Peso.
-function renderReminder() {
-  const html = reminderHTML();
-  ['#reminder-box', '#reminder-settings'].forEach(id => { const box = $(id); if (box) box.innerHTML = html; });
-}
+// Está en Ajustes → Peso.
+function renderReminder() { $('#reminder-settings').innerHTML = reminderHTML(); }
 async function scheduleReminder(r) {
   await callNative(LN, 'cancel', { notifications: [{ id: REMINDER_ID }] });
   if (!r.on) return true;

@@ -71,7 +71,6 @@
   document.addEventListener('click', event => {
     const more = event.target.closest('[data-ex-more]');
     if (more) { showMoreSessions(more); return; }
-    if (event.target.closest('[data-action="export-workouts"]')) window.GymPortability?.exportWorkouts();
   });
   window.GymHistorySearch = Object.freeze({ filter: filterRows });
 })();

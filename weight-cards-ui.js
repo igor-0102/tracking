@@ -1,5 +1,5 @@
-/* Tracking · Peso → Resumen, debajo del ritmo y el objetivo: «Tu semana de peso» (C79, weight-trend.js) y
-   hitos de peso (C78, weight-badges.js): las 3 últimas y «Ver todas». */
+/* Tracking · Peso → Resumen → «Ver más datos»: «Tu semana de peso» (C79, weight-trend.js) y los hitos de peso
+   (C78, weight-badges.js), los 3 últimos y «Ver todos». La página se monta en weight-home.js. */
 'use strict';
 
 window.WeightCardsUI = (() => {
@@ -10,9 +10,9 @@ window.WeightCardsUI = (() => {
     const w = WeightTrend.week(D.idx, entries.map(e => e.kg), isoToIdx(todayISO()), weekday);
     if (!w) return '';
     const flat = Math.abs(w.diff) < 0.05;
-    const val = flat ? 'Igual que la semana pasada' : `${w.diff < 0 ? '−' : '+'}${kg(w.diff)} de media`;
-    return `<div class="card wk-weight"><div class="card-head"><h2>Tu semana de peso</h2><b class="${flat ? 'neutral' : tone(w.diff)}">${val}</b></div>
-      <p class="fine">Media de esta semana: ${fmtKg(w.cur)} kg (${w.n} pesos) · la pasada: ${fmtKg(w.prev)} kg.
+    const val = flat ? 'Igual' : `${w.diff < 0 ? '−' : '+'}${kg(w.diff)}`;
+    return `<div class="card wk-weight"><div class="card-head"><h2>Tu semana</h2><b class="${flat ? 'neutral' : tone(w.diff)}">${val}</b></div>
+      <p class="fine">De media, ${fmtKg(w.cur)} kg esta semana y ${fmtKg(w.prev)} kg la pasada.
       El peso de un día sube y baja por el agua y la sal; lo que cuenta es la media.</p></div>`;
   }
 
@@ -39,6 +39,5 @@ window.WeightCardsUI = (() => {
 
   document.addEventListener('click', e => { if (e.target.closest('[data-wbadges]')) openAll(); });
 
-  const html = () => weekHTML() + badgesHTML();
-  return { html, openAll };
+  return { weekHTML, badgesHTML, openAll };
 })();

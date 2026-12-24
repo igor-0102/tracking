@@ -1,4 +1,4 @@
-/* Tracking · Ajustes → Vinculaciones → Health Connect → «Mandar pesos y entrenos» (lógica en health-write.js).
+/* Tracking · Ajustes → Health Connect → Más opciones → «Mandar pesos y entrenos» (lógica en health-write.js).
    Necesita el APK 3.13.0 (métodos connectWrite y write de HealthBridge). Solo se manda lo nuevo desde que se activa;
    «Mandar también el historial» manda lo anterior. Lo que se manda vuelve con la marca de Tracking y no se importa otra vez. */
 (function () {
@@ -16,7 +16,7 @@
     if (st.write == null) return '<p class="fine">Para mandar tus pesos y entrenos a Health Connect (y verlos en Samsung Health) hace falta la app de Android 3.13.0: Ajustes → «Buscar actualizaciones».</p>';
     const s = saved(), on = s.on && st.write;
     const since = s.sinceDay ? `Se manda lo nuevo desde el ${esc(fmtD(F.dayMonYear, s.sinceDay))}` : 'Se manda todo, también lo antiguo';
-    return `<label class="field"><span>Mandar pesos y entrenos<small class="fine"> · Para verlos en Samsung Health</small></span><input type="checkbox" class="switch" data-hw="toggle" ${on ? 'checked' : ''}></label>
+    return `<label class="field"><span>Mandar pesos y entrenos<small>Para verlos en Samsung Health</small></span><input type="checkbox" class="switch" data-hw="toggle" ${on ? 'checked' : ''}></label>
       ${on ? `<button class="row-btn" data-hw="history"><span>Mandar también el historial</span><small>${since}</small></button>` : ''}`;
   }
 

@@ -30,7 +30,7 @@ window.StepsCalendarUI = (() => {
     const cells = '<span></span>'.repeat(d.offset) + d.days.map(x => `<button class="cal-d stc-t${x.tone}${x.today ? ' today' : ''}${x.date === picked ? ' picked' : ''}" data-stc-day="${x.date}" aria-label="${x.day}: ${x.count ? `${nf(x.count)} pasos, ${StepsCalendar.TONES[x.tone].toLowerCase()}` : 'sin datos'}"><b>${x.day}${x.tone === 4 ? '<i class="stc-ok" aria-hidden="true">✓</i>' : ''}</b>${x.count ? `<small>${x.count >= 1000 ? `${Math.round(x.count / 1000)}k` : x.count}</small>` : ''}</button>`).join('');
     return `<div class="card cal-card"><div class="card-head cal-month-head">
       <button class="icon-btn icon-btn-sm" data-stc-nav="-1" aria-label="Mes anterior">‹</button>
-      <button class="cal-month-title" data-stc-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${y}-${pad2(m + 1)}-01`))}</button>
+      <button class="cal-month-title" data-stc-view="year" aria-label="Ver el año ${y}">${cap(fmtD(F.monYear, `${y}-${pad2(m + 1)}-01`)).replace(' de ', ' ')}</button>
       <button class="icon-btn icon-btn-sm" data-stc-nav="1" aria-label="Mes siguiente" ${isNow(y, m) ? 'disabled' : ''}>›</button></div>
       <div class="cal-grid">${WD.map(w => `<span class="cal-h">${w}</span>`).join('')}${cells}</div>
       ${pickedHTML()}<p class="fine center">${sumLine(d.sum, 'este mes')}</p></div>`;
