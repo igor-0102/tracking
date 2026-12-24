@@ -32,7 +32,7 @@ tracking/
 ├── index.html, styles.css, app.js, gym.js, sw.js, manifest.webmanifest, icons/   ← la app (web)
 ├── capacitor.config.json      ← nombre, identificador y dirección que carga la app
 ├── package.json               ← dependencias de Capacitor y comandos
-├── tools/build-www.mjs        ← copia la web a www/ (carpeta que se empaqueta)
+├── tools/build-www.mjs        ← prepara www/ (lo que se empaqueta: solo el aviso de «Sin conexión»)
 ├── native/offline.html        ← pantalla «Sin conexión» del primer arranque
 ├── android/                   ← proyecto nativo de Android (generado por Capacitor)
 │   ├── app/build.gradle       ← versión y firma (la clave llega por secretos de GitHub)
@@ -71,7 +71,7 @@ En Android Studio, la primera vez: *More Actions → SDK Manager* y marca **Andr
 git clone https://github.com/igor-0102/tracking.git
 cd tracking
 npm install                 # a) instala dependencias
-npm run sync                # copia la web a www/ y la sincroniza con el proyecto Android
+npm run sync                # prepara www/ y sincroniza el proyecto Android (la web se abre desde GitHub Pages)
 npm run open                # b) abre Android Studio: pulsa ▶ para probar en el móvil (con depuración USB) o en un emulador
 cd android
 .\gradlew.bat assembleRelease   # c) genera el .apk firmado

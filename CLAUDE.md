@@ -12,7 +12,8 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - JavaScript sin framework ni bundler: `index.html`, `styles.css` y scripts sueltos.
 - Tests: `npm test` (node:test, archivos en `tests/`).
 - Regenerar alimentos: `npm install && npm run build:foods` (fuente: `tools/foods-es.txt`).
-- Android: `npm run sync` (copia a `www/` con `tools/build-www.mjs`); el APK se compila en GitHub Actions.
+- Android: el APK abre la web de GitHub Pages y dentro solo lleva el aviso de «Sin conexión» (`npm run sync` prepara `www/`);
+  se compila en GitHub Actions y se prueba en un móvil virtual (`tools/prueba-apk.cjs`) antes de publicarse.
 
 ## Estructura
 - `app.js` peso y ajustes (`backup.js` copias) · `gym.js` entrenos y rutinas (`gym-workout.js` entreno en curso,
@@ -30,7 +31,7 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
   todo lo que cambia (frases cortas para el usuario) y regenera `docs/NOVEDADES.md` con `npm run build:novedades`
   (el test falla si no coinciden). La app la enseña en Ajustes → Acerca de → «Novedades» y una vez tras actualizar.
   Al terminar, en el chat, dale al usuario la **lista de todas las actualizaciones** de esa versión.
-- Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js` y en `files` de `tools/build-www.mjs`.
+- Si añades un archivo web nuevo: inclúyelo en `ASSETS` de `sw.js`.
 - Nunca rompas los datos guardados de versiones anteriores: migra, no borres.
 - La lógica pura va separada de la interfaz y con tests (como `nutri.js`).
 
@@ -69,7 +70,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
 
 ### Qué puede tocar y qué no
 - **Sí:** archivos web (`*.js`, `index.html`, `styles.css`), `tests/`, `tools/foods-es.txt` y archivos nuevos.
-- **No:** `main` (ni commits ni push), `.claude/`, `tools/` (salvo `tools/foods-es.txt` y la lista `files` de `tools/build-www.mjs`), `android/`, `.github/`, `capacitor.config.json`, claves o secretos,
+- **No:** `main` (ni commits ni push), `.claude/`, `tools/` (salvo `tools/foods-es.txt`), `android/`, `.github/`, `capacitor.config.json`, claves o secretos,
   `foods-db.js` y `foods-usda.js` a mano (se generan con `npm run build:foods`), `CLAUDE.md`, `AGENTS.md` y `docs/`
   (los mantiene Claude), ni `VERSION` / `APP_VERSION` ni `changelog.js` (los mantiene Claude al publicar).
 - **Sin dependencias nuevas** (npm o CDN) ni llamadas a internet: la app funciona sin conexión y los datos no salen del móvil.
@@ -82,7 +83,7 @@ Claude es el responsable del proyecto: decide, revisa, integra y publica. Codex 
   - La lógica pura (cálculos, sin pantalla) va en su propio archivo con el patrón de `nutri.js`
     (funciona en el navegador y en Node) y con tests en `tests/<nombre>.test.mjs`, añadidos al script `test` de `package.json`.
   - Escapa con `esc()` todo texto del usuario o importado antes de meterlo en `innerHTML`.
-  - Archivo web nuevo → añádelo a `index.html` (en el orden correcto), a `ASSETS` de `sw.js` y a `files` de `tools/build-www.mjs`.
+  - Archivo web nuevo → añádelo a `index.html` (en el orden correcto) y a `ASSETS` de `sw.js`.
   - Datos guardados: nunca borres ni cambies el formato sin migrar los de versiones anteriores.
   - Textos de la app en español, sencillos. Estilo visual: reutiliza las clases que ya existen (`card`, `btn`, `seg`…).
 - Reutiliza lo que ya hay (`openSheet`, `actionSheet`, `openPage`, `toast`, `ask`, `fmtKg`, `fmtD`…) antes de crear nada parecido.

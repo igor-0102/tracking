@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El icono de la app (icons/icon.svg) dibujado, para la pantalla de carga. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="90dp" android:height="90dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M112,0 H400 A112,112 0 0 1 512,112 V400 A112,112 0 0 1 400,512 H112 A112,112 0 0 1 0,400 V112 A112,112 0 0 1 112,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="512" android:endY="512"
+                android:startColor="#8fb0ff" android:endColor="#4e63f0" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M104,176 L200,262 L272,214 L408,344" android:strokeColor="#ffffff" android:strokeWidth="44"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:fillColor="#ffffff" android:pathData="M374,344 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0 Z" />
+</vector>

@@ -26,11 +26,10 @@ test('cada foto es de un ejercicio del catálogo y casi todos tienen foto', () =
   assert.equal(I.get('no-existe'), null);
   assert.deepEqual(I.get('press-banca-barra'), ['img/ex/press-banca-barra-0.webp', 'img/ex/press-banca-barra-1.webp']);
 });
-test('las fotos están en la caché del service worker y en el APK', () => {
-  const sw = readFileSync(new URL('sw.js', root), 'utf8'), www = readFileSync(new URL('tools/build-www.mjs', root), 'utf8');
+test('las fotos están en la caché del service worker', () => {
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
   assert.match(sw, /exercise-images\.js/);
   assert.match(sw, /ExerciseImages\.files\(\)|img\/ex/);
-  assert.match(www, /img', 'ex'|img\/ex|'img'/);
 });
 test('qué foto le toca a cada ejercicio', () => {
   const has = id => !!I.get(id), idx = M.buildIndex(C.exercises, has);

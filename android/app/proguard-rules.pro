@@ -1,21 +1,10 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Reglas propias para reducir el APK (minifyEnabled en build.gradle).
+# Capacitor, Health Connect, WorkManager y Kotlin traen las suyas dentro. Los complementos de la app (TrackingNativePlugin,
+# HealthBridgePlugin…) extienden com.getcapacitor.Plugin y las de Capacitor ya los conservan enteros.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Líneas del código en los errores, para poder leerlos.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# En Android 13 y anteriores Health Connect es una app aparte: se le mandan estas clases y las busca por su nombre.
+-keepnames class androidx.health.platform.client.** implements android.os.Parcelable
