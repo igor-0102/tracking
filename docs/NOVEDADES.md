@@ -4,19 +4,19 @@ Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
 ## 3.16.0 · 2026-12-24
-- La app abre en la mitad de tiempo y gasta mucha menos memoria: ahora solo prepara la pantalla que estás mirando.
+- La app abre antes y gasta menos memoria: solo prepara la pantalla que estás mirando.
 - Guardar un peso o marcar una serie responde antes, también con años de datos.
-- Ocupa menos de la mitad: la app y las fotos de ejercicios se guardaban dos veces en el móvil.
-- Tus carreras ocupan unas 5 veces menos, con los mismos datos. Las que ya tenías se convierten solas.
-- Gasta menos batería: los relojes y las animaciones se paran cuando no hay nada que contar.
-- La copia automática se hace al salir de la app y solo si algo ha cambiado, no después de cada serie.
+- Ocupa menos de la mitad: la app y las fotos de ejercicios se guardaban dos veces.
+- Tus carreras ocupan unas 5 veces menos, con los mismos datos.
+- Gasta menos batería: los relojes y las animaciones se paran cuando no hacen falta.
+- La copia automática se hace al salir de la app y solo si algo ha cambiado.
 - Los mapas que ves se guardan con un límite, para que no llenen el móvil.
 - La app de Android pasa de 14 MB a 1 MB.
-- Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba demasiado. Ahora se hace siempre: con todo si cabe y, si tienes muchas fotos de progreso, con tus datos sin las fotos.
-- Arreglado: Health Connect solo traía los últimos 30 días aunque pidieras todo el historial. Al actualizar se repite solo una vez, y se completan también tus carreras antiguas.
-- Arreglado: el aviso del entreno en Android no enseñaba bien el tiempo que llevas ni la cuenta atrás del descanso.
-- Arreglado: algunos botones («Calendario», «Logros», «Proteger mis datos»…) salían en gris y parecían apagados.
-- Para liberar el espacio repetido y arreglar la copia de Google, instala la app de Android 3.16.0 (Ajustes → «Buscar actualizaciones» → «Instalar»). Lo demás llega solo.
+- Arreglado: Health Connect solo traía los últimos 30 días. Si ya habías pedido todo el historial, se repite solo una vez.
+- Arreglado: el aviso del entreno en Android enseña bien el tiempo que llevas y la cuenta atrás del descanso.
+- Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba mucho. Si no caben las fotos de progreso, se guarda todo lo demás.
+- Arreglado: algunos botones («Calendario», «Logros»…) salían en gris y parecían apagados.
+- Para liberar espacio y arreglar la copia de Google, instala la app de Android 3.16.0: Ajustes → «Buscar actualizaciones» → «Instalar».
 
 ## 3.15.0 · 2026-12-24
 - Hevy gratis, sin Hevy Pro: en Hevy abre el entreno, toca Compartir → «Copiar texto» y en Tracking toca «Pegar». Lo ves antes de guardarlo y entra con sus series, kilos y repeticiones.
