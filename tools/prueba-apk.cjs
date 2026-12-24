@@ -192,6 +192,7 @@ async function plugins(app) {
   await check('TrackingNative', 'setWidget', { kg: '80,4 kg', sub: 'hoy' }, () => saved('tracking_native', /80,4 kg/));
   await app.run('navigator.clipboard.writeText("texto copiado")');
   await check('TrackingNative', 'readClipboard', {}, r => r.text === 'texto copiado');
+  await check('TrackingNative', 'readClipboard', { auto: true }, r => r.text === 'texto copiado' && r.at > now - 6e5 && !r.skip);
   await check('PhotoFolder', 'current', {}, () => true);
   await check('ApkUpdater', 'canInstall', {}, r => typeof r.allowed === 'boolean');
   await check('Filesystem', 'writeFile', { path: 'prueba.txt', data: 'hola', directory: 'DATA', encoding: 'utf8' }, r => /prueba\.txt/.test(r.uri));

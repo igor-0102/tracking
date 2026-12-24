@@ -3,6 +3,18 @@
 Lo que trae cada versión de Tracking, la más reciente primero.
 Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edites a mano.
 
+## 3.18.0 · 2026-12-24
+- Hevy, gratis y sin tocar «Pegar»: en Hevy, Compartir → «Copiar texto», abre Tracking y el entreno entra solo. Sale un aviso con «Ver» y «Deshacer». En la app de Android.
+- Si trae un ejercicio que no conozco o algo que no entiendo, te lo enseño antes de guardarlo. Lo demás que copies en el móvil ni se guarda ni se enseña. Se apaga en Ajustes → Hevy.
+- Sin entrenos repetidos: si uno de Hevy coincide en hora con otro tuyo, queda uno. De serie manda Hevy. En Ajustes → Hevy → «Si coincide con otro tuyo» puedes juntarlos, que mande el tuyo o que te pregunte cada vez.
+- El tuyo no se pierde: en la página del entreno está «Volver al tuyo».
+- Tampoco se repiten con la clave de Hevy Pro, con el archivo de Hevy o de Strong, ni si terminas uno en Tracking cuando el de Hevy ya estaba.
+- Rutinas: si un entreno de Hevy no es de ninguna de tus rutinas, Inicio te ofrece crearla con un toque, con sus ejercicios y sus series. Nunca salen dos iguales.
+- Duración: Hevy no la copia. Si es aproximada, la página del entreno te lo dice y la cambias con un toque.
+- Si unes dos ejercicios, lo que llegue después de Hevy va al bueno y no se crea otra vez.
+- Arreglado: al importar el archivo de Hevy podía quedar repetido un entreno que Health Connect ya había traído sin series.
+- Funciona con la app de Android 3.15.0 o posterior. La 3.18.0 (Ajustes → «Buscar actualizaciones» → «Instalar») es recomendable: así Tracking no mira lo que otra app marca como privado, como una contraseña copiada.
+
 ## 3.17.0 · 2026-12-24
 - Lupa nueva, arriba en todas las pestañas: escribe «zapatillas», «Excel» o «Hevy» y te lleva allí, aunque lo escribas con faltas. También encuentra tus rutinas y tus ejercicios.
 - Pantallas más cortas: se ve lo importante y lo demás está al tocar «Ver más datos». No se ha quitado nada.

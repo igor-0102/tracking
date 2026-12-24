@@ -19,6 +19,10 @@ module.exports = ({ ok, fail, hits }) => {
     return Promise.all([0, 200, 700, files.length - 1].map(i => show(files[i]))).then(all => all.every(Boolean));
   });
 
+  // Lo que pide la app al servidor. No cuentan las fotos ni lo que mira el navegador por su cuenta, a los pocos segundos, para ver
+  // si hay versión nueva (sw.js y los dos archivos que carga): eso no pasa por la app ni lo corta el «sin conexión» simulado.
+  const asked = () => hits(url => !/\/img\/|\/(sw|exercise-bank|exercise-images)\.js$/.test(url));
+
   async function installFlow(page) {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
@@ -28,11 +32,11 @@ module.exports = ({ ok, fail, hits }) => {
     expect(files.length < 20 && !files.includes('gym.js'), `instalada: ${files.length} archivos guardados, sin repetir`, `instalada: guarda ${files.length} archivos: ${files.slice(0, 30)}`);
     const packs = await savePhotos(page);
     await page.context().setOffline(true);
-    const before = hits(url => !/\/img\//.test(url));
+    const before = asked();
     expect(packs > 0 && packs < 40 && await photosShown(page), `sin conexión: se ven las fotos de ejercicios (guardadas en ${packs} archivos)`, `fotos de ejercicios: ${packs} archivos o alguna no se ve sin conexión`);
     await page.reload(); await ready(page);
     const usda = await page.evaluate(() => new Promise(done => { const s = Object.assign(document.createElement('script'), { src: 'foods-usda.js', onload: () => done(window.FOODS_USDA.length), onerror: () => done(0) }); document.head.append(s); }));
-    expect(usda > 5000 && hits(url => !/\/img\//.test(url)) === before, 'sin conexión: abre y busca en la base completa de alimentos', `sin conexión: ${usda} alimentos, ${hits(url => !/\/img\//.test(url)) - before} peticiones`);
+    expect(usda > 5000 && asked() === before, 'sin conexión: abre y busca en la base completa de alimentos', `sin conexión: ${usda} alimentos, ${asked() - before} peticiones`);
     await page.evaluate(async () => {
       const c = await caches.open((await caches.keys()).find(k => k.startsWith('tracking-')));
       await c.put('app-junto.js', new Response(`throw new Error('roto a propósito');\n${await (await c.match('app-junto.js')).text()}`, { headers: { 'content-type': 'text/javascript' } }));
@@ -46,7 +50,7 @@ module.exports = ({ ok, fail, hits }) => {
   function androidMock() {
     const files = {}, calls = [];
     window.__android = { files, calls, clip: '' };
-    const answers = { readClipboard: () => ({ text: window.__android.clip }), openHevy: () => ({ opened: true }), consumeLaunchAction: () => ({ action: null }), consumePendingChecks: () => ({ n: 0 }),
+    const answers = { readClipboard: () => ({ text: window.__android.clip, at: window.__android.clipAt }), openHevy: () => ({ opened: true }), consumeLaunchAction: () => ({ action: null }), consumePendingChecks: () => ({ n: 0 }),
       writeFile: o => { files[o.path] = o.data; return { uri: o.path }; }, deleteFile: o => { delete files[o.path]; return {}; }, setStyle: o => { window.__android.bars = o.style; return {}; }, readFile: o => { if (!(o.path in files)) throw new Error('no existe'); return { data: files[o.path] }; } };
     const methods = ['requestNotifications', 'workoutShow', 'workoutClear', 'consumePendingChecks', 'consumeLaunchAction', 'consumeSharedFile', 'setWidget', 'readClipboard', 'openHevy'];
     window.Capacitor = { isNativePlatform: () => true, PluginHeaders: [{ name: 'TrackingNative', methods: methods.map(name => ({ name, rtype: 'promise' })) }, { name: 'SystemBars', methods: [{ name: 'setStyle', rtype: 'promise' }] }], addListener() {},
@@ -99,5 +103,5 @@ module.exports = ({ ok, fail, hits }) => {
     expect(styles.join() === 'LIGHT,DARK', 'Android: las barras del móvil siguen el tema de la app', `Android: barras ${styles.join()}`);
   }
 
-  return { installFlow, androidMock, autoBackupFlow, nativePasteFlow, barsFlow };
+  return { installFlow, androidMock, leave, autoBackupFlow, nativePasteFlow, barsFlow };
 };

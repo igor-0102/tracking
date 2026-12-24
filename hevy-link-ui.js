@@ -1,7 +1,9 @@
 /* Tracking · v3.14.0 · Ajustes → Hevy: pegar la clave una vez y los entrenos llegan solos (solo lectura).
-   Lógica en hevy-api.js. Las llamadas van por el cliente nativo de la app Android (el navegador no puede hablar con Hevy).
+   Lógica en hevy-api.js y, si un entreno coincide con otro tuyo, en hevy-clash.js. Las llamadas van por el cliente nativo de la
+   app Android (el navegador no puede hablar con Hevy).
    S.hevy = { key, user, last, lastSummary, map: { ejercicio de Hevy: ejercicio de aquí }, removed: [ids borrados en Hevy],
-              seen: [ids de la última lectura: si aquí ya no están, es que los borraste tú y no vuelven] }.
+              seen: [ids de la última lectura: si aquí ya no están, es que los borraste tú y no vuelven],
+              clash: quién manda (hevy-clash.js), auto y clip (hevy-clip-ui.js), noRoutine (workout-routine-ui.js) }.
    La clave se guarda en este móvil: no va en la copia que exporta Tracking (backup.js) ni sale en ningún mensaje.
    Sin Hevy Pro, los entrenos se pegan como texto (hevy-text-ui.js), que comparte con esta pantalla el guardado y `map`. */
 'use strict';
@@ -40,27 +42,41 @@ window.HevyLinkUI = (() => {
     return out;
   }
 
-  /* ---------- Guardar (también lo usa hevy-text-ui.js) ---------- */
+  /* ---------- Guardar (también lo usan hevy-text-ui.js y gym-hevy.js) ---------- */
   const joinNotes = (s, stub) => (stub && /ppm/.test(stub.notes || '') ? { ...s, notes: [s.notes, stub.notes].filter(Boolean).join('\n') } : s);
-  const routineOf = title => (G.routines.find(r => norm(r.name) === norm(title)) || {}).id || null;
+  const routineOf = w => (WorkoutRoutine.find(w, G.routines) || {}).id || null;
   /* map: qué ejercicio tuyo es cada uno de Hevy; los que falten se crean con el nombre de Hevy. */
   const finder = map => e => { if (!map[e.tid] || !exById.has(map[e.tid])) map[e.tid] = findOrCreateExercise(e.name).id; return map[e.tid]; };
-  /* Guarda esos entrenos y quita los que sustituyen (stubs: los de Health Connect sin series). */
-  async function store(list, stubs, map) {
+  /* Has unido dos ejercicios tuyos: lo que llegue de Hevy del que desaparece va al otro (si no, se crearía otra vez). */
+  function moveExercise(from, to) {
+    const map = { ...(cfg().map || {}), [HevyText.tidOf(exName(from))]: to };
+    for (const tid of Object.keys(map)) if (map[tid] === from) map[tid] = to;
+    return save({ map });
+  }
+  /* Guarda esos entrenos y quita los que sustituyen (nunca uno de los que acaba de guardar). */
+  async function store(list, gone) {
+    const kept = new Set(list.map(w => w.id)), out = new Set([...kept, ...gone.map(w => w.id)]);
     await DB.putMany('exercises', G.exercises);
     await DB.putMany('workouts', list);
-    for (const w of stubs) await DB.del('workouts', w.id);
-    const out = new Set([...list, ...stubs].map(w => w.id));
+    for (const id of out) if (!kept.has(id)) await DB.del('workouts', id);
     G.workouts = G.workouts.filter(w => !out.has(w.id)).concat(list);
     gymDerive(); gymRenderAll();
+  }
+  /* modeOf(s): con cuál se queda si coincide con otro tuyo. */
+  async function apply(p, map, modeOf) {
+    const list = p.link.map(({ s, w }) => HevyApi.linked(s, w)), gone = [];
+    for (const { s, stub = null, mine = [] } of [...p.add, ...p.change.map(c => ({ s: c.s, mine: [c.w] })), ...p.clash]) {
+      const mode = HevyClash.pick(modeOf(s), mine), w = HevyApi.toWorkout(joinNotes(s, stub), mode === 'mine' ? e => e.tid : finder(map));
+      w.routineId = routineOf(w);
+      const r = HevyClash.settle(mode, w, mine);
+      list.push(r.save); gone.push(...r.drop, ...(stub && mode !== 'mine' ? [stub] : []));
+    }
+    await store(list, gone);
     await save({ map });
   }
-  function apply(p, map) {
-    const idOf = finder(map), fresh = p.add.map(a => HevyApi.toWorkout(joinNotes(a.s, a.stub), idOf, null, routineOf(a.s.title)));
-    const changed = p.change.map(c => HevyApi.toWorkout(c.s, idOf, c.w)), linked = p.link.map(({ s, w }) => ({ ...w, ...HevyApi.mark(s, w) }));
-    return store([...fresh, ...changed, ...linked], p.add.map(a => a.stub).filter(Boolean), map);
-  }
-  const summary = p => [p.add.length && nOf(p.add.length, 'entreno nuevo', 'entrenos nuevos'), p.change.length && nOf(p.change.length, 'cambiado', 'cambiados')].filter(Boolean).join(' y ') || 'Nada nuevo';
+  const summary = p => [p.add.length && nOf(p.add.length, 'entreno nuevo', 'entrenos nuevos'), p.change.length && nOf(p.change.length, 'cambiado', 'cambiados'),
+    p.clash.length && nOf(p.clash.length, 'coincidía con otro tuyo', 'coincidían con otros tuyos')].filter(Boolean).join(' · ') || 'Nada nuevo';
+  const incoming = p => [...p.add, ...p.change, ...p.clash].map(x => x.s);
 
   /* ---------- Conectar ---------- */
   const bar = title => `<div class="page-bar"><button class="icon-btn" data-hv="back" aria-label="Volver">${backIcon}</button><div class="page-bar-title"><b>${title}</b><small>Solo se lee: en Hevy no se cambia nada</small></div><span></span></div>`;
@@ -114,15 +130,16 @@ window.HevyLinkUI = (() => {
     for (const x of ex) if (x.exId && !no.has(x.tid)) map[x.tid] = x.exId;
   }
   function reviewHTML(p, ex) {
-    const total = p.add.length + p.link.length + p.change.length + p.mine;
+    const had = p.link.length + p.change.length, clash = p.clash.filter(c => HevyClash.undecided(c.mine)).length;
     return `${bar('Entrenos de Hevy')}<div class="page-body"><div class="card"><div class="quick-val">${nOf(p.add.length, 'entreno nuevo', 'entrenos nuevos')}</div>
-        <p class="sub">${total > p.add.length ? `${nOf(total - p.add.length, 'ya lo tenías', 'ya los tenías')} en Tracking: se enlazan, no se repiten.` : 'Ninguno está todavía en Tracking.'}</p></div>
+        <p class="sub">${had ? `${nOf(had, 'ya lo tenías', 'ya los tenías')} en Tracking: se enlazan, no se repiten.` : clash ? '' : 'Ninguno está todavía en Tracking.'}</p></div>
+      ${clash ? HevyClashUI.cardHTML([], HevyClashUI.mode(), { many: clash }) : ''}
       ${matchHTML(ex)}
       <button class="btn btn-primary btn-block btn-big" data-hv="go">${p.add.length ? `Añadir ${nOf(p.add.length, 'entreno')}` : 'Enlazar y terminar'}</button><div style="height:40px"></div></div>`;
   }
   function review(sessions, started) {
-    const p = HevyApi.plan(sessions, G.workouts), map = { ...HevyApi.learn(p.link), ...(cfg().map || {}) };
-    const ex = HevyApi.matchExercises([...p.add, ...p.change].map(x => x.s), map, G.exercises), pg = openPage();
+    const plan = () => HevyApi.plan(sessions, HevyClashUI.workouts()), p = plan(), map = { ...HevyApi.learn(p.link), ...(cfg().map || {}) };
+    const ex = HevyApi.matchExercises(incoming(p), map, G.exercises), pg = openPage();
     pg.el.innerHTML = reviewHTML(p, ex);
     pg.el.addEventListener('click', async e => {
       const b = e.target.closest('[data-hv]');
@@ -131,7 +148,8 @@ window.HevyLinkUI = (() => {
       b.disabled = true; b.textContent = 'Guardando…';
       readMatch(pg.el, ex, map);
       try {
-        await apply(p, map);
+        const mode = HevyClashUI.picked(pg.el) || 'hevy';
+        await HealthUI.alone(() => apply(plan(), map, () => mode));
         await save({ last: started, lastSummary: summary(p), seen: sessions.slice(0, HevyApi.PAGE).map(s => s.hid) });
         popLayer(); render(); toast(`Hevy: ${summary(p)}`);
       } catch (error) { b.disabled = false; b.textContent = 'Reintentar'; toast('No se pudieron guardar los entrenos'); console.warn('Guardar entrenos de Hevy:', error); }
@@ -139,6 +157,16 @@ window.HevyLinkUI = (() => {
   }
 
   /* ---------- Después: solo lo que ha cambiado ---------- */
+  /* Con «Preguntarme cada vez»: con cuál quedarse en cada caso → Map(hid → modo), o null si ahora no se puede (hay algo abierto). */
+  const toAsk = c => HevyClash.pick(HevyClashUI.mode(), c.mine) === 'ask';
+  async function askEach(list) {
+    const out = new Map();
+    for (const { s, mine } of list.filter(toAsk)) {
+      if (layers.length || dialogDone) return null;
+      out.set(s.hid, await HevyClashUI.choose(s, mine));
+    }
+    return out;
+  }
   async function sync({ quiet = false } = {}) {
     const c = cfg();
     if (busy || !available() || !c.key) return;
@@ -147,12 +175,17 @@ window.HevyLinkUI = (() => {
     busy = 'Trayendo…'; render();
     try {
       const { sessions, deleted } = HevyApi.readEvents(await pages(n => HevyApi.url.events(n, c.last - HevyApi.OVERLAP_MS), 'events'));
-      const p = HevyApi.plan(sessions, G.workouts, { since: c.last, seen: c.seen }), map = { ...(c.map || {}), ...HevyApi.learn(p.link) };
-      for (const x of HevyApi.matchExercises([...p.add, ...p.change].map(y => y.s), map, G.exercises)) if (x.exId) map[x.tid] = x.exId;
-      if (p.add.length || p.change.length || p.link.length) await apply(p, map);
+      const plan = () => HevyApi.plan(sessions, HevyClashUI.workouts(), { since: c.last, seen: c.seen }), asked = await askEach(plan().clash);
+      const p = await HealthUI.alone(async () => {
+        const now = plan(), map = { ...(c.map || {}), ...HevyApi.learn(now.link) };
+        if (!asked) now.clash = now.clash.filter(x => !toAsk(x));      // esos, la próxima vez
+        for (const x of HevyApi.matchExercises(incoming(now), map, G.exercises)) if (x.exId) map[x.tid] = x.exId;
+        if (now.link.length || incoming(now).length) await apply(now, map, s => (asked && asked.get(s.hid)) || HevyClashUI.mode());
+        return now;
+      });
       const removed = [...new Set([...(c.removed || []), ...deleted])].filter(id => G.workouts.some(w => w.hevyId === id));
-      await save({ last: started, lastSummary: summary(p), removed, seen: sessions.map(s => s.hid) });
-      if (!quiet || p.add.length) toast(`Hevy: ${summary(p)}`);
+      await save({ last: asked ? started : c.last, lastSummary: summary(p), removed, seen: sessions.filter(s => asked || G.workouts.some(w => w.hevyId === s.hid)).map(s => s.hid) });
+      if (!quiet || p.add.length || p.clash.length) toast(`Hevy: ${summary(p)}`);
     } catch (error) { if (quiet) console.warn('Hevy:', error && error.message); else say(error); }
     busy = ''; render();
   }
@@ -169,7 +202,8 @@ window.HevyLinkUI = (() => {
   }
   async function disconnect() {
     if (!(await ask({ title: '¿Desconectar Hevy?', message: 'Se borra la clave de este móvil. Los entrenos que ya han llegado se quedan.', ok: 'Desconectar', cancel: 'Cancelar', danger: true }))) return;
-    S.hevy = { map: cfg().map || {} };
+    const { key, user, last, lastSummary, removed, seen, ...rest } = cfg();
+    S.hevy = rest;
     await saveSettings();
     render(); toast('Hevy desconectado');
   }
@@ -177,12 +211,14 @@ window.HevyLinkUI = (() => {
   /* ---------- Tarjeta ---------- */
   function boxHTML() {
     const c = cfg(), row = (act, title, sub, cls = '') => `<button class="row-btn${cls}" data-hevy="${act}" ${busy ? 'disabled' : ''}><span>${title}</span><small>${sub}</small></button>`;
-    if (!c.key) return `<button class="row-btn" data-ht-paste><span>Pegar un entreno</span><small>Gratis: en Hevy, Compartir → Copiar texto, y aquí lo pegas</small></button>
+    if (!c.key) return `${HevyClipUI.settingHTML()}<button class="row-btn" data-ht-paste><span>Pegar un entreno</span><small>Gratis: en Hevy, Compartir → Copiar texto, y aquí lo pegas</small></button>
       <button class="row-btn" data-action="import-file"><span>Traer todo mi historial</span><small>Gratis: el archivo CSV que exportas desde Hevy</small></button>
+      ${HevyClashUI.settingHTML()}
       ${available() ? row('connect', 'Conectar con Hevy Pro', 'Si pagas Hevy Pro, tus entrenos llegan solos') : ''}`;
     const n = (c.removed || []).length;
     return `${row('sync', busy ? esc(busy) : c.last ? 'Traer ahora' : 'Traer mis entrenos', c.last ? `Última vez: ${esc(fmtD(F.dayMonYear, localISO(c.last)))} · ${esc(c.lastSummary || '')} · se mira solo al abrir la app` : 'Falta la primera carga: verás lo que entra antes de guardarlo')}
       ${n ? row('removed', `${nOf(n, 'entreno borrado', 'entrenos borrados')} en Hevy`, 'Aquí siguen: toca para decidir') : ''}
+      ${HevyClashUI.settingHTML()}
       ${row('off', 'Desconectar Hevy', c.user ? `Conectado como ${esc(c.user)}` : 'Conectado', ' danger')}`;
   }
   function render() {
@@ -200,5 +236,5 @@ window.HevyLinkUI = (() => {
   const auto = () => { if (cfg().last && navigator.onLine !== false && Date.now() - cfg().last > HOUR) sync({ quiet: true }); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') whenReady(auto); });
   window.addEventListener('load', () => setTimeout(() => whenReady(auto), 2500));
-  return { render, sync, firstLoad, joinNotes, routineOf, finder, store, matchHTML, readMatch };
+  return { render, sync, firstLoad, joinNotes, routineOf, finder, moveExercise, store, matchHTML, readMatch };
 })();

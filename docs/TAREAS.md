@@ -7,6 +7,11 @@ Estados: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[?]` hecha, falta 
 Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 
 ## Por probar (Usuario)
+- [?] v3.18.0: en Hevy, un entreno → Compartir → «Copiar texto» y abrir Tracking antes de una hora: tiene que entrar solo, con
+  el aviso «Ver» y «Deshacer». La primera vez puede enseñarlo antes, si trae ejercicios que Tracking no conoce.
+- [?] v3.18.0: Ajustes → Hevy → «Si coincide con otro tuyo», y «Volver al tuyo» en la página de un entreno sustituido.
+- [?] v3.18.0 (APK 3.18.0): copiar una contraseña de un gestor y abrir Tracking: Android no debe avisar de que se ha leído.
+- [ ] Mandar a Hevy el correo que pide permiso para conectar gratis (D18). Si dicen que sí, avisar a Claude.
 - [?] v3.17.0: usar la app unos días y decir qué sigue costando encontrar o qué sobra. Probar la lupa y «Ver más datos».
 - [?] v3.17.0: borrar un peso o un entreno que vino de Health Connect y ver que no vuelve al abrir la app otra vez.
 - [?] v3.17.0: con el tema claro (Ajustes → Apariencia), que se lean bien la hora y los botones del móvil.
@@ -585,6 +590,11 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 - Nada pendiente (2026-12-24).
 
 ## Decisiones del usuario
+- **D18 · Hevy automático y gratis:** «copiar y abrir»: lo copiado en Hevy entra solo al abrir Tracking, se guarda y se avisa; lo
+  dudoso se enseña antes. Si coincide con otro suyo, de serie manda Hevy y se cambia en Ajustes. La rutina que falte se ofrece, no
+  se crea sola (2026-12-24). Leer su perfil cada cierto tiempo o seguirle con un programa, descartado mientras Hevy no dé
+  permiso: sus condiciones para desarrolladores piden Hevy Pro para crear una conexión y su aprobación para pasar entrenos a
+  otra app. Si la dan: OAuth con permiso de solo leer entrenos y rutinas (developers.hevy.com/authentication).
 - **D17 · Más intuitiva:** menos cosas a la vista en todas las pantallas; lo demás, detrás de «Ver más datos», sin quitar nada.
   Inicio con el peso primero, lupa arriba en todas las pestañas y Health Connect y Hevy a mano. Lo que borre aquí y vino de
   Health Connect no vuelve a entrar, y en la otra app no se toca (2026-12-24).
@@ -615,6 +625,15 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
   pasos por horas en la página de pasos; mostrar de qué app vienen los pasos sin elegir fuente (2026-12-06).
 - **D4 · Imágenes de ejercicios:** fotos del banco libre free-exercise-db (dominio público), guardadas en la app para
   verlas sin conexión; se ven en todas partes (listas, entreno en curso y en grande en la guía) (2026-12-02).
+
+## Hecho en v3.18.0 (pedido del usuario, 2026-12-24)
+- [x] Copiar y abrir (D18): `hevy-clip-ui.js`, y `readClipboard` con `auto` en Android (no lee lo privado; dice cuándo se copió).
+- [x] Entrenos repetidos: `hevy-clash.js` y `hevy-clash-ui.js`, para el texto, la clave, los CSV y al terminar uno aquí.
+- [x] La rutina que falta: `workout-routine.js` y `workout-routine-ui.js`. El CSV ya no propone una rutina que ya tienes.
+- [x] La duración aproximada se pone en la página del entreno. Al unir dos ejercicios, Hevy también se entera.
+- [x] Fallo: el CSV no quitaba el entreno sin series que trajo Health Connect del mismo rato (`gym-hevy.js`).
+- [x] Pruebas: `tests/hevy-clash.test.mjs`, `tests/workout-routine.test.mjs` y `tools/smoke-hevy.cjs`; la de «sin conexión» fallaba a
+  ratos porque contaba lo que mira el navegador para ver si hay versión nueva.
 
 ## Hecho en v3.17.0 (pedido del usuario, 2026-12-24)
 - [x] Pantallas más cortas: Inicio, Peso, Entreno, Correr, Dieta, Pasos, ficha de ejercicio, página de rutina y copias (D17).

@@ -1,11 +1,11 @@
 /* Tracking · v3.14.0 · Hevy por su API oficial (hace falta Hevy Pro): qué entrenos faltan, cuáles han cambiado y qué ejercicio
    tuyo es cada uno. Lógica pura con tests; las llamadas y la pantalla, en hevy-link-ui.js. Solo se lee, nunca se escribe en Hevy.
    Un entreno traído (o ya importado por CSV) guarda en su registro:
-     hevyId, hevyAt (última edición en Hevy) y hevySig (cómo quedó aquí: si no coincide, lo has editado tú y no se toca). */
+     hevyId, hevyAt (última edición en Hevy) y hevySig (cómo quedó aquí). Si coincide con uno tuyo, se decide en hevy-clash.js. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./exercise-bank-match.js'));
-  else root.HevyApi = factory(root.ExerciseBankMatch);
-})(typeof self !== 'undefined' ? self : globalThis, function (Match) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./exercise-bank-match.js'), require('./hevy-clash.js'));
+  else root.HevyApi = factory(root.ExerciseBankMatch, root.HevyClash);
+})(typeof self !== 'undefined' ? self : globalThis, function (Match, Clash) {
   'use strict';
 
   const BASE = 'https://api.hevyapp.com/v1', PAGE = 10, OVERLAP_MS = 60 * 60 * 1000, SIMILAR = 0.9;
@@ -42,34 +42,29 @@
       notes: String(w.description || ''), at: Date.parse(w.updated_at) || 0, created: Date.parse(w.created_at) || 0, exercises };
   }
 
-  /* Resumen de un entreno guardado: para saber si lo has cambiado aquí desde que llegó. */
-  function sig(w) {
-    const text = JSON.stringify([w.title, w.start, w.end, w.notes || '', (w.exercises || []).map(e => [e.exId, e.notes || '', (e.sets || []).map(s => [s.type, s.kg || 0, s.reps || 0, s.km || 0, s.sec || 0])])]);
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return (h >>> 0).toString(36);
-  }
-
   // ¿Empieza en ese minuto? Los de Health Connect solo cuentan si tú les has puesto series a mano.
-  const hasSeries = w => (w.exercises || []).some(e => e.sets.some(x => x.kg || x.reps));
-  const sameStart = (w, start) => (w.source !== 'health' || hasSeries(w)) && Math.abs(minute(w.start) - minute(start)) <= 1;
+  const sameStart = (w, start) => (w.source !== 'health' || Clash.hasSeries(w)) && Math.abs(minute(w.start) - minute(start)) <= 1;
   /* El entreno de aquí que es este de Hevy: por su id o, si vino del CSV, porque empieza en el mismo minuto. */
   const localOf = (s, workouts) => workouts.find(w => w.hevyId === s.hid) || workouts.find(w => !w.hevyId && sameStart(w, s.start)) || null;
   /* Entreno «de relleno» que trajo Health Connect del mismo rato (solo tiempo y pulso): el de Hevy lo sustituye. */
   const isStub = w => w.source === 'health' && w.end > w.start && (w.exercises || []).length === 1 && !w.exercises[0].sets.some(x => x.kg || x.reps || x.km);
   const stubOf = (s, workouts) => workouts.find(w => isStub(w) && Math.min(w.end, s.end) - Math.max(w.start, s.start) > 0.5 * Math.min(w.end - w.start, s.end - s.start)) || null;
 
-  /* Qué hacer con lo que manda Hevy. firstTime: primera carga (todo cuenta como nuevo).
-     → { add: [{ s, stub }], link: [{ s, w }], change: [{ s, w }], mine: n, gone: n } */
+  /* Qué hacer con lo que manda Hevy. since y seen: cuándo fue la última lectura y qué trajo (nada en la primera carga).
+     → { add: [{ s, stub }], link: [{ s, w }] (ya lo tenías igual), change: [{ s, w }] (Hevy lo ha cambiado y tú no),
+         clash: [{ s, stub, mine }] (coincide con tuyos: manda el ajuste), gone: n } */
   function plan(sessions, workouts, { since = 0, seen = [] } = {}) {
-    const out = { add: [], link: [], change: [], mine: 0, gone: 0 };
+    const out = { add: [], link: [], change: [], clash: [], gone: 0 }, known = new Set(sessions.map(s => localOf(s, workouts)));
+    const take = Clash.taker(workouts.filter(w => !w.hevyId && !known.has(w)));
     for (const s of sessions) {
       const w = localOf(s, workouts);
       if (!w) {
         // Ya existía en la lectura anterior y aquí no está: lo borraste tú, no vuelve.
-        if (seen.includes(s.hid) || (since && s.created && s.created < since - OVERLAP_MS)) out.gone++; else out.add.push({ s, stub: stubOf(s, workouts) });
-      } else if (!w.hevyId) out.link.push({ s, w });
-      else if (s.at > (w.hevyAt || 0)) { if (w.hevySig === sig(w)) out.change.push({ s, w }); else out.mine++; }
+        if (seen.includes(s.hid) || (since && s.created && s.created < since - OVERLAP_MS)) { out.gone++; continue; }
+        const mine = take(s), stub = stubOf(s, workouts);
+        if (mine.length) out.clash.push({ s, stub, mine }); else out.add.push({ s, stub });
+      } else if (!w.hevyId && Clash.sameSets(w, s)) out.link.push({ s, w });
+      else if (!w.hevyId || s.at > (w.hevyAt || 0)) { if (Clash.own(w)) out.clash.push({ s, stub: null, mine: [w] }); else out.change.push({ s, w }); }
     }
     return out;
   }
@@ -105,18 +100,22 @@
     }).sort((a, b) => b.n - a.n);
   }
 
-  /* Sesión → entreno guardado. idOf(ejercicio) → id del ejercicio de aquí; base: el entreno que ya había (conserva id y rutina). */
-  function toWorkout(s, idOf, base = null, routineId = null) {
+  /* Sesión → entreno listo para guardar. idOf(ejercicio) → id del ejercicio de aquí. Si ya había uno, lo encaja HevyClash.settle. */
+  function toWorkout(s, idOf) {
     const exercises = [];
     for (const e of s.exercises) {
       const exId = idOf(e), prev = exercises.find(x => x.exId === exId);
       if (prev) prev.sets.push(...e.sets.map(x => ({ ...x })));
       else exercises.push({ exId, notes: e.notes, ...(e.sup != null && e.sup !== '' ? { sup: `hv${s.hid}-${e.sup}` } : {}), sets: e.sets.map(x => ({ ...x })) });
     }
-    const w = { ...(base || { id: `hevy-${s.hid}`, routineId, source: 'hevy' }), title: s.title, start: s.start, end: s.end, notes: s.notes, exercises };
-    return { ...w, ...mark(s, w) };
+    const w = { id: `hevy-${s.hid}`, routineId: null, source: 'hevy', title: s.title, start: s.start, end: s.end, notes: s.notes, exercises };
+    return { ...w, hevyId: s.hid, hevyAt: s.at, hevySig: Clash.sig(w) };
   }
-  const mark = (s, w) => ({ hevyId: s.hid, hevyAt: s.at, hevySig: sig(w) });
+  /* Enlaza con Hevy uno que ya tenías igual. Si el título o las notas son tuyos, no se da por «tal como vino». */
+  function linked(s, w) {
+    const equal = w.title === s.title && (w.notes || '').trim() === (s.notes || '').trim();
+    return { ...w, hevyId: s.hid, hevyAt: s.at, ...(equal ? { hevySig: Clash.sig(w) } : {}) };
+  }
 
   /* Página de «events» → { sessions, deleted: [ids] }. De la más nueva a la más vieja: manda la primera de cada entreno. */
   function readEvents(events) {
@@ -139,5 +138,5 @@
     return `Hevy no responde bien ahora (error ${status}). Prueba más tarde.`;
   }
 
-  return { url, PAGE, OVERLAP_MS, cleanKey, toSession, sig, sameStart, localOf, isStub, stubOf, plan, learn, matchExercises, toWorkout, mark, readEvents, problem };
+  return { url, PAGE, OVERLAP_MS, cleanKey, toSession, sameStart, localOf, isStub, stubOf, plan, learn, matchExercises, toWorkout, linked, readEvents, problem };
 });

@@ -128,7 +128,7 @@ window.Home = (() => {
   /* ---------- Avisos: uno a la vez; los demás salen al tocar «N avisos más» ---------- */
   let allNotices = false;
   function notices() {
-    const list = [window.HevyTextUI?.homeHTML(), window.BackupNudgeUI?.html(), window.WeekSummaryUI?.html()].filter(Boolean);
+    const list = [window.HevyTextUI?.homeHTML(), window.WorkoutRoutineUI?.homeHTML(), window.BackupNudgeUI?.html(), window.WeekSummaryUI?.html()].filter(Boolean);
     const apk = window.ApkNotice?.current();
     if (apk) list[apk.required ? 'unshift' : 'push'](apk.html);
     return list;

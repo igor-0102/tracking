@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const HevyText = require('../hevy-text.js'), HevyApi = require('../hevy-api.js');
+const HevyText = require('../hevy-text.js'), HevyApi = require('../hevy-api.js'), HevyClash = require('../hevy-clash.js');
 const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi).getTime();
 const set = (kg, reps, type = 'normal') => ({ type, kg, reps });
 const value = text => { const r = HevyText.readSet(`Serie 1: ${text}`); return r && (r.bad ? 'bad' : r.set); };
@@ -133,10 +133,11 @@ test('lo que no es un entreno: null; y se reconoce si han copiado el enlace', ()
 
 test('se guarda como un entreno de Hevy, con el mismo id que daría su CSV', () => {
   const s = HevyText.timed(HevyText.parse(PIERNA).s, at(2026, 10, 5, 18, 30), 65);
-  const w = HevyText.toWorkout(s, e => `ex-${e.name}`, { routineId: 'r1', link: 'AbC', guess: true });
+  const w = HevyText.toWorkout(s, e => `ex-${e.name}`, { link: 'AbC', guess: true });
   assert.equal(w.id, `hevy-${HevyText.hash(`Pierna|${at(2026, 10, 5, 18, 30)}`)}`);
-  assert.deepEqual([w.source, w.routineId, w.end - w.start, w.exercises.length, w.hevyLink, w.hevyEst], ['hevy', 'r1', 65 * 60000, 2, 'AbC', true]);
-  assert.deepEqual(Object.keys(w).filter(k => ['hevyId', 'hevyAt', 'hevySig'].includes(k)), []);
+  assert.deepEqual([w.source, w.routineId, w.end - w.start, w.exercises.length, w.hevyLink, w.hevyEst], ['hevy', null, 65 * 60000, 2, 'AbC', true]);
+  assert.deepEqual(Object.keys(w).filter(k => ['hevyId', 'hevyAt', 'hevySig'].includes(k)), ['hevySig']);
+  assert.equal(HevyClash.own(w), false);
   // Si después conecta Hevy Pro, la API lo enlaza en vez de repetirlo.
   const api = { ...s, hid: 'uuid-de-la-api', start: s.start + 20000 };
   assert.deepEqual(HevyApi.plan([api], [w]).link.map(x => x.w.id), [w.id]);
@@ -145,9 +146,9 @@ test('se guarda como un entreno de Hevy, con el mismo id que daría su CSV', () 
 test('actualizar uno que ya estaba: conserva id, rutina, notas y las marcas de la API', () => {
   const s = HevyText.timed(HevyText.parse(PIERNA).s, at(2026, 10, 5, 18, 45), 50);
   const old = { id: 'mio', routineId: 'r9', title: 'Pierna', start: 1, end: 2, notes: 'mía', hevyId: 'h', hevyAt: 5, hevySig: 'z', hevyEst: true, exercises: [] };
-  const w = HevyText.toWorkout(s, e => e.name, { old, routineId: 'otra' });
-  assert.deepEqual([w.id, w.routineId, w.notes, w.hevyId, w.hevySig, w.source, w.exercises.length, 'hevyEst' in w], ['mio', 'r9', 'mía', 'h', 'z', undefined, 2, false]);
-  assert.deepEqual([w.start, w.end], [s.start, s.end]);
+  const w = HevyClash.settle('hevy', HevyText.toWorkout(s, e => e.name), [old]).save;
+  assert.deepEqual([w.id, w.routineId, w.notes, w.hevyId, w.hevyAt, w.source, w.exercises.length, 'hevyEst' in w], ['mio', 'r9', 'mía', 'h', 5, 'hevy', 2, false]);
+  assert.deepEqual([w.start, w.end, HevyClash.own(w)], [s.start, s.end, false]);
 });
 
 test('ya lo tienes: por su enlace o por la hora de inicio, venga de donde venga, y comparando las series', () => {
@@ -166,6 +167,19 @@ test('ya lo tienes: por su enlace o por la hora de inicio, venga de donde venga,
   assert.equal(HevyText.already(s, [moved], 'AbC'), moved);
   assert.equal(HevyText.already(s, [moved]), null);
   assert.equal(HevyText.same(moved, s), false);
+  // Vino del CSV (sin enlace) y le cambiaste la hora aquí: lleva el mismo id. Si no se reconociera, se guardaría encima sin avisar.
+  const csv = { ...w, id: HevyText.toWorkout(s, e => e.name).id, start: s.start - 3 * 3600000 };
+  assert.equal(HevyText.already(s, [csv], 'AbC'), csv);
+});
+
+test('mineOf: el que ya estaba y los tuyos de ese rato, pero no otro entreno de Hevy', () => {
+  const s = HevyText.timed(HevyText.parse(PIERNA).s, at(2026, 10, 5, 18, 30), 60), done = [{ exId: 'a', sets: [set(50, 5)] }];
+  const w = (id, from, to, o = {}) => ({ id, title: id, start: s.start + from * 60000, end: s.start + to * 60000, exercises: done, ...o });
+  const old = w('mismo minuto', 0, 60), near = w('casi a la vez', 10, 70), other = w('otro de Hevy', 15, 75, { hevyLink: 'Otro' }), far = w('más tarde', 50, 110);
+  assert.deepEqual(HevyText.mineOf(s, [far, other, near, old], 'AbC').map(x => x.id), ['mismo minuto', 'casi a la vez']);
+  assert.deepEqual(HevyText.mineOf(s, [far, other], 'AbC'), []);
+  // El mismo de Hevy, con la hora cambiada allí: sigue siendo él, aunque ya no coincida.
+  assert.deepEqual(HevyText.mineOf(s, [near, { ...far, hevyLink: 'AbC' }], 'AbC').map(x => x.id), ['más tarde', 'casi a la vez']);
 });
 
 const stub = (start, min, patch = {}) => ({ id: `h${start}`, source: 'health', title: 'Pesas', start, end: start + min * 60000, exercises: [{ exId: 'f', sets: [{ type: 'normal', kg: 0, reps: 0, sec: min * 60 }] }], ...patch });
@@ -196,4 +210,8 @@ test('Health Connect: avisa de los que esperan sus series y corrige la duración
   assert.deepEqual(fixed, { id: 'p', source: 'hevy', start: t, end: t + 82 * 60000 + 5000, notes: 'Bien\nHealth Connect · 122 ppm de media · 390 kcal', exercises: [] });
   assert.equal(HevyText.fromHealth([h(t, 82)], [pasted], now, 7)[0].notes, 'Bien');
   assert.deepEqual(HevyText.fromHealth(undefined, [pasted], now, 7), []);
+  // Que se corrija sola la duración no cuenta como cambiarlo tú.
+  const signed = { ...pasted, hevySig: HevyClash.sig(pasted) };
+  assert.equal(HevyClash.own(HevyText.fromHealth([h(t, 82)], [signed], now, 7)[0]), false);
+  assert.equal(HevyClash.own(HevyText.fromHealth([h(t, 82)], [{ ...signed, notes: 'cambiado aquí' }], now, 7)[0]), true);
 });

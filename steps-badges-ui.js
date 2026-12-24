@@ -39,6 +39,7 @@ window.StepsBadgesUI = (() => {
     if (!Array.isArray(S.stepsBadgesSeen)) return markSeen(r.badges);
     const fresh = StepsBadges.fresh(r.badges, S.stepsBadgesSeen);
     if (!fresh.length) return;
+    if (Nav.asking()) { setTimeout(check, 9000); return; }             // hay otro aviso con botones: se espera
     await markSeen(r.badges);
     if (window.GymMotivation && !GymMotivation.enabled()) return;
     toast(`${fresh[0].icon} ¡Logro nuevo! ${fresh[0].title}`, { action: 'Ver', onAction: open, ms: 4500 });

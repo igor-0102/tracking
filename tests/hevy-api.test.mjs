@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const H = createRequire(import.meta.url)('../hevy-api.js');
+const require = createRequire(import.meta.url), H = require('../hevy-api.js'), Clash = require('../hevy-clash.js');
 
 // Datos inventados con la forma de la API de Hevy.
 const set = (index, kg, reps, o = {}) => ({ index, type: 'normal', weight_kg: kg, reps, distance_meters: null, duration_seconds: null, rpe: null, ...o });
@@ -24,17 +24,38 @@ test('toSession: ordena, pasa metros a km y entiende los tipos de serie', () => 
 test('plan: nuevo, ya importado por CSV, cambiado en Hevy, editado aquí y borrado aquí', () => {
   const s = H.toSession(api());
   assert.equal(H.plan([s], []).add.length, 1);
-  const csv = { id: 'hevy-abc', start: Date.parse('2026-11-02T17:00:00Z'), end: T + 1, exercises: [] };
+  const w = H.toWorkout(s, e => e.tid), csv = { id: 'hevy-abc', title: 'Pierna', start: Date.parse('2026-11-02T17:00:00Z'), end: T + 1, exercises: w.exercises };
   assert.equal(H.plan([s], [csv]).link[0].w, csv);
-  const w = H.toWorkout(s, e => e.tid);
-  assert.deepEqual(H.plan([s], [w]), { add: [], link: [], change: [], mine: 0, gone: 0 });
-  const later = { ...s, at: s.at + 1000 };
+  const none = { add: [], link: [], change: [], clash: [], gone: 0 };
+  assert.deepEqual(H.plan([s], [w]), none);
+  const later = { ...s, at: s.at + 1000 }, edited = { ...w, title: 'Mi pierna' };
   assert.equal(H.plan([later], [w]).change.length, 1);
-  assert.equal(H.plan([later], [{ ...w, title: 'Mi pierna' }]).mine, 1);
+  assert.deepEqual(H.plan([later], [edited]), { ...none, clash: [{ s: later, stub: null, mine: [edited] }] });
+  assert.deepEqual(H.plan([s], [edited]), none, 'en Hevy no ha cambiado: lo tuyo no se toca');
   const p = H.plan([later], [], { since: T + 48 * 3600e3 });
   assert.deepEqual([p.gone, p.add.length], [1, 0]);
   const soon = H.plan([s], [], { since: s.created + 1000, seen: [s.hid] });
   assert.deepEqual([soon.gone, soon.add.length], [1, 0], 'borrado aquí al poco de llegar: tampoco vuelve');
+});
+
+test('plan: si coincide con uno tuyo, no se repite: lo decide el ajuste', () => {
+  const s = H.toSession(api()), done = [{ exId: 'x', sets: [{ type: 'normal', kg: 50, reps: 5 }] }];
+  const mine = { id: 'mío', title: 'Pierna', start: T + 12 * 60000, end: T + 55 * 60000, exercises: done };
+  assert.deepEqual(H.plan([s], [mine]).clash, [{ s, stub: null, mine: [mine] }]);
+  // Del CSV, a la misma hora, pero con otras series: también.
+  const csv = { ...mine, id: 'hevy-abc', start: T };
+  assert.deepEqual(H.plan([s], [csv]).clash.map(c => c.mine), [[csv]]);
+  // Uno que ya es de otro entreno de Hevy no se toca, y cada uno tuyo se da una sola vez.
+  assert.equal(H.plan([s], [{ ...mine, hevyId: 'otro' }]).add.length, 1);
+  const twin = { ...s, hid: 'bb-2', start: s.start + 60000 * 5 }, p = H.plan([s, twin], [mine]);
+  assert.deepEqual([p.clash.length, p.add.length], [1, 1]);
+});
+
+test('linked: enlaza el que ya tenías igual, y solo cuenta como «tal como vino» si el título y las notas también lo son', () => {
+  const s = H.toSession(api()), { hevyId, hevyAt, hevySig, ...csv } = { ...H.toWorkout(s, e => e.tid), id: 'hevy-abc' };
+  const same = H.linked(s, csv), mine = H.linked(s, { ...csv, notes: 'Mis notas' });
+  assert.deepEqual([same.id, same.hevyId, same.hevyAt, Clash.own(same)], ['hevy-abc', s.hid, s.at, false]);
+  assert.deepEqual([mine.hevyId, mine.notes, Clash.own(mine)], [s.hid, 'Mis notas', true]);
 });
 
 test('stubOf: el entreno sin series de Health Connect se sustituye; una carrera, no', () => {
@@ -62,15 +83,13 @@ test('matchExercises: conocidos, parecidos (inglés ↔ español) y nuevos', () 
   assert.equal(H.matchExercises([s], { T0: 'borrado' }, mine).find(x => x.tid === 'T0').exId, 'a');
 });
 
-test('toWorkout: conserva id y rutina al actualizar y agrupa las superseries', () => {
-  const s = H.toSession(api()), w = H.toWorkout(s, e => e.tid, null, 'r1');
+test('toWorkout: el que se guarda, con las superseries agrupadas', () => {
+  const s = H.toSession(api()), w = H.toWorkout(s, e => e.tid);
   assert.equal(w.id, 'hevy-aa-1');
-  assert.equal(w.routineId, 'r1');
+  assert.deepEqual([w.id, w.source, w.routineId], [`hevy-${s.hid}`, 'hevy', null]);
   assert.equal(w.exercises[1].sup, 'hvaa-1-0');
   assert.equal('sup' in w.exercises[0], false);
-  assert.equal(w.hevySig, H.sig(w));
-  const again = H.toWorkout({ ...s, title: 'Otra' }, e => e.tid, { ...w, id: 'viejo', source: undefined });
-  assert.deepEqual([again.id, again.routineId, again.title], ['viejo', 'r1', 'Otra']);
+  assert.equal(Clash.own(w), false);
   const twice = H.toWorkout(s, () => 'x');
   assert.equal(twice.exercises.length, 1);
   assert.equal(twice.exercises[0].sets.length, 3);

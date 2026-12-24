@@ -14,7 +14,9 @@
   const call = (method, opts = {}) => mock() ? Promise.resolve(mock()[method](opts)) : nativeCall(P, method, opts);
   const cfg = () => ({ weight: true, steps: true, sessions: true, ...(S.health || {}) });
   const setCfg = patch => { S.health = { ...cfg(), ...patch }; saveSettings(); };
-  let status = null, busy = false;
+  let status = null, busy = false, turn = Promise.resolve();
+  /* v3.18.0 · Health Connect y Hevy guardan de uno en uno: si no, el mismo entreno podría entrar dos veces. */
+  const alone = fn => (turn = turn.then(fn, fn));
 
   const OPTS = [['weight', 'Pesos', 'De la báscula o de otras apps'], ['steps', 'Pasos', 'Los ves en Inicio'], ['sessions', 'Actividades', 'Correr, andar, bici… con mapa, pulso y ritmo']];
   const connected = () => !!(status && status.available && status.granted && status.granted.length);
@@ -133,15 +135,17 @@
     const since = HealthImport.readSince({ last: c.last, full, from: c.from });
     try {
       const all = await call('read', { since, types: { weight: c.weight, steps: c.steps, sessions: c.sessions } }) || {}, r = HealthImport.unseen(all, seen);
-      await addAll(c, r, counts, full);
-      await window.HevyTextUI?.fromHealth(r.sessions);   // v3.15.0: Hevy manda aquí la hora y la duración, no las series
+      await alone(async () => {
+        await addAll(c, r, counts, full);
+        await HevyTextUI.fromHealth(r.sessions);         // v3.15.0: Hevy manda aquí la hora y la duración, no las series
+      });
       const today = todayISO();
       const patch = { last: Date.now(), dates: 1, seen, from: HealthImport.cutAt(all.sessions), lastSummary: HealthImport.summary(counts), ...(full ? { fullDone: Date.now() } : {}) };
       if (c.steps && r.steps) patch.stepsToday = { date: today, count: HealthImport.stepsOn(r.steps, today) };
       setCfg(patch);
       renderAll();
       pushWidget();
-      if (!quiet || Object.entries(counts).some(([k, n]) => k !== 'steps' && n > 0)) toast(`Health Connect: ${patch.lastSummary}`);
+      if (!quiet || (!Nav.asking() && Object.entries(counts).some(([k, n]) => k !== 'steps' && n > 0))) toast(`Health Connect: ${patch.lastSummary}`);
     } catch (error) { if (!quiet) toast('No se pudo leer Health Connect'); console.warn('Health Connect:', error); }
     busy = false; refresh();
   }
@@ -244,5 +248,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
   setTimeout(auto, 1500);
-  window.HealthUI = { available, canLink, refresh, sync, steps, connect, hours, pushWidget, call, forgetWeight, forgetSession, status: () => status };
+  window.HealthUI = { available, canLink, refresh, sync, alone, steps, connect, hours, pushWidget, call, forgetWeight, forgetSession, status: () => status };
 })();

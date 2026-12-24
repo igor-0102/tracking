@@ -424,13 +424,13 @@ function renderDetail(id) {
         <div class="card stat"><div class="label">Duración</div><div class="val">${fmtDur(w.end - w.start)}</div></div>
         <div class="card stat"><div class="label">Volumen</div><div class="val">${GymUnits.formatVolume(wVolume(w))}<small class="val-unit"> ${GymUnits.unitFor('weight')}</small></div></div>
         <div class="card stat"><div class="label">Récords</div><div class="val">${prs.length ? '🏆 ' + prs.length : '—'}</div></div>
-      </div>${window.HealthNote?.detailHTML(w) || ''}
+      </div>${window.HealthNote?.detailHTML(w) || ''}${HevyClashUI.detailHTML(w)}
       ${w.exercises.map(e => `<div class="card ex-detail">
         <button class="ex-name" data-d="ex" data-ex="${e.exId}">${esc(exName(e.exId))}${prSet.has(e.exId) ? ' 🏆' : ''}</button>
         ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
         ${e.sets.map((s, i) => `<div class="det-set"><span class="set-lbl t-${s.type}">${setLabel(e, i)}</span><span>${esc(fmtSet(s))}</span>${s.type !== 'warmup' && s.kg && s.reps ? `<small class="sub">1RM ≈ ${GymUnits.formatWeight(Math.round(e1rm(s.kg, s.reps)))} ${GymUnits.unitFor('weight')}</small>` : '<small></small>'}</div>`).join('')}
       </div>`).join('')}
-      ${window.GymPortability?.buttonHTML(w.id) || ''}<button class="btn btn-secondary btn-block" data-d="repeat">Repetir este entreno</button>
+      ${WorkoutRoutineUI.buttonHTML(w)}${window.GymPortability?.buttonHTML(w.id) || ''}<button class="btn btn-secondary btn-block" data-d="repeat">Repetir este entreno</button>
       <button class="btn btn-danger-ghost btn-block" data-d="del">Borrar entreno</button>
       <div style="height:40px"></div>
     </div>`;
@@ -461,11 +461,11 @@ $('#ex-list').addEventListener('click', async e => {
 
 // Ficha de un ejercicio (openExercise): gym-exercise-page.js
 
-function promptText(title, value = '') {
+function promptText(title, value = '', keys = 'text') {
   return new Promise(res => {
     let result = null;
     genSheet.innerHTML = `<div class="grabber"></div><h2>${esc(title)}</h2>
-      <input class="big-name" id="pt-in" value="${esc(value)}">
+      <input class="big-name" id="pt-in" inputmode="${keys}" value="${esc(value)}">
       <button class="btn btn-primary btn-block" id="pt-ok">Guardar</button>`;
     genSheet.onclick = null;
     $('#pt-ok', genSheet).onclick = () => { result = $('#pt-in', genSheet).value; closeSheet(); };
@@ -477,7 +477,7 @@ function promptText(title, value = '') {
 async function mergeExercises(fromId, toId) {
   const touched = [];
   for (const w of G.workouts) {
-    let ch = false;
+    let ch = HevyClash.moveExercise(w, fromId, toId);
     const out = [];
     for (const e of w.exercises) {
       if (e.exId === fromId) { e.exId = toId; ch = true; }
@@ -490,7 +490,7 @@ async function mergeExercises(fromId, toId) {
   if (G.active) G.active.exercises.forEach(e => { if (e.exId === fromId) e.exId = toId; });
   await DB.putMany('workouts', touched);
   await DB.putMany('routines', G.routines);
-  await DB.del('exercises', fromId);
+  await DB.del('exercises', fromId); await HevyLinkUI.moveExercise(fromId, toId);
   G.exercises = G.exercises.filter(e => e.id !== fromId);
   gymDerive(); gymRenderAll();
 }
