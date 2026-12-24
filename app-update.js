@@ -123,6 +123,8 @@
     if (!('serviceWorker' in navigator)) return;
     registrationPromise = navigator.serviceWorker.register('./sw.js').then(reg => { watchRegistration(reg); return reg; })
       .catch(error => { registrationError = error; return null; });
+    // v3.16.0: las fotos de ejercicios se guardan con la app ya abierta; si se cortó la última vez, sigue por donde iba.
+    setTimeout(() => navigator.serviceWorker.ready.then(reg => reg.active.postMessage('fotos')), 8000);
   }
 
   return { statusMessage, setup };

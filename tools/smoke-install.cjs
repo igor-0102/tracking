@@ -1,11 +1,23 @@
 /* Prueba de humo · v3.16.0 · la app como queda en el móvil. La usa tools/smoke.cjs.
-   1) Instalada (service worker de verdad): abre con un solo archivo de scripts, sin conexión, y si ese archivo se rompe abre
-      con los scripts sueltos. 2) Dentro de la app de Android (simulada): copia automática y pegar de Hevy. Datos inventados. */
+   1) Instalada (service worker de verdad): abre con un solo archivo de scripts, sin conexión y con las fotos de ejercicios, y
+      si ese archivo se rompe abre con los scripts sueltos. 2) Dentro de la app de Android (simulada): copia automática y pegar de Hevy. Datos inventados. */
 'use strict';
 
 module.exports = ({ ok, fail, hits }) => {
   const expect = (cond, good, bad) => (cond ? ok(good) : fail(bad || good));
   const ready = page => page.waitForFunction(() => typeof dbReady !== 'undefined' && dbReady && document.querySelector('#home-quick').children.length, null, { timeout: 8000 });
+
+  /* Guarda las fotos de ejercicios (la app lo pide sola a los 8 s) y espera a que estén todas. Devuelve cuántos archivos son. */
+  const savePhotos = page => page.evaluate(async () => {
+    navigator.serviceWorker.controller.postMessage('fotos');
+    const c = await caches.open('trk-ex-img-2');
+    for (let i = 0; i < 150 && !(await c.match('fotos/completas')); i++) await new Promise(done => setTimeout(done, 100));
+    return (await c.match('fotos/completas')) ? (await c.keys()).length : 0;
+  });
+  const photosShown = page => page.evaluate(() => {
+    const files = [...ExerciseImages.files(), ...ExerciseBank.files()], show = f => new Promise(done => Object.assign(new Image(), { onload() { done(this.naturalWidth > 0); }, onerror: () => done(false), src: f }));
+    return Promise.all([0, 200, 700, files.length - 1].map(i => show(files[i]))).then(all => all.every(Boolean));
+  });
 
   async function installFlow(page) {
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -14,8 +26,10 @@ module.exports = ({ ok, fail, hits }) => {
     const files = await page.evaluate(async () => (await (await caches.open((await caches.keys()).find(k => k.startsWith('tracking-')))).keys()).map(r => r.url.split('/').pop()));
     expect(await page.evaluate(() => window.APP_JUNTA && document.querySelectorAll('script[src]').length === 1), 'instalada: abre con un solo archivo de scripts');
     expect(files.length < 20 && !files.includes('gym.js'), `instalada: ${files.length} archivos guardados, sin repetir`, `instalada: guarda ${files.length} archivos: ${files.slice(0, 30)}`);
+    const packs = await savePhotos(page);
     await page.context().setOffline(true);
     const before = hits(url => !/\/img\//.test(url));
+    expect(packs > 0 && packs < 40 && await photosShown(page), `sin conexión: se ven las fotos de ejercicios (guardadas en ${packs} archivos)`, `fotos de ejercicios: ${packs} archivos o alguna no se ve sin conexión`);
     await page.reload(); await ready(page);
     const usda = await page.evaluate(() => new Promise(done => { const s = Object.assign(document.createElement('script'), { src: 'foods-usda.js', onload: () => done(window.FOODS_USDA.length), onerror: () => done(0) }); document.head.append(s); }));
     expect(usda > 5000 && hits(url => !/\/img\//.test(url)) === before, 'sin conexión: abre y busca en la base completa de alimentos', `sin conexión: ${usda} alimentos, ${hits(url => !/\/img\//.test(url)) - before} peticiones`);

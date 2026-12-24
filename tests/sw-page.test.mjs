@@ -1,16 +1,19 @@
 // Lo que guarda el service worker al instalarse (sw.js, v3.16.0): un solo archivo con todos los scripts, la página que lo
-// pide y lo pesado comprimido. Se ejecuta entero, con unas cachés y una red de mentira que lee los archivos del repo.
+// pide, lo pesado comprimido y las fotos de ejercicios en paquetes. Se ejecuta entero, con unas cachés y una red de mentira que lee los archivos del repo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const BASE = 'https://ejemplo.test/tracking/', html = read('index.html');
 const names = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 
+const require = createRequire(import.meta.url), ExerciseImages = require('../exercise-images.js'), ExerciseBank = require('../exercise-bank.js');
+
 function worker() {
-  const stores = new Map(), asked = [], url = r => new URL(typeof r === 'string' ? r : r.url, BASE).href, bare = u => u.split('?')[0];
+  const stores = new Map(), asked = [], net = { left: Infinity }, url = r => new URL(typeof r === 'string' ? r : r.url, BASE).href, bare = u => u.split('?')[0];
   const open = async name => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name);
@@ -18,13 +21,13 @@ function worker() {
     return { put: async (r, res) => { m.set(url(r), new Response(await res.arrayBuffer(), { headers: res.headers })); }, match: async (r, o) => find(r, o)?.clone(),
       keys: async () => [...m.keys()].map(u => ({ url: u })), delete: async r => m.delete(url(r)) };
   };
-  const caches = { open, match: async (r, o) => (await open(o.cacheName)).match(r) };
-  const fetch = async r => { asked.push({ url: r.url, cache: r.cache }); return new Response(readFileSync(new URL(`../${r.url.slice(BASE.length)}`, import.meta.url))); };
+  const caches = { open, match: async (r, o) => (stores.has(o.cacheName) ? (await open(o.cacheName)).match(r) : undefined), has: async n => stores.has(n), delete: async n => stores.delete(n) };
+  const fetch = async r => { if (net.left-- <= 0) throw new TypeError('sin internet'); asked.push({ url: r.url, cache: r.cache }); return new Response(readFileSync(new URL(`../${r.url.slice(BASE.length)}`, import.meta.url))); };
   class LocalRequest extends Request { constructor(u, o) { super(new URL(u, BASE), o); } }
   const self = { addEventListener() {}, clients: {}, CompressionStream };
-  const context = vm.createContext({ self, importScripts() {}, caches, fetch, location: new URL('sw.js', BASE), URL, Response, Request: LocalRequest, CompressionStream, DecompressionStream, console });
-  vm.runInContext(`${read('sw.js')}\n;globalThis.api = { saveApp, openPage, openFile, joinScripts, cutScript, pageWithJoined, trimTiles, version: VERSION, tileMax: TILE_MAX };`, context);
-  return { ...context.api, stores, asked, open };
+  const context = vm.createContext({ self, importScripts() { Object.assign(self, { ExerciseImages, ExerciseBank }); }, Blob, caches, fetch, location: new URL('sw.js', BASE), URL, Response, Request: LocalRequest, CompressionStream, DecompressionStream, console });
+  vm.runInContext(`${read('sw.js')}\n;globalThis.api = { saveApp, openPage, openFile, joinScripts, cutScript, pageWithJoined, trimTiles, savePhotos, photosName: IMG_CACHE, looseName: IMG_LOOSE, perPack: PACK, version: VERSION, tileMax: TILE_MAX };`, context);
+  return { ...context.api, stores, asked, open, net };
 }
 const sw = worker(), get = path => ({ url: BASE + path });
 await sw.saveApp();
@@ -83,4 +86,58 @@ test('mapa: al pasarse del máximo se quitan las teselas más antiguas, sin cont
   const left = (await c.keys()).map(k => k.url.split('/').pop());
   assert.equal(left.length, sw.tileMax - 100);
   assert.ok(left.includes('nueva.png') && !left.includes('0.png'));
+});
+
+/* ---------- Fotos de ejercicios ---------- */
+const photos = [...ExerciseImages.files(), ...ExerciseBank.files()], bytes = f => readFileSync(new URL(`../${f}`, import.meta.url));
+const opened = async (w, f) => Buffer.from(await (await w.openFile(get(f))).arrayBuffer());
+const allSame = async w => { for (const f of photos) assert.ok(bytes(f).equals(await opened(w, f)), f); };
+const quiet = async fn => { const warn = console.warn; console.warn = () => {}; try { return await fn(); } finally { console.warn = warn; } };
+
+test('las fotos se guardan en paquetes y salen iguales, sin volver a pedirlas', async () => {
+  const w = worker();
+  await w.savePhotos();
+  const saved = w.stores.get(w.photosName), total = photos.reduce((sum, f) => sum + bytes(f).length, 0);
+  assert.equal(saved.size, Math.ceil(photos.length / w.perPack) + 2);           // los paquetes, el índice y la marca de «completas»
+  assert.equal(w.asked.length, photos.length);
+  await allSame(w);
+  await w.savePhotos();
+  assert.equal(w.asked.length, photos.length);
+  const kept = (await Promise.all([...saved.values()].map(r => r.clone().arrayBuffer()))).reduce((sum, b) => sum + b.byteLength, 0);
+  assert.ok(kept < total * 1.01, `${kept} bytes para ${total}`);
+});
+
+test('las fotos sueltas de antes pasan a los paquetes sin bajarlas otra vez, y se borran', async () => {
+  const w = worker(), loose = await w.open(w.looseName);
+  for (const f of photos.slice(100, 900)) await loose.put(f, new Response(bytes(f)));
+  assert.ok(bytes(photos[100]).equals(await opened(w, photos[100])));            // antes de pasarlas se ven igual
+  assert.equal(w.asked.length, 0);
+  await w.savePhotos();
+  assert.equal(w.asked.length, photos.length - 800);
+  assert.ok(!w.stores.has(w.looseName));
+  await allSame(w);
+});
+
+test('si se corta a medias, la próxima vez sigue por donde iba', async () => {
+  const w = worker();
+  w.net.left = 95;                                                               // dos paquetes enteros y 15 fotos del tercero
+  await quiet(() => w.savePhotos());
+  assert.ok(bytes(photos[90]).equals(await opened(w, photos[90])));
+  assert.equal(await (await w.open(w.photosName)).match('./fotos/completas'), undefined);
+  await assert.rejects(opened(w, photos[300]), /sin internet/);
+  w.net.left = Infinity;
+  await w.savePhotos();
+  assert.equal(new Set(w.asked.map(a => a.url)).size, photos.length);
+  assert.equal(w.asked.length, photos.length);
+  await allSame(w);
+});
+
+test('si el índice de las fotos se estropea, se piden por internet', async () => {
+  const w = worker();
+  await w.savePhotos();
+  const again = worker();
+  again.stores.set(w.photosName, new Map(w.stores.get(w.photosName)));
+  await (await again.open(w.photosName)).put('./fotos/indice', new Response('{roto'));
+  assert.ok(bytes(photos[5]).equals(await quiet(() => opened(again, photos[5]))));
+  assert.equal(again.asked.length, 1);
 });

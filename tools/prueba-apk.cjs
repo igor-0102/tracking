@@ -75,8 +75,16 @@ const native = (plugin, method, options) => Capacitor.nativePromise(plugin, meth
 const SAVED = `/data/data/${PKG}/app_webview/Default/Service Worker`;
 const sizes = () => ({ 'APK instalado (KB)': kilobytes(`/data/app/*/${PKG}-*`), 'datos de la app (KB)': kilobytes(`/data/data/${PKG}`), '  la web para abrir sin internet (KB)': kilobytes(`'${SAVED}'`), '  caché del navegador (KB)': kilobytes(`/data/data/${PKG}/cache`) });
 /* Las fotos de ejercicios se bajan después de instalar: se espera a tenerlas todas para comparar lo mismo. */
-const photosSaved = "(async () => (await (await caches.open('trk-ex-img-1')).keys()).length >= ExerciseBank.files().length + ExerciseImages.files().length)()";
-const allPhotos = app => until(app, photosSaved, 'las fotos de ejercicios no se terminan de guardar', 90000).catch(error => console.log(`  (${error.message})`));
+async function photosSaved() {
+  if (await caches.has('trk-ex-img-2')) return !!(await (await caches.open('trk-ex-img-2')).match('fotos/completas'));
+  return (await caches.has('trk-ex-img-1')) && (await (await caches.open('trk-ex-img-1')).keys()).length >= ExerciseBank.files().length + ExerciseImages.files().length;   // hasta la 3.15.0
+}
+const allPhotos = app => until(app, photosSaved, 'fotos de ejercicios sin guardar', 90000).then(() => true, error => { console.log(`  (${error.message})`); return false; });
+/* Una foto de cada zona de la lista. */
+const photosShown = () => {
+  const files = [...ExerciseImages.files(), ...ExerciseBank.files()], show = f => new Promise(done => Object.assign(new Image(), { onload() { done(this.naturalWidth > 0); }, onerror: () => done(false), src: f }));
+  return Promise.all([0, 200, 700, files.length - 1].map(i => show(files[i]))).then(all => all.every(Boolean));
+};
 /* Cada caché tiene su carpeta: si hay más carpetas que cachés, quedan restos de otra versión. */
 async function leftovers(app) {
   const names = await app.run('caches.keys()'), dirs = shell(`ls -d '${SAVED}'/CacheStorage/*/*/`).split('\n').filter(Boolean);
@@ -119,8 +127,9 @@ async function published(apk, folder, web) {
   install(apk);
   let app = await open(); await appReady(app);
   await until(app, 'navigator.serviceWorker.ready.then(r => !!r.active)', 'la versión publicada no se guarda en el móvil', 120000);
+  await allPhotos(app);
   await app.run(seed); app.close();
-  app = await open(); await appReady(app); await wait(8000); await allPhotos(app);
+  app = await open(); await appReady(app); await wait(8000);
   const before = { version: await app.run('APP_VERSION'), data: await app.run(contents), methods: await app.run(methods) };
   photo('3-publicada'); app.close();
   ok(`versión publicada ${before.version}: ${JSON.stringify(before.data)}`);
@@ -140,7 +149,9 @@ async function updateWeb(before, web) {
   await until(app, "!document.querySelector('#update-banner').hidden", 'no sale el aviso de versión nueva', 120000);
   await app.run("document.querySelector('#update-btn').click()");
   await until(app, `typeof APP_VERSION !== 'undefined' && APP_VERSION === '${VERSION}' && typeof dbReady !== 'undefined' && dbReady`, `la web no se actualiza a ${VERSION}`);
-  await wait(9000);                                            // las carreras se compactan a los 5 s
+  await wait(9000);                                            // las carreras se compactan a los 5 s y las fotos, a los 8
+  const photos = await allPhotos(app), loose = await app.run("caches.has('trk-ex-img-1')");
+  expect(photos && !loose, 'web nueva: las fotos de ejercicios pasan a paquetes', `web nueva: fotos completas ${photos}, siguen sueltas ${loose}`);
   const data = await app.run(contents), diff = changed(before.data, data), start = Date.now() - 6e5;
   await app.run(async ms => { await nativeCall('TrackingNative', 'workoutShow', { title: 'Entreno de prueba', text: '', sub: '', startMs: ms }); }, start);
   expect(noticeAt(start), 'web nueva con el APK publicado: el aviso del entreno lleva su hora');
@@ -151,7 +162,7 @@ async function updateWeb(before, web) {
 
 async function updateApk(apk, before) {
   install(apk);
-  const app = await open(); await appReady(app); await wait(5000); await allPhotos(app);
+  const app = await open(); await appReady(app); await wait(5000);
   const info = await app.run(native, 'App', 'getInfo'), diff = changed(before.data, await app.run(contents)), now = await app.run(methods);
   const lost = before.methods.filter(name => !now.includes(name));
   await leftovers(app);
@@ -162,12 +173,14 @@ async function updateApk(apk, before) {
   return { speed: await speed(), sizes: sizes() };
 }
 
+/* Lo que lee el widget: Android lo escribe un momento después. */
+const saved = (name, text) => eventually(() => text.test(tryShell(`cat /data/data/${PKG}/shared_prefs/${name}.xml`)), 8);
 /* Cada función nativa que usa la app, con lo que tiene que contestar. */
 async function plugins(app) {
   const now = await app.run('Date.now()'), day = new Date(now).toISOString().slice(0, 10);   // con la hora del móvil
   const check = async (plugin, method, options, test) => {
     const r = await app.run(native, plugin, method, options);
-    expect('value' in r && test(r.value || {}), `${plugin}.${method}`, `${plugin}.${method}: ${JSON.stringify(r).slice(0, 300)}`);
+    expect('value' in r && await test(r.value || {}), `${plugin}.${method}`, `${plugin}.${method}: ${JSON.stringify(r).slice(0, 300)}`);
   };
   await check('TrackingNative', 'requestNotifications', {}, r => r.granted === true);
   await check('TrackingNative', 'workoutShow', { title: 'Entreno de prueba', text: 'Serie 1', sub: '', startMs: now - 6e5, canCheck: true }, () => /Entreno de prueba/.test(shell('dumpsys notification --noredact')) && noticeAt(now - 6e5));
@@ -176,7 +189,7 @@ async function plugins(app) {
   await check('TrackingNative', 'consumePendingChecks', {}, r => r.n === 0);
   await check('TrackingNative', 'consumeSharedFile', {}, () => true);
   await check('TrackingNative', 'openHevy', {}, r => r.opened === false);
-  await check('TrackingNative', 'setWidget', { kg: '80,4 kg', sub: 'hoy' }, () => /80,4 kg/.test(shell(`cat /data/data/${PKG}/shared_prefs/tracking_native.xml`)));
+  await check('TrackingNative', 'setWidget', { kg: '80,4 kg', sub: 'hoy' }, () => saved('tracking_native', /80,4 kg/));
   await app.run('navigator.clipboard.writeText("texto copiado")');
   await check('TrackingNative', 'readClipboard', {}, r => r.text === 'texto copiado');
   await check('PhotoFolder', 'current', {}, () => true);
@@ -190,7 +203,7 @@ async function plugins(app) {
   await check('HealthBridge', 'write', { delWeights: [day], delSessions: ['x1'] }, r => r.deleted === 2);
   await check('HealthBridge', 'read', { since: now - 30 * 864e5, types: {} }, r => [r.weights, r.steps, r.sessions].every(Array.isArray));
   await check('HealthBridge', 'hours', { date: day }, r => r.hours.length === 24);
-  await check('HealthBridge', 'widgetSync', { count: 4321, goal: 9000, kg: 80, days: { [day]: 4321 } }, () => /4321/.test(shell(`cat /data/data/${PKG}/shared_prefs/steps_widget.xml`)));
+  await check('HealthBridge', 'widgetSync', { count: 4321, goal: 9000, kg: 80, days: { [day]: 4321 } }, () => saved('steps_widget', /4321/));
 }
 
 /* Lo que necesita esperar o abre otra pantalla: aviso programado, GPS, widget, permisos de Health Connect y compartir. */
@@ -228,6 +241,7 @@ async function withoutInternet(web, before) {
   web.online = false;
   const app = await open(); await appReady(app); await wait(1500);
   const diff = changed(before.data, await app.run(contents));
+  expect(await app.run(photosShown), 'sin internet: se ven las fotos de ejercicios');
   photo('8-sin-internet'); app.close();
   expect(!diff.length, 'sin internet: abre con todos los datos', `sin internet: ${diff.join(' · ')}`);
   web.online = true;

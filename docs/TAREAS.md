@@ -615,6 +615,7 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 - [x] Más rápida: pintar solo lo que se ve (`paint.js`), carreras compactas (`track-pack.js`) y un solo archivo de scripts.
 - [x] Menos consumo: relojes y animaciones solo cuando hacen falta; copia automática al salir y solo si hay cambios.
 - [x] Menos espacio: nada guardado dos veces (`sw.js`), mapas con límite e iconos comprimidos sin perder calidad.
+- [x] Fotos de ejercicios en paquetes (la mitad de espacio) y, si se corta la descarga, sigue por donde iba.
 - [x] APK de 14,3 a 1,05 MB, copia de Google arreglada y prueba automática en un Android virtual (`tools/prueba-apk.cjs`).
 - [x] Arreglado: las fechas no llegaban a la parte nativa (historial de Health Connect cortado a 30 días y aviso del entreno).
 - [x] Fallo: los botones sin color propio (`.btn`) salían grises y parecían apagados.

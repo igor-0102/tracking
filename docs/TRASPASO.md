@@ -9,8 +9,9 @@ y lo pendiente en `docs/TAREAS.md`.
 - Sin servidor: los datos viven solo en el móvil (IndexedDB). JavaScript sin framework ni bundler.
 - Repositorio: **`igor-0102/tracking`** (GitHub, cuenta `igor-0102`). No usar ni tocar nunca la otra cuenta del usuario.
 - Web: https://igor-0102.github.io/tracking/ (GitHub Pages desde `main`).
-- APK: https://github.com/igor-0102/tracking/releases/latest/download/Tracking.apk. Lo compila y firma
-  `.github/workflows/android.yml` al subir a `main`. La clave de firma está solo en los secretos de GitHub
+- APK: https://github.com/igor-0102/tracking/releases/latest/download/Tracking.apk. Al subir a `main`,
+  `.github/workflows/android.yml` lo compila, lo firma, lo prueba en un móvil virtual (`tools/prueba-apk.cjs`) y, si va bien, lo
+  publica. Para probarlo antes desde una rama: lanzar a mano ese flujo (no publica nada). La clave de firma está solo en los secretos de GitHub
   (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`): nunca en el repo ni en el chat.
 - El APK carga la web de GitHub Pages: los cambios web llegan solos al móvil (banner «Actualizar»). Solo hace falta APK
   nuevo si se toca la parte nativa (`android/`, `native/`, plugins).

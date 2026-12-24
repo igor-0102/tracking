@@ -7,7 +7,7 @@ Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edite
 - La app abre antes y gasta menos memoria: solo prepara la pantalla que estás mirando.
 - Guardar un peso o marcar una serie responde antes, también con años de datos.
 - Ocupa menos de la mitad: la app y las fotos de ejercicios se guardaban dos veces.
-- Tus carreras ocupan unas 5 veces menos, con los mismos datos.
+- Tus carreras ocupan unas 5 veces menos y las fotos de ejercicios, la mitad, con la misma calidad.
 - Gasta menos batería: los relojes y las animaciones se paran cuando no hacen falta.
 - La copia automática se hace al salir de la app y solo si algo ha cambiado.
 - Los mapas que ves se guardan con un límite, para que no llenen el móvil.
@@ -15,6 +15,7 @@ Archivo generado desde `changelog.js` con `npm run build:novedades`: no lo edite
 - Arreglado: Health Connect solo traía los últimos 30 días. Si ya habías pedido todo el historial, se repite solo una vez.
 - Arreglado: el aviso del entreno en Android enseña bien el tiempo que llevas y la cuenta atrás del descanso.
 - Arreglado: la copia de tu cuenta de Google podía no hacerse si la app ocupaba mucho. Si no caben las fotos de progreso, se guarda todo lo demás.
+- Arreglado: si cerrabas la app mientras se bajaban las fotos de ejercicios, no se veían todas sin internet.
 - Arreglado: algunos botones («Calendario», «Logros»…) salían en gris y parecían apagados.
 - Para liberar espacio y arreglar la copia de Google, instala la app de Android 3.16.0: Ajustes → «Buscar actualizaciones» → «Instalar».
 

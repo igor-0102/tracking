@@ -24,7 +24,7 @@ Los datos viven solo en el móvil (IndexedDB). Sin servidor ni backend.
 - `foods.js` interfaz de fuentes de alimentos · `foods-db.js` / `foods-usda.js` datos generados (no editar a mano)
 - `exercise-bank.js` + `img/bank/` banco de fotos generado con `tools/build-exercise-bank.py` (no editar a mano)
 - `paint.js` pinta solo la pantalla que se ve (pantalla nueva → añádela a `VIEWS`) · `track-pack.js` carreras en texto compacto (se leen con `Gpx.unpack` y `TrackPack.series`, nunca a mano)
-- `sw.js` service worker (al instalarse junta todos los scripts en `app-junto.js` para abrir antes; por eso no puede haber dos nombres iguales en el primer nivel de dos scripts) · `android/`, `native/`, `capacitor.config.json` parte nativa
+- `sw.js` service worker (al instalarse junta todos los scripts en `app-junto.js` para abrir antes; por eso no puede haber dos nombres iguales en el primer nivel de dos scripts; las fotos de ejercicios van en paquetes: si cambian, sube `IMG_CACHE`) · `android/`, `native/`, `capacitor.config.json` parte nativa
 
 ## Convenciones
 - Al publicar: sube `VERSION` en `sw.js`, `APP_VERSION` en `app.js` y `version` de `package.json` (mismo número).

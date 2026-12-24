@@ -184,24 +184,74 @@ const ASSETS = [
   './icons/apple-touch-icon.png',
 ];
 
-// Fotos de ejercicios (exercise-images.js): caché aparte que no se borra al actualizar la app,
-// así solo se descargan las que falten. Si cambian las fotos, sube IMG_CACHE.
-const IMG_CACHE = 'trk-ex-img-1';
-// v3.16.0: las dos listas de fotos solo se cargan al instalar y al activar, no cada vez que se abre la app.
-const loadPhotoLists = () => { if (!self.ExerciseBank) importScripts('./exercise-images.js', './exercise-bank.js'); };
 // Sin pasar por la otra caché del navegador: antes quedaba todo guardado dos veces (unos 12 MB de más).
 const direct = url => new Request(url, { cache: 'no-store' });
-async function cacheFiles(files) {
-  const c = await caches.open(IMG_CACHE), have = new Set((await c.keys()).map(r => r.url));
-  const missing = files.filter(f => !have.has(new URL(f, location.href).href)).map(direct);
-  // De 40 en 40: si el móvil corta a medias, lo ya bajado se queda y la próxima vez sigue por donde iba.
-  for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40));
+async function download(url) {
+  const res = await fetch(direct(url));
+  if (!res.ok) throw new Error(`No se pudo bajar ${url} (${res.status})`);
+  return res;
 }
-const cacheExerciseImages = () => cacheFiles(self.ExerciseImages.files());
-// Banco de fotos (img/bank/, ~6 MB): se baja después de instalar, sin retrasar la actualización.
-async function cacheBankImages() {
-  try { loadPhotoLists(); await cacheFiles(self.ExerciseBank.files()); }
-  catch (error) { console.warn('Banco de fotos:', error); }
+const typed = (body, type, extra) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, ...extra } });
+
+/* v3.16.0 · Las ~1300 fotos de ejercicios se guardan en paquetes de 40. Sueltas ocupaban más del doble, porque el móvil gasta
+   de más con cada archivo pequeño (en Android, 18 MB para 7,6 MB de fotos). El índice dice en qué paquete y en qué bytes está
+   cada una. Es una caché aparte que no se borra al actualizar la app: solo se bajan las que falten. Si cambian las fotos,
+   sube IMG_CACHE. En IMG_LOOSE están las sueltas de antes: se pasan a paquetes sin volver a bajarlas y se borra. */
+const IMG_CACHE = 'trk-ex-img-2', IMG_LOOSE = 'trk-ex-img-1', PACK = 40;
+let photoCacheP = null, photoIndexP = null, savingPhotos = null;
+const photoCache = () => (photoCacheP ||= caches.open(IMG_CACHE));
+async function readIndex() {
+  const hit = await (await photoCache()).match('./fotos/indice');
+  try { return hit ? await hit.json() : {}; }
+  catch (error) { console.warn('Índice de fotos:', error); return {}; }   // se piden por internet y se rehace con la próxima versión
+}
+const photoIndex = () => (photoIndexP ||= readIndex());                    // { 'img/ex/…-0.webp': [paquete, desde, hasta] }
+
+// Las dos listas de fotos se cargan al instalar (obligatorio) y al guardar fotos, no cada vez que se abre la app.
+const loadPhotoLists = () => { if (!self.ExerciseBank) importScripts('./exercise-images.js', './exercise-bank.js'); };
+
+// Guarda un paquete con las fotos seguidas. Devuelve false si alguna no se ha podido bajar (queda para la próxima vez).
+async function savePack(names, index, loose) {
+  const got = await Promise.allSettled(names.map(async name => ((loose && await loose.match(`./${name}`)) || await download(`./${name}`)).arrayBuffer()));
+  if (got.every(r => r.status === 'rejected')) throw got[0].reason;   // sin internet: se deja aquí
+  const c = await photoCache(), id = 1 + Math.max(0, ...Object.values(index).map(at => at[0])), bodies = [], places = {};
+  let end = 0;
+  got.forEach((r, i) => {
+    if (r.status === 'rejected') return;
+    bodies.push(r.value);
+    places[names[i]] = [id, end, end + r.value.byteLength];
+    end += r.value.byteLength;
+  });
+  await c.put(`./fotos/${id}`, new Response(new Blob(bodies)));
+  Object.assign(index, places);
+  await c.put('./fotos/indice', typed(JSON.stringify(index), 'application/json'));
+  return bodies.length === names.length;
+}
+// Guarda las que faltan. Si el móvil corta a medias, la próxima vez que se abra la app sigue por donde iba.
+async function saveMissingPhotos() {
+  const c = await photoCache(), done = await c.match('./fotos/completas');
+  if (done && await done.text() === VERSION) return;
+  loadPhotoLists();
+  const index = await photoIndex(), loose = await caches.has(IMG_LOOSE) ? await caches.open(IMG_LOOSE) : null;
+  const missing = [...self.ExerciseImages.files(), ...self.ExerciseBank.files()].filter(name => !index[name]);
+  let all = true;
+  for (let i = 0; i < missing.length; i += PACK) all = await savePack(missing.slice(i, i + PACK), index, loose) && all;
+  if (!all) return;
+  await c.put('./fotos/completas', new Response(VERSION));
+  await caches.delete(IMG_LOOSE);
+}
+const savePhotos = () => (savingPhotos ||= saveMissingPhotos().catch(error => console.warn('Fotos de ejercicios:', error)).finally(() => { savingPhotos = null; }));
+
+async function savedPhoto(name) {
+  const at = (await photoIndex())[name], pack = at && await (await photoCache()).match(`./fotos/${at[0]}`);
+  return pack && new Response((await pack.blob()).slice(at[1], at[2], 'image/webp'), { headers: { 'content-type': 'image/webp' } });
+}
+async function openPhoto(req, name) {
+  try {
+    const hit = await savedPhoto(name) || await caches.match(req, { cacheName: IMG_LOOSE });
+    if (hit) return hit;
+  } catch (error) { photoIndexP = null; console.warn('Foto guardada:', error); }
+  return fetch(req);
 }
 
 /* v3.16.0 · Un solo archivo con todos los scripts de index.html (app-junto.js): abre antes que ~170 y se guarda una vez.
@@ -227,15 +277,9 @@ function pageWithJoined(html) {
 
 // Lo que pesa y se usa poco (alimentos del USDA y mapas) se guarda comprimido y se descomprime al pedirlo.
 const PACKED = ['./foods-usda.js', './vendor/leaflet/leaflet.js'];
-const typed = (body, type, extra) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, ...extra } });
 const pack = res => (self.CompressionStream ? typed(res.body.pipeThrough(new CompressionStream('gzip')), 'text/javascript', { 'x-comprimido': 'gzip' }) : res);
 const unpack = res => (res.headers.get('x-comprimido') ? typed(res.body.pipeThrough(new DecompressionStream('gzip')), 'text/javascript') : res);
 
-async function download(url) {
-  const res = await fetch(direct(url));
-  if (!res.ok) throw new Error(`No se pudo bajar ${url} (${res.status})`);
-  return res;
-}
 async function saveApp() {
   const html = await (await download('./index.html')).text(), names = scriptNames(html);
   const rest = ASSETS.filter(url => url !== './index.html' && !names.includes(url.slice(2)));
@@ -250,21 +294,21 @@ async function saveApp() {
 
 self.addEventListener('install', e => {
   loadPhotoLists();
-  e.waitUntil(Promise.all([saveApp(), cacheExerciseImages()]));
+  e.waitUntil(saveApp());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && k !== IMG_CACHE)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => (k.startsWith('tracking-') && k !== VERSION) || (k.startsWith('trk-ex-img-') && ![IMG_CACHE, IMG_LOOSE].includes(k))).map(k => caches.delete(k)));
     await self.clients.claim();
-    cacheBankImages();
     if (keys.includes(TILE_CACHE)) await trimTiles(await caches.open(TILE_CACHE));
   })());
 });
 
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
+  if (e.data === 'fotos') e.waitUntil(savePhotos());   // lo pide app-update.js con la app ya abierta
 });
 
 // Teselas del mapa de OpenStreetMap (D1): las ya vistas se guardan para verlas otra vez sin conexión.
@@ -295,18 +339,15 @@ async function openPage(req) {
   const cache = await appCache(), loose = new URL(req.url).searchParams.has('sueltos');
   return (!loose && await cache.match(PAGE)) || (await cache.match('./index.html')) || fetch(req);
 }
-async function looseScript(cache, req) {
-  const name = new URL(req.url).pathname.slice(new URL('./', location.href).pathname.length), joined = name.endsWith('.js') && await cache.match(JOINED);
-  const code = joined && cutScript(await joined.text(), name);
+async function looseScript(cache, name) {
+  const joined = name.endsWith('.js') && await cache.match(JOINED), code = joined && cutScript(await joined.text(), name);
   return code ? typed(code, 'text/javascript') : null;
 }
 async function openFile(req) {
-  const cache = await appCache();
-  const hit = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { cacheName: IMG_CACHE })) || (await looseScript(cache, req));
-  if (hit) return unpack(hit);
-  const res = await fetch(req);
-  if (res.ok && new URL(req.url).pathname.includes('/img/bank/')) (await caches.open(IMG_CACHE)).put(req, res.clone());
-  return res;
+  const name = new URL(req.url).pathname.slice(new URL('./', location.href).pathname.length);
+  if (/^img\/(ex|bank)\//.test(name)) return openPhoto(req, name);
+  const cache = await appCache(), hit = (await cache.match(req, { ignoreSearch: true })) || (await looseScript(cache, name));
+  return hit ? unpack(hit) : fetch(req);
 }
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
