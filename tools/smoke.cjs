@@ -26,7 +26,7 @@ const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, lo
 /* Todos los recorridos, con los mensajes del grupo que los pasa. */
 function flows(report) {
   const base = require('./smoke-base.cjs')(report), all = { ...report, ...base };
-  return Object.assign({}, base, ...['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install'].map(name => require(`./smoke-${name}.cjs`)(all)));
+  return Object.assign({}, base, ...['screens', 'diet-routines', 'home', 'links', 'actions', 'data', 'install', 'simple'].map(name => require(`./smoke-${name}.cjs`)(all)));
 }
 
 /* Grupos: el orden dentro de cada uno importa (unos pasos dejan datos para los siguientes). */
@@ -41,14 +41,15 @@ const GROUPS = {
     ['editar y borrar peso', f.editWeightFlow], ['historial de peso largo', f.historyMoreFlow], ['tema', f.themeFlow],
   ],
   vincular: (f, files) => [
-    ['importar Hevy', p => f.importHevy(p, files.csv)], ['fotos y correr', p => f.photosAndRunFlow(p, files.gpx)], ['carpeta de fotos y Health Connect', f.nativeSimFlow],
-    ['carreras de Health Connect', f.healthRunsFlow], ['Hevy', f.hevyFlow], ['Hevy sin Pro', f.hevyTextFlow], ['Strong', f.strongFlow], ['copias de seguridad', f.dataFlow],
+    ['importar Hevy', p => f.importHevy(p, files.csv)], ['fotos y correr', p => f.photosAndRunFlow(p, files.gpx)], ['ver más datos', f.moreFlow], ['carpeta de fotos y Health Connect', f.nativeSimFlow],
+    ['carreras de Health Connect', f.healthRunsFlow], ['borrar lo de Health Connect', f.goneFlow], ['Hevy', f.hevyFlow], ['Hevy sin Pro', f.hevyTextFlow], ['Strong', f.strongFlow],
+    ['menús de las copias', f.backupMenusFlow], ['copias de seguridad', f.dataFlow],
   ],
   inicio: (f, files) => [
-    ['importar Hevy', p => f.importHevy(p, files.csv)], ['Inicio y pasos', f.homeFlow], ['fotos de ejercicios', f.exercisePhotosFlow],
+    ['importar Hevy', p => f.importHevy(p, files.csv)], ['Inicio y pasos', f.homeFlow], ['un aviso a la vez', f.noticesFlow], ['fotos de ejercicios', f.exercisePhotosFlow], ['lupa', f.findFlow],
   ],
   instalada: f => [['instalada y sin conexión', f.installFlow]],
-  android: f => [['pegar de Hevy en Android', f.nativePasteFlow], ['copia automática', f.autoBackupFlow]],
+  android: f => [['pegar de Hevy en Android', f.nativePasteFlow], ['barras del móvil', f.barsFlow], ['copia automática', f.autoBackupFlow]],
 };
 
 async function step(page, name, fn, { alive, fail }) {

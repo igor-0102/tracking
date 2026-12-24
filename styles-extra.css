@@ -223,6 +223,7 @@
 /* ---------- 3.17.0 · pantallas más cortas ---------- */
 /* Inicio: tu peso, un solo aviso, los pasos y el entreno. */
 #home-notices { display: grid; gap: 10px; }
+#tab-inicio > :empty { display: none; }          /* sin avisos no queda un hueco */
 .hc-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .hc-open .spark { margin-bottom: 0; }
 .hc-kg { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }

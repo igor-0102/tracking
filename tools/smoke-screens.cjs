@@ -35,7 +35,7 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await tab(page, 'dieta');
     await page.click('[data-dt="new-diet"]');
     await page.fill('#pt-in', 'Dieta de prueba'); await page.click('#pt-ok'); await page.waitForTimeout(500);
-    await page.locator('[data-meal] [data-dt="add-opt"]').first().click(); await page.waitForTimeout(600);
+    await page.locator('[data-dt="open-meal"]').first().click(); await page.waitForTimeout(600);   // vacía: va directa a añadir ingredientes
     await page.click('[data-o="add"]'); await page.waitForTimeout(400);
     await page.fill('#fd-q', 'arroz'); await page.waitForTimeout(400);
     await page.locator('#fd-list .food-main').first().click(); await page.waitForTimeout(400);
@@ -60,7 +60,8 @@ module.exports = ({ ok, fail, checkWidth }) => {
     await tab(page, 'entreno');
     await page.click('#gym-seg [data-view="rutinas"]');
     const before = await page.evaluate(() => G.routines.length);
-    await page.click('[data-tpl="open"]'); await page.waitForTimeout(400);
+    await page.click('#gym-rutinas [data-g="new"]'); await page.waitForTimeout(400);
+    await page.click('.action-item:has-text("Elegir una de ejemplo")'); await page.waitForTimeout(600);
     await page.click('.page.open [data-id="mancuernas-casa"]'); await page.waitForTimeout(400);
     await page.click('.page.open [data-tp="add"]'); await page.waitForTimeout(1200);
     const after = await page.evaluate(() => G.routines.length);
@@ -99,12 +100,12 @@ module.exports = ({ ok, fail, checkWidth }) => {
     const hc = await page.evaluate(() => entries.some(e => e.date === '2026-01-05' && e.kg === 81.2));
     if (hc) ok('Health Connect (simulado): el peso llega a la app'); else fail('Health Connect: no se guardó el peso');
     await tab(page, 'ajustes');
-    await page.evaluate(() => { document.getElementById('settings-links').open = true; });
+    await page.evaluate(() => { for (const id of ['settings-health', 'settings-apps']) document.getElementById(id).open = true; });
     await page.waitForTimeout(600);
     const links = await page.evaluate(() => ({ hc: !!document.querySelector('#health-box [data-health]'), folder: !!document.querySelector('#links-folder [data-folder]'), apps: document.querySelectorAll('#links-apps .row-btn').length }));
-    if (links.hc && links.folder && links.apps >= 2) ok('Ajustes → Vinculaciones: Health Connect, carpeta y otras apps');
-    else fail(`Ajustes → Vinculaciones incompleto: ${JSON.stringify(links)}`);
-    await checkWidth(page, 'Ajustes → Vinculaciones');
+    if (links.hc && links.folder && links.apps >= 2) ok('Ajustes → Vincular: Health Connect, carpeta y otras apps');
+    else fail(`Ajustes → Vincular, incompleto: ${JSON.stringify(links)}`);
+    await checkWidth(page, 'Ajustes → Vincular');
     await page.evaluate(() => { delete window.__photoFolderMock; delete window.__healthMock; });
   }
 

@@ -115,7 +115,6 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .gym-share-button { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .btn-big { min-height: 58px; font-size: 18px; }
 .btn-small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
-.btn-icon svg { width: 20px; height: 20px; }
 .btn-block + .btn-block { margin-top: 10px; }
 .link { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 8px 4px; font-size: 15px; }
 .icon-btn {
@@ -186,7 +185,6 @@ code { white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospac
 .lg-line { width: 16px; height: 3px; border-radius: 2px; background: var(--accent); }
 
 /* ----- Ritmo y objetivo ----- */
-.pace-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .pace .val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .goal-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .progress { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin: 10px 0 8px; }
@@ -665,7 +663,6 @@ body:not(.page-open) .rest-bar { bottom: calc(var(--nav-h) + var(--safe-b) + 76p
   background: var(--surface-2); color: var(--fg); font-weight: 800; font-size: 15px;
 }
 .chip.on { background: var(--accent); color: var(--accent-fg); }
-.chip-add { color: var(--accent); background: var(--accent-soft); }
 .meal-items { margin: 2px 0 10px; }
 .meal-items > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .meal-items > div:last-child { border-bottom: 0; }

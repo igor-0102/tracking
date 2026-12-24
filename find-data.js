@@ -19,7 +19,7 @@ const FIND_DATA = Object.freeze([
   { t: 'Más datos de tu peso', w: 'Peso › Ver más datos', go: 'peso/resumen', open: 'WeightHome.openMore', k: 'imc promedios medias semana mes ritmo mínimo total previsión proyección cuándo llegaré' },
   { t: 'Historial de pesos', w: 'Peso › Historial', go: 'peso/historial', k: 'lista corregir cambiar editar borrar registros anteriores' },
   { t: 'Medidas del cuerpo', w: 'Peso › Medidas', go: 'peso/medidas', k: 'cintura cadera brazo pecho muslo cuello contorno centímetros cinta grasa corporal' },
-  { t: 'Fotos de progreso', w: 'Peso › Fotos', go: 'peso/fotos', top: true, k: 'antes después comparar galería cámara imagen cuerpo' },
+  { t: 'Fotos de progreso', w: 'Peso › Fotos', go: 'peso/fotos', top: true, k: 'álbum antes después comparar galería cámara imagen cuerpo' },
   { t: 'Peso objetivo', w: 'Ajustes › Peso', go: 'ajustes:weight#goal-input', k: 'meta llegar adelgazar engordar bajar subir' },
   { t: 'Recordatorio para pesarte', w: 'Ajustes › Peso', go: 'ajustes:weight#reminder-settings', k: 'aviso notificación alarma hora recordar' },
   { t: 'Logros de peso', w: 'Peso › Ver más datos', go: 'peso/resumen', open: 'WeightCardsUI.openAll', k: 'insignias medallas premios' },

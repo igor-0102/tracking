@@ -83,7 +83,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
         : { status: 200, data: { page: 1, page_count: 1, workouts: [mk('s1', 1), mk('s2', 2)] } });
     });
     await page.click('[data-tab="ajustes"]');
-    await page.evaluate(() => { document.getElementById('settings-links').open = true; LinksUI.render(); });
+    await page.evaluate(() => { document.getElementById('settings-hevy').open = true; LinksUI.render(); });
     await page.click('[data-hevy="connect"]');
     await page.fill('#hv-key', '0000-1111-2222-3333');
     await checkWidth(page, 'conectar con Hevy');
@@ -94,7 +94,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     await page.evaluate(() => HevyLinkUI.sync());
     const r = await page.evaluate(() => ({ n: G.workouts.filter(w => w.source === 'hevy').length, removed: S.hevy.removed, leak: JSON.stringify(backupData()).includes('0000-1111') }));
     expect(r.n === 3 && r.removed.length === 1 && !r.leak, 'Hevy (simulado): entrenos traídos, los borrados allí siguen aquí y la clave no va en la copia', `Hevy: ${JSON.stringify(r)}`);
-    await checkWidth(page, 'Vinculaciones con Hevy');
+    await checkWidth(page, 'Ajustes → Hevy');
     await page.evaluate(() => { delete window.__hevyMock; });
   }
 
@@ -110,9 +110,9 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
       return `Pegado\nlunes, ${d.getDate()} de ${d.toLocaleDateString('es-ES', { month: 'short' })} de ${d.getFullYear()} a las 18:30\n\nSentadilla con barra\nSerie 1: 82.5 kg x 8\nSerie 2: 90 kg x 5\n\nPlancha frontal\nSerie 1: 1min 5s\n\n@hevyapp\nhttps://hevy.com/workout/Prueba123`;
     });
     await page.click('[data-tab="inicio"]');
-    expect(await page.locator('#home-quick [data-ht-paste]').count() === 1, 'Hevy gratis: Inicio avisa de que faltan las series');
+    expect(await page.locator('#home-notices [data-ht-paste]').count() === 1, 'Hevy gratis: Inicio avisa de que faltan las series');
     await page.evaluate(() => navigator.clipboard.writeText('otra cosa'));
-    await page.click('#home-quick [data-ht-paste]');
+    await page.click('#home-notices [data-ht-paste]');
     await page.waitForSelector('.page.open .run-steps', { timeout: 5000 });
     await checkWidth(page, 'pegar de Hevy: cómo se copia');
     await page.evaluate(t => navigator.clipboard.writeText(t), text);

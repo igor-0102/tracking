@@ -43,6 +43,12 @@ test('con una letra mal también lo encuentra, y las palabras cortas no se confu
   assert.deepEqual(names('xqz'), []);
 });
 
+test('escrito como suena también lo encuentra', () => {
+  const cases = { zapatiyas: 'Mis zapatillas', kopia: 'Guardar una copia', bincular: 'Vincular Health Connect', rrutinas: 'Rutinas', hebi: 'Vincular Hevy' };
+  for (const [text, want] of Object.entries(cases)) assert.equal(first(text), want, text);
+  assert.ok(names('obgetibo').every(n => /objetivo/i.test(n)), names('obgetibo').join(' / '));
+});
+
 test('si ningún sitio tiene todas las palabras, vale lo que acierte más', () => {
   assert.equal(first('cambiar mi altura'), 'Edad, altura y actividad');
   assert.deepEqual(Find.search([{ t: 'Press banca' }, { t: 'Curl' }], 'banca inclinado', { strict: true }), []);

@@ -47,9 +47,9 @@ module.exports = ({ ok, fail, hits }) => {
     const files = {}, calls = [];
     window.__android = { files, calls, clip: '' };
     const answers = { readClipboard: () => ({ text: window.__android.clip }), openHevy: () => ({ opened: true }), consumeLaunchAction: () => ({ action: null }), consumePendingChecks: () => ({ n: 0 }),
-      writeFile: o => { files[o.path] = o.data; return { uri: o.path }; }, deleteFile: o => { delete files[o.path]; return {}; }, readFile: o => { if (!(o.path in files)) throw new Error('no existe'); return { data: files[o.path] }; } };
+      writeFile: o => { files[o.path] = o.data; return { uri: o.path }; }, deleteFile: o => { delete files[o.path]; return {}; }, setStyle: o => { window.__android.bars = o.style; return {}; }, readFile: o => { if (!(o.path in files)) throw new Error('no existe'); return { data: files[o.path] }; } };
     const methods = ['requestNotifications', 'workoutShow', 'workoutClear', 'consumePendingChecks', 'consumeLaunchAction', 'consumeSharedFile', 'setWidget', 'readClipboard', 'openHevy'];
-    window.Capacitor = { isNativePlatform: () => true, PluginHeaders: [{ name: 'TrackingNative', methods: methods.map(name => ({ name, rtype: 'promise' })) }], addListener() {},
+    window.Capacitor = { isNativePlatform: () => true, PluginHeaders: [{ name: 'TrackingNative', methods: methods.map(name => ({ name, rtype: 'promise' })) }, { name: 'SystemBars', methods: [{ name: 'setStyle', rtype: 'promise' }] }], addListener() {},
       nativePromise: async (plugin, method, options) => { calls.push(method); return answers[method] ? answers[method](options) : {}; } };
   }
 
@@ -84,7 +84,7 @@ module.exports = ({ ok, fail, hits }) => {
   async function nativePasteFlow(page) {
     expect(await page.evaluate(() => !window.__android.calls.includes('readClipboard')), 'Android: no se lee lo copiado al abrir la app');
     await page.click('[data-tab="ajustes"]');
-    await page.evaluate(() => { document.getElementById('settings-links').open = true; window.__android.clip = 'Prueba\nlunes, 5 de oct de 2026 a las 18:30\n\nSentadilla (Barra)\nSerie 1: 80.5 kg x 8\n\n@hevyapp\nhttps://hevy.com/workout/AbC'; });
+    await page.evaluate(() => { document.getElementById('settings-hevy').open = true; window.__android.clip = 'Prueba\nlunes, 5 de oct de 2026 a las 18:30\n\nSentadilla (Barra)\nSerie 1: 80.5 kg x 8\n\n@hevyapp\nhttps://hevy.com/workout/AbC'; });
     await page.click('#hevy-box [data-ht-paste]');
     await page.waitForSelector('#ht-min', { timeout: 5000 });
     await page.click('[data-ht="save"]');
@@ -92,5 +92,12 @@ module.exports = ({ ok, fail, hits }) => {
     expect(await page.evaluate(() => G.workouts.some(w => w.source === 'hevy' && w.exercises[0].sets[0].kg === 80.5)), 'Android: pegar de Hevy con un toque');
   }
 
-  return { installFlow, androidMock, autoBackupFlow, nativePasteFlow };
+  // La hora y los botones de Android, con letras claras en el tema oscuro y oscuras en el claro.
+  async function barsFlow(page) {
+    const styles = [];
+    for (const theme of ['light', 'dark']) { await page.evaluate(t => { S.theme = t; applyTheme(); }, theme); await page.waitForTimeout(100); styles.push(await page.evaluate(() => window.__android.bars)); }
+    expect(styles.join() === 'LIGHT,DARK', 'Android: las barras del móvil siguen el tema de la app', `Android: barras ${styles.join()}`);
+  }
+
+  return { installFlow, androidMock, autoBackupFlow, nativePasteFlow, barsFlow };
 };

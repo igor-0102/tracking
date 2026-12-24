@@ -12,8 +12,10 @@ window.FindUI = (() => {
   function groups(text) {
     if (!Find.words(text).length) return [['Accesos rápidos', FIND_DATA.filter(x => x.top)]];
     const own = { strict: true, max: OWN_MAX };
-    return [['En la app', Find.search(FIND_DATA, text)], ['Tus rutinas', Find.search(routines(), text, own)], ['Tus ejercicios', Find.search(exercises(), text, own)]]
-      .filter(([, list]) => list.length);
+    const mine = [['Tus rutinas', Find.search(routines(), text, own)], ['Tus ejercicios', Find.search(exercises(), text, own)]].filter(([, list]) => list.length);
+    // «Sentadilla con barra» es tu ejercicio: lo de la app que solo acierta «barra» ahí no pinta nada.
+    const app = Find.search(FIND_DATA, text, { strict: mine.length > 0 });
+    return app.length ? [['En la app', app], ...mine] : mine;
   }
   function resultsHTML(text) {
     const found = groups(text);

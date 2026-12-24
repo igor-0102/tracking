@@ -89,7 +89,7 @@ module.exports = ({ ok, fail }) => {
     else fail('historial: el buscador no filtra');
     await page.fill('#hist-search', '');
     await page.waitForTimeout(300);
-    await page.click('.wk-item >> nth=0', { timeout: 5000 });
+    await page.click('#gym-hist-list [data-wid] >> nth=0', { timeout: 5000 });
     await page.waitForTimeout(500);
     await checkWidth(page, 'detalle de un entreno');
     await unnamedButtons(page, 'detalle de un entreno');
@@ -109,7 +109,7 @@ module.exports = ({ ok, fail }) => {
   async function routinePageFlow(page) {
     await page.click('[data-tab="entreno"]');
     await page.click('#gym-seg [data-view="rutinas"]', { timeout: 5000 });
-    await page.click('.routine h3 >> nth=0', { timeout: 5000 });
+    await page.click('#gym-rutinas [data-g="open"] >> nth=0', { timeout: 5000 });
     await page.waitForTimeout(500);
     const sets = await page.locator('.page.open .det-set').count();
     if (!(await page.locator('.page.open [data-rp="start"]').count())) fail('rutina: al tocarla no se abre su página');
@@ -146,8 +146,9 @@ module.exports = ({ ok, fail }) => {
 
   async function muscleSearchFlow(page) {
     await page.click('[data-tab="entreno"]');
-    await page.click('#gym-seg [data-view="buscar"]', { timeout: 5000 });
-    await page.locator('#gym-buscar [data-region]:visible').first().click({ timeout: 5000 });
+    await page.click('#gym-seg [data-view="ejercicios"]', { timeout: 5000 });
+    await page.click('[data-muscle-open]', { timeout: 5000 });
+    await page.locator('.page.open [data-region]:visible').first().click({ timeout: 5000 });
     await page.waitForTimeout(300);
     const rows = await page.locator('#muscle-search-results .muscle-exercise-row').count();
     if (rows < 2) fail(`buscar por músculo: al tocar una zona solo salen ${rows} ejercicios`);
@@ -155,6 +156,8 @@ module.exports = ({ ok, fail }) => {
     if (!(await page.locator('#muscle-selected [data-chip-region]').count())) fail('buscar por músculo: la zona elegida no sale como chip');
     else ok('buscar por músculo: la zona elegida sale como chip');
     await checkWidth(page, 'buscar por músculo');
+    await page.evaluate(() => popLayer());
+    await page.waitForTimeout(400);
   }
 
   async function photosAndRunFlow(page, gpxPath) {

@@ -1,6 +1,6 @@
 /* Tracking · v3.17.0 · búsqueda de la lupa (lógica pura, con tests; navegador y Node).
-   Da igual escribir con acentos o sin ellos, en plural o en singular, con palabras de relleno («cómo vincular Hevy») o
-   con una letra mal. Primero lo que acierta en el nombre; después, en sus otras palabras o en el sitio donde está. */
+   Da igual escribir con acentos o sin ellos, en plural o en singular, con palabras de relleno («cómo vincular Hevy»), con
+   una letra mal o como suena («zapatiyas», «obgetivo»). Primero lo que acierta en el nombre; después, en sus otras palabras o en el sitio donde está. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -26,7 +26,14 @@
     const x = a.slice(i), y = b.slice(i);
     return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
   }
-  const near = (w, x) => w.length >= TYPO_FROM && [-1, 0, 1].some(d => oneOff(w, x.slice(0, w.length + d)));
+  // Cómo suena una palabra: sin h, y lo mismo con b o v, ll o y, g o j, c, k o qu, c o z.
+  const SOUNDS = [[/h/g, ''], [/ll/g, 'y'], [/y$/, 'i'], [/v/g, 'b'], [/g(?=[ei])/g, 'j'], [/qu(?=[ei])|c(?![ei])/g, 'k'], [/[cz]/g, 's']], heard = new Map();
+  function sound(w) {
+    if (!heard.has(w)) heard.set(w, SOUNDS.reduce((text, [from, to]) => text.replace(from, to), w));
+    return heard.get(w);
+  }
+  const close = (a, b) => a.length >= TYPO_FROM && [-1, 0, 1].some(d => oneOff(a, b.slice(0, a.length + d)));
+  const near = (w, x) => close(w, x) || (w.length >= TYPO_FROM && sound(x).startsWith(sound(w))) || close(sound(w), sound(x));
 
   function points(w, list, [whole, start, typo], typos) {
     let best = 0;
