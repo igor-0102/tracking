@@ -87,5 +87,15 @@
     return parts.length ? parts.join(', ') : 'Nada nuevo';
   }
 
-  return { TYPE_MAP, PLAIN, localDate, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
+  // Desde cuándo se lee. El primer repaso del día mira 30 días atrás, por si el reloj u otra app tardó en mandar algo; los
+  // demás, 2. full = todo el historial.
+  const DAY = 864e5;
+  function readSince({ last = 0, full = false } = {}, now = Date.now()) {
+    if (full) return Date.UTC(2010, 0, 1);
+    return last && localDate(last) === localDate(now) ? last - 2 * DAY : (last || now) - 30 * DAY;
+  }
+  // v3.16.0 · Hasta ahora Android no entendía la fecha y solo daba 30 días: lo que ya se dio por hecho se repite una vez.
+  const redo = (cfg, history) => ({ full: !cfg.dates && !!cfg.fullDone && !!history, fill: !cfg.dates && !!cfg.richDone });
+
+  return { TYPE_MAP, PLAIN, localDate, readSince, redo, newWeights, newSessions, plainSessions, mergeSteps, stepsOn, summary };
 });

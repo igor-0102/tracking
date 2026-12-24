@@ -38,7 +38,7 @@ async function copyAll() {
 
 /* ----- App nativa (Android con Capacitor) ----- */
 const isNative = () => !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-const nativeCall = (plugin, method, opts) => window.Capacitor.nativePromise(plugin, method, opts || {});
+const nativeCall = (plugin, method, opts) => window.Capacitor.nativePromise(plugin, method, Num.forAndroid(opts));
 const AUTO_FILE = 'tracking-auto.json', AUTO_MARK = 'tracking-auto-huella', AUTO_WAIT = 180000;
 let autoTimer = 0;
 let dbReady = false;

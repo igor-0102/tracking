@@ -58,3 +58,18 @@ test('mergeSteps: un número por día, se actualiza y no borra los anteriores', 
   assert.deepEqual(H.mergeSteps(null, null), {});
   assert.equal(H.summary({ plain: 2, steps: 1 }), '2 actividades sin recorrido, 1 día de pasos');
 });
+
+test('readSince: el primer repaso del día mira 30 días atrás y los demás, 2', () => {
+  const DAY = 864e5, now = at('2026-03-10', 18);
+  assert.equal(H.readSince({}, now), now - 30 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-09', 23) }, now), at('2026-03-09', 23) - 30 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9) }, now), at('2026-03-10', 9) - 2 * DAY);
+  assert.equal(H.readSince({ last: at('2026-03-10', 9), full: true }, now), Date.UTC(2010, 0, 1));
+});
+
+test('redo: lo que se leyó con la fecha mal se repite una sola vez', () => {
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6 }, true), { full: true, fill: true });
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6 }, false), { full: false, fill: true });   // sin permiso de historial no hay más que traer
+  assert.deepEqual(H.redo({ fullDone: 5, richDone: 6, dates: 1 }, true), { full: false, fill: false });
+  assert.deepEqual(H.redo({}, true), { full: false, fill: false });                             // instalación nueva: nada que repetir
+});

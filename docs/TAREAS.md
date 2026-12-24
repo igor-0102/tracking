@@ -9,6 +9,8 @@ Responsable: **Claude** · **Codex** · **Usuario** (pruebas o decisiones).
 ## Por probar (Usuario)
 - [?] v3.16.0 (APK 3.16.0): instalarlo, ver en Android → Ajustes → Aplicaciones → Tracking lo que ocupa ahora y que sigue todo
   (pesos, entrenos, carreras con mapa, widgets y avisos del entreno).
+- [?] v3.16.0 (vale con el APK que ya hay): al abrir la app llegan de Health Connect los datos de hace más de 30 días y se
+  completan las carreras antiguas. En un entreno, el aviso enseña el tiempo que llevas y la cuenta atrás del descanso.
 - [?] v3.15.0: en Hevy, un entreno → Compartir → «Copiar texto», y en Tracking, Ajustes → Vinculaciones → Hevy → «Pegar un
   entreno». Mirar sobre todo si salen bien las series de calentamiento, las de tiempo y las que llevan nota.
 - [?] v3.15.0 (APK 3.15.0): pegar con un toque y «Abrir Hevy». En Hevy, Ajustes → Integraciones → Health Connect, y ver que
@@ -614,6 +616,7 @@ una línea que llame a tu módulo, y `npm run smoke` en verde. **Ajuste nuevo en
 - [x] Menos consumo: relojes y animaciones solo cuando hacen falta; copia automática al salir y solo si hay cambios.
 - [x] Menos espacio: nada guardado dos veces (`sw.js`), mapas con límite e iconos comprimidos sin perder calidad.
 - [x] APK de 14,3 a 1,05 MB, copia de Google arreglada y prueba automática en un Android virtual (`tools/prueba-apk.cjs`).
+- [x] Arreglado: las fechas no llegaban a la parte nativa (historial de Health Connect cortado a 30 días y aviso del entreno).
 - [x] Fallo: los botones sin color propio (`.btn`) salían grises y parecían apagados.
 - [x] Prueba de la app por grupos en paralelo: de 68 a unos 25 segundos.
 

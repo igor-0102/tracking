@@ -7,6 +7,11 @@ const crypto = require('crypto'), fs = require('fs'), https = require('https'), 
 const PKG = 'io.github.igor0102.tracking', HOST = 'igor-0102.github.io', WEB_PORT = 8443, DEBUG_PORT = 9333;
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp' };
 const wait = ms => new Promise(done => setTimeout(done, ms));
+/* ¿Llega a cumplirse en esos segundos? */
+async function eventually(check, seconds) {
+  for (let i = 0; i < seconds; i++) { if (check()) return true; await wait(1000); }
+  return check();
+}
 
 /* ---------- El móvil ---------- */
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 256e6, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -116,4 +121,4 @@ async function open() {
   return { ...(await connect()), ms };
 }
 
-module.exports = { PKG, adb, shell, tryShell, screenshot, topActivity, kilobytes, wait, startWeb, prepareDevice, connect, until, open, stop };
+module.exports = { PKG, adb, shell, tryShell, screenshot, topActivity, kilobytes, wait, eventually, startWeb, prepareDevice, connect, until, open, stop };

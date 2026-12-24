@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 436/436 en verde; `npm run smoke` → 111 comprobaciones en ~25 s.
+Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras completas de Health Connect, el permiso de los recorridos y «Compartir → Tracking» necesitan el APK 3.14.0 (`ApkVersion.MIN_NATIVE`, la app avisa en Inicio); el APK 3.16.0 es opcional pero recomendable (libera espacio y arregla la copia de Google). Tests: `npm test` → 440/440 en verde; `npm run smoke` → 112 comprobaciones en ~25 s.
 
 **Chat nuevo:** lee primero `docs/TRASPASO.md` (cómo se trabaja: revisar a Codex, publicar lo bueno, devolverle lo malo).
 
@@ -191,6 +191,11 @@ Versión actual: **3.16.0** (`sw.js`, `app.js` y `package.json`). Las carreras c
   solo `tracking-auto.json`; `MainActivity.clearOldCache` vacía una vez la caché repetida. `tools/prueba-apk.cjs` prueba cada
   APK en un Android virtual antes de publicarlo.
   La prueba de la app (`tools/smoke*.cjs`) va por grupos en paralelo.
+  **Arreglado de paso:** `PluginCall.getDouble` de Capacitor ignora los enteros de más de 32 bits, así que las fechas en ms no
+  llegaban a la parte nativa: Health Connect leía siempre 30 días (también con «todo el historial»), el aviso del entreno no
+  llevaba su hora ni la cuenta atrás y el GPS devolvía todos los puntos. Ahora `nativeCall` las manda con decimales
+  (`Num.forAndroid`, vale con los APK anteriores) y lo nativo lee con `Numbers.asLong`. `HealthImport.redo` repite una vez lo
+  que se quedó a medias (`S.health.dates`). Nunca usar `call.getDouble` ni `getLong` para una fecha.
 
 La lista completa de tareas pendientes está en `docs/TAREAS.md`.
 

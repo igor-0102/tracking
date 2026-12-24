@@ -7,7 +7,7 @@
    Deja las capturas y los registros en prueba-apk/. Datos inventados: nunca se usan datos reales. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { PKG, adb, shell, tryShell, screenshot, topActivity, kilobytes, wait, startWeb, prepareDevice, until, open, stop } = require('./prueba-apk-base.cjs');
+const { PKG, adb, shell, tryShell, screenshot, topActivity, kilobytes, wait, eventually, startWeb, prepareDevice, until, open, stop } = require('./prueba-apk-base.cjs');
 
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'prueba-apk'), VERSION = require('../package.json').version;
 const HEALTH = ['READ_WEIGHT', 'READ_STEPS', 'READ_EXERCISE', 'READ_DISTANCE', 'READ_HEART_RATE', 'READ_TOTAL_CALORIES_BURNED', 'READ_ACTIVE_CALORIES_BURNED', 'READ_SPEED', 'READ_ELEVATION_GAINED',
@@ -68,11 +68,25 @@ async function contents() {
   return out;
 }
 const methods = () => Capacitor.PluginHeaders.flatMap(h => h.methods.map(m => `${h.name}.${m.name}`)).sort();
-/* Llama a una función nativa; devuelve { value } o { error }. */
-const native = (plugin, method, options) => Capacitor.nativePromise(plugin, method, options || {}).then(value => ({ value }), error => ({ error: String((error && error.message) || error) }));
+/* Llama a una función nativa; devuelve { value } (null si no contesta nada) o { error }. */
+const native = (plugin, method, options) => Capacitor.nativePromise(plugin, method, options || {}).then(value => ({ value: value === undefined ? null : value }), error => ({ error: String((error && error.message) || error) }));
 
 /* ---------- Medidas ---------- */
-const sizes = () => ({ app: kilobytes(`/data/app/*/${PKG}-*`), datos: kilobytes(`/data/data/${PKG}`), web: kilobytes(`'/data/data/${PKG}/app_webview/Default/Service Worker'`), repetido: kilobytes(`/data/data/${PKG}/cache`) });
+const SAVED = `/data/data/${PKG}/app_webview/Default/Service Worker`;
+const sizes = () => ({ 'APK instalado (KB)': kilobytes(`/data/app/*/${PKG}-*`), 'datos de la app (KB)': kilobytes(`/data/data/${PKG}`), '  la web para abrir sin internet (KB)': kilobytes(`'${SAVED}'`), '  caché del navegador (KB)': kilobytes(`/data/data/${PKG}/cache`) });
+/* Las fotos de ejercicios se bajan después de instalar: se espera a tenerlas todas para comparar lo mismo. */
+const photosSaved = "(async () => (await (await caches.open('trk-ex-img-1')).keys()).length >= ExerciseBank.files().length + ExerciseImages.files().length)()";
+const allPhotos = app => until(app, photosSaved, 'las fotos de ejercicios no se terminan de guardar', 90000).catch(error => console.log(`  (${error.message})`));
+/* Cada caché tiene su carpeta: si hay más carpetas que cachés, quedan restos de otra versión. */
+async function leftovers(app) {
+  const names = await app.run('caches.keys()'), dirs = shell(`ls -d '${SAVED}'/CacheStorage/*/*/`).split('\n').filter(Boolean);
+  expect(dirs.length === names.length, `web guardada: solo ${names.join(' y ')}`, `web guardada: ${names.join(' y ')}, pero hay ${dirs.length} carpetas:\n${shell(`du -k -d 3 '${SAVED}'`)}`);
+}
+/* Memoria de la app y de su navegador. */
+function memory() {
+  const list = (tryShell('dumpsys meminfo').split('Total PSS by process:')[1] || '').split('Total PSS by')[0];
+  return Math.round([...list.matchAll(/([\d.,]+)K: (?:io\.github\.igor0102\.tracking|com\.google\.android\.webview:sandboxed)/g)].reduce((sum, m) => sum + +m[1].replace(/\D/g, ''), 0) / 1024);
+}
 const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 async function speed() {
   const first = [], loaded = [];
@@ -81,8 +95,7 @@ async function speed() {
     first.push(app.ms); loaded.push(await app.run('Math.round(performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd)'));
     app.close();
   }
-  const memory = [...tryShell('dumpsys meminfo').split('Total PSS by OOM')[0].matchAll(/([\d.,]+)K: (?:io\.github\.igor0102\.tracking|com\.google\.android\.webview:sandboxed)/g)].reduce((sum, m) => sum + +m[1].replace(/\D/g, ''), 0);
-  return { ventana: median(first), web: median(loaded), memoriaMB: Math.round(memory / 1024) };
+  return { 'abrir: ventana (ms)': median(first), 'abrir: página lista (ms)': median(loaded), 'memoria (MB)': memory() };
 }
 
 /* ---------- Pasos ---------- */
@@ -107,12 +120,15 @@ async function published(apk, folder, web) {
   let app = await open(); await appReady(app);
   await until(app, 'navigator.serviceWorker.ready.then(r => !!r.active)', 'la versión publicada no se guarda en el móvil', 120000);
   await app.run(seed); app.close();
-  app = await open(); await appReady(app); await wait(8000);
+  app = await open(); await appReady(app); await wait(8000); await allPhotos(app);
   const before = { version: await app.run('APP_VERSION'), data: await app.run(contents), methods: await app.run(methods) };
   photo('3-publicada'); app.close();
   ok(`versión publicada ${before.version}: ${JSON.stringify(before.data)}`);
   return { ...before, speed: await speed(), sizes: sizes() };
 }
+
+/* ¿Lleva algún aviso esa hora (milisegundos)? Es la del reloj del entreno o la del final del descanso. */
+const noticeAt = ms => shell('dumpsys notification --noredact').includes(String(ms));
 
 const changed = (a, b) => Object.keys(a).filter(key => a[key] !== b[key]).map(key => `${key}: ${a[key]} → ${b[key]}`);
 
@@ -125,16 +141,20 @@ async function updateWeb(before, web) {
   await app.run("document.querySelector('#update-btn').click()");
   await until(app, `typeof APP_VERSION !== 'undefined' && APP_VERSION === '${VERSION}' && typeof dbReady !== 'undefined' && dbReady`, `la web no se actualiza a ${VERSION}`);
   await wait(9000);                                            // las carreras se compactan a los 5 s
-  const data = await app.run(contents), diff = changed(before.data, data);
+  const data = await app.run(contents), diff = changed(before.data, data), start = Date.now() - 6e5;
+  await app.run(async ms => { await nativeCall('TrackingNative', 'workoutShow', { title: 'Entreno de prueba', text: '', sub: '', startMs: ms }); }, start);
+  expect(noticeAt(start), 'web nueva con el APK publicado: el aviso del entreno lleva su hora');
+  await app.run(native, 'TrackingNative', 'workoutClear');
   photo('4-web-nueva'); app.close();
   expect(!diff.length, `web nueva ${VERSION} con el APK publicado: los mismos datos`, `web nueva: han cambiado datos: ${diff.join(' · ')}`);
 }
 
 async function updateApk(apk, before) {
   install(apk);
-  const app = await open(); await appReady(app); await wait(5000);
+  const app = await open(); await appReady(app); await wait(5000); await allPhotos(app);
   const info = await app.run(native, 'App', 'getInfo'), diff = changed(before.data, await app.run(contents)), now = await app.run(methods);
   const lost = before.methods.filter(name => !now.includes(name));
+  await leftovers(app);
   photo('5-apk-nuevo'); app.close();
   expect(info.value && info.value.version === VERSION, `APK actualizado a ${VERSION}`, `APK: ${JSON.stringify(info)}`);
   expect(!diff.length, 'APK nuevo: los mismos datos', `APK nuevo: han cambiado datos: ${diff.join(' · ')}`);
@@ -144,13 +164,14 @@ async function updateApk(apk, before) {
 
 /* Cada función nativa que usa la app, con lo que tiene que contestar. */
 async function plugins(app) {
-  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+  const now = await app.run('Date.now()'), day = new Date(now).toISOString().slice(0, 10);   // con la hora del móvil
   const check = async (plugin, method, options, test) => {
     const r = await app.run(native, plugin, method, options);
     expect('value' in r && test(r.value || {}), `${plugin}.${method}`, `${plugin}.${method}: ${JSON.stringify(r).slice(0, 300)}`);
   };
   await check('TrackingNative', 'requestNotifications', {}, r => r.granted === true);
-  await check('TrackingNative', 'workoutShow', { title: 'Entreno de prueba', text: 'Serie 1', sub: '', startMs: now, canCheck: true }, () => /Entreno de prueba/.test(shell('dumpsys notification --noredact')));
+  await check('TrackingNative', 'workoutShow', { title: 'Entreno de prueba', text: 'Serie 1', sub: '', startMs: now - 6e5, canCheck: true }, () => /Entreno de prueba/.test(shell('dumpsys notification --noredact')) && noticeAt(now - 6e5));
+  await check('TrackingNative', 'workoutShow', { title: 'Descanso de prueba', text: '', sub: '', startMs: now - 6e5, restEndMs: now + 6e5 }, () => noticeAt(now + 6e5));
   await check('TrackingNative', 'workoutClear', {}, () => true);
   await check('TrackingNative', 'consumePendingChecks', {}, r => r.n === 0);
   await check('TrackingNative', 'consumeSharedFile', {}, () => true);
@@ -163,7 +184,7 @@ async function plugins(app) {
   await check('Filesystem', 'writeFile', { path: 'prueba.txt', data: 'hola', directory: 'DATA', encoding: 'utf8' }, r => /prueba\.txt/.test(r.uri));
   await check('Filesystem', 'readFile', { path: 'prueba.txt', directory: 'DATA', encoding: 'utf8' }, r => r.data === 'hola');
   await check('Filesystem', 'deleteFile', { path: 'prueba.txt', directory: 'DATA' }, () => true);
-  await check('LocalNotifications', 'schedule', { notifications: [{ id: 77, title: 'Aviso programado', body: 'Prueba', schedule: { at: new Date(now + 4000).toISOString(), allowWhileIdle: true } }] }, r => r.notifications.length === 1);
+  await check('LocalNotifications', 'schedule', { notifications: [{ id: 77, title: 'Aviso programado', body: 'Prueba', schedule: { at: new Date(await app.run('Date.now()') + 6000).toISOString(), allowWhileIdle: true } }] }, r => r.notifications.length === 1);
   await check('HealthBridge', 'status', {}, r => r.available && r.all && r.write);
   await check('HealthBridge', 'write', { weights: [{ date: day, kg: 80.4, time: now - 6e4 }], sessions: [{ id: 'x1', start: now - 72e5, end: now - 36e5, title: 'Empuje' }] }, r => r.written === 2);
   await check('HealthBridge', 'write', { delWeights: [day], delSessions: ['x1'] }, r => r.deleted === 2);
@@ -174,16 +195,18 @@ async function plugins(app) {
 
 /* Lo que necesita esperar o abre otra pantalla: aviso programado, GPS, widget, permisos de Health Connect y compartir. */
 async function pluginsWithScreen(app) {
-  await wait(3000);
-  expect(/Aviso programado/.test(shell('dumpsys notification --noredact')), 'el aviso programado sale a su hora');
+  expect(await eventually(() => /Aviso programado/.test(shell('dumpsys notification --noredact')), 25), 'el aviso programado sale a su hora', `el aviso programado no sale:\n${tryShell(`dumpsys alarm | grep -A3 ${PKG}`).slice(0, 1500)}`);
   tryShell('cmd location set-location-enabled true');
   await app.run(native, 'GpsBridge', 'start', { title: 'Prueba' });
   for (let i = 0; i < 8; i++) { adb('emu', 'geo', 'fix', String(-2.93 + i / 1000), '43.26'); await wait(1000); }
   const gps = await app.run(native, 'GpsBridge', 'points', { since: 0 });
   expect(gps.value && gps.value.running && gps.value.points.length > 0, `GPS: ${gps.value && gps.value.points && gps.value.points.length} puntos`, `GPS: ${JSON.stringify(gps).slice(0, 200)}`);
+  const later = await app.run(native, 'GpsBridge', 'points', { since: Date.UTC(2100, 0, 1) });
+  expect(later.value && later.value.points.length === 0, 'GPS: solo manda los puntos nuevos', `GPS, puntos nuevos: ${JSON.stringify(later).slice(0, 200)}`);
   await app.run(native, 'GpsBridge', 'stop');
-  shell(`am broadcast -n ${PKG}/.StepsWidget -a ${PKG}.STEPS_REFRESH`); await wait(6000);
-  expect(/name="busy" value="false"/.test(shell(`cat /data/data/${PKG}/shared_prefs/steps_widget.xml`)), 'widget de pasos: se actualiza en segundo plano');
+  shell(`am broadcast -n ${PKG}/.StepsWidget -a ${PKG}.STEPS_REFRESH`);
+  const work = () => tryShell('logcat -d -s WM-WorkerWrapper');
+  expect(await eventually(() => /SUCCESS.*StepsWidgetWorker/.test(work()), 20), 'widget de pasos: el botón ⟳ pone en marcha la lectura en segundo plano', `widget de pasos: no se lee en segundo plano:\n${work().slice(-1500)}`);
   const asked = await Promise.race([app.run(native, 'HealthBridge', 'connectWrite'), wait(20000).then(() => ({ error: 'no vuelve' }))]);
   expect(asked.value && asked.value.write, 'permisos de Health Connect: va y vuelve', `permisos de Health Connect: ${JSON.stringify(asked).slice(0, 200)}`);
   await app.run('exportFile(); true'); await wait(4000);
@@ -245,7 +268,7 @@ function crashes() {
   if (missing.length) console.log(`  (en el registro) ${missing.slice(0, 12).join('\n  ')}`);
 }
 
-const table = (before, after) => { console.log('\nAntes → ahora en el móvil virtual (KB y milisegundos):'); for (const part of ['sizes', 'speed']) for (const key of Object.keys(before[part])) console.log(`  ${key}: ${before[part][key]} → ${after[part][key]}`); };
+const table = (before, after) => { console.log('\nAntes → ahora en el móvil virtual:'); for (const part of ['sizes', 'speed']) for (const key of Object.keys(before[part])) console.log(`  ${key}: ${before[part][key]} → ${after[part][key]}`); };
 
 async function main() {
   const [apk, oldApk, oldWeb] = process.argv.slice(2).map(p => path.resolve(p));

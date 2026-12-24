@@ -21,7 +21,7 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const runs = [run('smoke-a', 0, 'none'), run('smoke-b', 1, 'consent')];
     let always = false;
     window.__healthMock = { status: () => ({ available: true, granted: ['s'], all: true, history: true, routes: always }), connect: () => ({ granted: ['s'], all: true }), hours: () => ({ hours: Array(24).fill(0), origins: [] }),
-      read: () => ({ weights: [], steps: [], sessions: runs.map(r => r.base) }), session: ({ id }) => runs.find(r => r.base.id === id).detail,
+      read: ({ since }) => { (window.__reads = window.__reads || []).push(since); return { weights: [], steps: [], sessions: runs.map(r => r.base) }; }, session: ({ id }) => runs.find(r => r.base.id === id).detail,
       connectRoute: ({ id }) => { always = true; return { route: runs.find(r => r.base.id === id).route, always: false }; } };
   });
 
@@ -33,6 +33,15 @@ module.exports = ({ ok, fail, checkWidth, unnamedButtons }) => {
     const r = await page.evaluate(() => ({ n: G.workouts.length, t: TracksStore.all().filter(t => t.hc && /^smoke/.test(t.hc.id)).map(t => [t.id, t.hc.id, t.summary.avgHr, Object.keys(t.series).length]) }));
     expect(r.n === n0 + 2 && r.t.length === 2 && r.t.every(t => t[2] === 150 && t[3] === 4), 'carreras de Health Connect: llegan enteras y no se repiten', `carreras de Health Connect: ${JSON.stringify(r)}`);
     const id = k => r.t.find(t => t[1] === k)[0];
+    // Quien trajo «todo el historial» antes de la 3.16.0 solo recibió 30 días: se repite una vez, y luego vuelve lo normal.
+    const redo = await page.evaluate(async () => {
+      window.__reads = []; delete S.health.dates; Object.assign(S.health, { fullDone: 1, richDone: 1 });
+      const n = G.workouts.length;
+      await HealthUI.sync({ quiet: true }); const first = window.__reads[0]; window.__reads = [];
+      await HealthUI.sync({ quiet: true });
+      return { first, then: Math.round((Date.now() - window.__reads[0]) / 864e5), more: G.workouts.length - n };
+    });
+    expect(redo.first === Date.UTC(2010, 0, 1) && redo.then === 2 && redo.more === 0, 'Health Connect: el historial a medias se vuelve a traer una vez, sin repetir nada', `Health Connect, repetir el historial: ${JSON.stringify(redo)}`);
     await page.evaluate(x => RunActivity.open(x), id('smoke-a'));
     await page.waitForSelector('.page.open #ra-charts');
     const seen = await page.evaluate(() => ({ charts: document.querySelectorAll('#ra-charts .rc-svg').length, zones: document.querySelectorAll('.run-zones b').length, laps: document.querySelectorAll('.run-laps .rl-bar').length }));

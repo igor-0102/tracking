@@ -234,7 +234,7 @@ class HealthBridgePlugin : Plugin() {
             call.reject("Health Connect no está disponible")
             return
         }
-        val since = Instant.ofEpochMilli((call.getDouble("since") ?: (System.currentTimeMillis() - 30L * 86400000L).toDouble()).toLong())
+        val since = Instant.ofEpochMilli(Numbers.asLong(call, "since", System.currentTimeMillis() - 30L * 86400000L))
         val types = call.getObject("types") ?: JSObject()
         scope.launch {
             try {
@@ -282,8 +282,7 @@ class HealthBridgePlugin : Plugin() {
     // de los últimos días para el widget grande de la semana.
     @PluginMethod
     fun widgetSync(call: PluginCall) {
-        val count = call.getDouble("count")?.toLong() ?: 0L
-        StepsWidget.save(context, count, call.getInt("goal"), call.getDouble("kg"), call.getObject("days"))
+        StepsWidget.save(context, Numbers.asLong(call, "count", 0), call.getInt("goal"), call.getDouble("kg"), call.getObject("days"))
         call.resolve()
     }
 

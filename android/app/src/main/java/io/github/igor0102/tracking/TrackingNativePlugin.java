@@ -88,9 +88,9 @@ public class TrackingNativePlugin extends Plugin {
     public void workoutShow(PluginCall call) {
         Context c = getContext();
         long now = System.currentTimeMillis();
-        long start = toLong(call.getDouble("startMs"), now);
-        long restEnd = toLong(call.getDouble("restEndMs"), 0);
-        long restStart = toLong(call.getDouble("restStartMs"), 0);
+        long start = Numbers.asLong(call, "startMs", now);
+        long restEnd = Numbers.asLong(call, "restEndMs", 0);
+        long restStart = Numbers.asLong(call, "restStartMs", 0);
         String text = call.getString("text", "");
 
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
@@ -124,10 +124,6 @@ public class TrackingNativePlugin extends Plugin {
     public void workoutClear(PluginCall call) {
         getContext().getSystemService(NotificationManager.class).cancel(NOTIF_ID);
         call.resolve();
-    }
-
-    private static long toLong(Double d, long def) {
-        return d == null ? def : d.longValue();
     }
 
     /* ---------- Botón «Hecha» de la notificación ---------- */

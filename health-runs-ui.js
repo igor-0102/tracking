@@ -77,7 +77,7 @@ window.HealthRunsUI = (() => {
   async function take(sessions, counts, { full = false } = {}) {
     if ((HealthUI.status() || {}).routes == null && !HealthRuns.supported(sessions)) return false;
     await bring(planFor(sessions), counts, full ? BATCH_FULL : BATCH);
-    if (!cfg().richDone) {
+    if (!cfg().richDone || HealthImport.redo(cfg()).fill) {
       try { await fillHistory(counts); }
       catch (error) { console.warn('Completar las actividades antiguas:', error); }   // se intenta otra vez en la próxima lectura
     }
